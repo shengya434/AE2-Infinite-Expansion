@@ -1,4 +1,4 @@
-# AE2 Addon — Infinite Expansion ⚡
+﻿# AE2 Addon — Infinite Expansion ⚡
 
 **Minecraft 1.20.1 · Forge · AE2 附属模组**
 
@@ -78,11 +78,11 @@
 
 | 分支 | 内容 | 版本 |
 |---|---|---|
-| `main` | 1.20.1 主线（2.x） | `2.0.1` |
+| `main` | 1.20.1 主线（2.x） | `2.0.2` |
 | `1.20.1-1.x` | 1.x 存档线 | 最后版本 `v1.3.1` |
 | `mc1.12.2` | 1.12.2 移植线 | 独立维护 |
 
-版本号唯一来源是 `gradle.properties` 的 `mod_version`，打 tag 时与它保持一致。
+版本号主源是 `gradle.properties` 的 `mod_version`，`mods.toml` 的 `version` 要同步手改，打 tag 时三者保持一致。
 设计与任务规格见 [`docs/README.md`](docs/README.md)，版本说明见 [`docs/release/`](docs/release/)。
 
 ---

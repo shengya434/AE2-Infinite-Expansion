@@ -22,9 +22,9 @@
 | 远程 | `github.com:shengya434/AE2-Infinite-Expansion`（公开，SSH 走 `shengya434`） |
 | 分支 | `main`（2.x 主线）、`1.20.1-1.x`（1.x 存档，255 提交）、`mc1.12.2`（独立 100 提交） |
 | tag | `v1.1.0 1.2.0 v1.2.1 v1.2.2 v1.3.0 v1.3.1 v2.0.0 v2.0.1`（`v2.0.1` → `22dcb66`） |
-| 版本号 | 唯一定义点 `gradle.properties:6 mod_version=2.0.1`；`build.gradle` 用 `version = project.mod_version` |
-| 构建 | `.\gradlew.bat build`（约 1~2 分钟）→ `build/libs/ae2-addon-2.0.1.jar` |
-| 未跟踪 | `docs/1.20.1/order-sim/solutions/lazy_pick.py`（外部解，见 §5.1） |
+| 版本号 | `gradle.properties:6 mod_version` 是主源；`src/main/resources/META-INF/mods.toml:7 version` 必须同步手改（`build.gradle` 用 `version = project.mod_version`）。当前 `2.0.2` |
+| 构建 | `.\gradlew.bat build`（约 1~2 分钟）→ `build/libs/ae2-addon-2.0.2.jar` |
+| 未跟踪 | `docs/1.20.1/order-sim/solutions/lazy_pick.py`（外部解，有意不入库，见 `order-sim/README.md` 的「外部解」行） |
 
 历史已用 `git filter-repo` 重写并强推过（提交身份统一 `Tendo Alice <tendo-alice@ae2-addon.dev>`，
 原始历史备份留在 `D:\环境\_ae2-rewrite\repo.git`）。**不要再对已推历史做二次重写**。
