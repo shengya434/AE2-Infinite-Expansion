@@ -109,7 +109,7 @@ public class CommandCellSelfTest extends CommandBase {
         ICellInventoryHandler<IAEItemStack> handler = AEApi.instance().registries().cell()
                 .getCellInventory(cell0, null, channel);
         if (handler == null) {
-            throw new CommandException("注册失败：ICellRegistry 没认出我们的元件（handler == null）");
+            throw new CommandException("注册失败：ICellRegistry 没认出本模组的元件（handler == null）");
         }
         ICellInventory<IAEItemStack> inv = handler.getCellInv();
         if (inv == null) {
@@ -1859,12 +1859,12 @@ public class CommandCellSelfTest extends CommandBase {
         }
 
         // U1: AE2 bound one channel; the binder must add exactly the other ones it serves
-        check(sender, "U1", "★ 驱动器漏掉的通道被补上（补绑数 = 我们服务的通道数 - 1）",
+        check(sender, "U1", "★ 驱动器漏掉的通道被补上（补绑数 = 本模组服务的通道数 - 1）",
                 served.size() >= 2 && added == served.size() - 1, (served.size() - 1) + " 条",
                 added + " 条（共服务 " + served.size() + " 个通道）");
 
         // U2: every served channel ends up with exactly one registration, and we claim nothing else
-        check(sender, "U2", "★ 每条我们服务的通道恰好一条、别人的通道一条都不占（不重复绑、不乱认）",
+        check(sender, "U2", "★ 每条本模组服务的通道恰好一条、别人的通道一条都不占（不重复绑、不乱认）",
                 onServed == served.size() && onUnserved == 0, "每条 1 条 / 其余 0 条", detail.toString().trim());
 
         // U3: a foreign cell (AE2's own 1k cell) must be left alone -- that is what keeps this patch safe

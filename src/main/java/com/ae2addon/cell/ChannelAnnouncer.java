@@ -502,7 +502,7 @@ public final class ChannelAnnouncer {
             Long before = was.get(e.getKey());
             long total = (before == null ? 0L : before) + e.getValue();
             was.put(e.getKey(), total);
-            logKeyPost(channel, describe(e.getKey()) + " 变化=" + e.getValue() + " 我方累计=" + total);
+            logKeyPost(channel, describe(e.getKey()) + " 变化=" + e.getValue() + " 累计=" + total);
         }
         perPair.clear();
         clearAttempts(provider, channel);
