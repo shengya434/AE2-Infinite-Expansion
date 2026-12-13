@@ -23,7 +23,7 @@
 2. **先跑一次构建与自检，确认你的环境是绿的**（命令见 §4）。**红的先别动手**，把输出发回来。
 3. **读这三份**（按顺序，别跳）：
    - `D:\环境\ae2-addon\md\p3-gui-network-handoff.md` ← **你的规格书**，§1 平台适配表 + §2/§3 清单与决定 + §4 验收单 + §5 交付纪律
-   - `D:\大爱丽丝工作区\reports\p3-ui-inventory-2026-10-02.md` ← **1.20 侧的逐项事实**（532 行，每个控件带行号、77 个 lang 键的中英值）
+   - `reports\p3-ui-inventory-2026-10-02.md` ← **1.20 侧的逐项事实**（532 行，每个控件带行号、77 个 lang 键的中英值）
    - `D:\环境\ae2-addon\md\p2-modes-and-persistence-spec.md` ← 判定层口径（你调用的接口都在这里）
 
 ---
@@ -61,7 +61,7 @@
 
 ```powershell
 # ① 构建（一条命令；钉 JDK 8、镜像到 ASCII 目录、按日志判成败）
-& 'D:\大爱丽丝工作区\tools\build-1122.ps1'
+& 'tools\build-1122.ps1'
 #   期望：BUILD SUCCESSFUL : True / reobfJar ran : True
 
 # ② 游戏内自检（这是验收门）

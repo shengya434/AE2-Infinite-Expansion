@@ -10,7 +10,7 @@
 
 **背景**：`BlockConversionRecipe` 的输入是 `stateFrom`、产物是 `stateTo`，两者都是**方块状态**。
 水/岩浆/空气这类方块**没有物品形态**，现在的代码在两侧各打一条 `warnOnce` 就丢掉了（输入槽缺失 / 产物缺失）。
-sensei 2026-10-02 决定：**能映射成流体的就映射**（水/岩浆有对应流体；空气没有 → 仍排除 + 保留警告日志）。
+2026-10-02 决定：**能映射成流体的就映射**（水/岩浆有对应流体；空气没有 → 仍排除 + 保留警告日志）。
 
 **做法**：
 1. 加一个私有 helper（名字自取，建议 `blockStateToFluidKey(Object state)`）：
@@ -70,7 +70,7 @@ private static final List<Pourer> POURERS = List.of(
 
 ## 共同要求
 
-1. **不要自己构建**（构建由爱丽丝在 `D:\ae2addon-build` 跑）。
+1. **不要自己构建**（构建由我方在 `D:\ae2addon-build` 跑）。
 2. 静态自检并写进报告：
    - `git diff --stat`；
    - C1：**逐个 Pourer 列出"原代码行号 → 新位置"对照表**，证明每一家的判定与灌入逻辑逐字搬过来；

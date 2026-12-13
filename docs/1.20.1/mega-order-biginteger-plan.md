@@ -1,6 +1,6 @@
 # 巨型订单 BigInteger 改造清单（1.20.1 / AE2 15.4.10 / ae2-addon 2.0.1dev）
 
-> 2026-10-25 与 sensei 讨论后落盘。**只做设计清单，不动代码。**
+> 2026-10-25 讨论后落盘。**只做设计清单，不动代码。**
 > 目标：让「单订单合成容量」不再受 `long` 限制；真实存储字节用 BigInteger 记账；不碰 Forge/AE2 的物品发配与网络发包路径。
 
 ## 0 已拍板的决策
@@ -93,7 +93,7 @@
 
 1. **离线**：`tools/build-and-check.ps1` → gradle 成功 + reobf 一致性通过。
 2. **实机（同一存档，先留回滚点 jar）**
-   - 基线：`1e6` 单（sensei 常规测试量）→ 物理入网总量必须 == 1,000,000。
+   - 基线：`1e6` 单（常规测试量）→ 物理入网总量必须 == 1,000,000。
    - 单批边界：总量 `Long.MAX/2`、`Long.MAX/4` 各下一单 → 批次数与预期一致（`ceil(total/batchSize)`），无 `INCOMPLETE_PLAN`。
    - BigInteger 段：总量 `10^19`（> Long.MAX）→ 订单能建、批次持续推进、取消能停、重进能恢复。
    - 跨重启：下单到一半退出 → `MegaOrderSavedData` 恢复后 `delivered` 不丢不重。
@@ -102,8 +102,8 @@
 
 ## 4 待定 / 风险
 
-- **P1（需 sensei 定）**：单批上限 `Long.MAX/2` 还是维持 `Long.MAX/4`？建议做成 config（`megaOrderBatchDivisor`），默认 `/4` 不动，实机确认兼容后再放宽。
-- **P2（需 sensei 定）**：`buildBatchPlan` 里的 `bytes = Long.MAX_VALUE` 是否改成该批**真实** bytes？
+- **P1（待定）**：单批上限 `Long.MAX/2` 还是维持 `Long.MAX/4`？建议做成 config（`megaOrderBatchDivisor`），默认 `/4` 不动，实机确认兼容后再放宽。
+- **P2（待定）**：`buildBatchPlan` 里的 `bytes = Long.MAX_VALUE` 是否改成该批**真实** bytes？
   - 改：面板能看到真实占用，但普通 CPU 可能因此拒绝接单（原版会拿 bytes 与 `getAvailableStorage()` 比）。
   - 不改：零风险，真实占用只能靠我们自己的 `usedBytes` 账本显示。
   - 倾向：**不改**，真实值走自家账本。
@@ -115,7 +115,7 @@
 
 # 附录 A：下单层（入口）Int → BigInteger 改造清单
 
-> 2026-10-25 追加（sensei：既然订单层要 BigInteger，下单层也一起计划；并要考虑动过下单上限的 AE2 附属兼容）。
+> 2026-10-25 追加（补充：既然订单层要 BigInteger，下单层也一起计划；并要考虑动过下单上限的 AE2 附属兼容）。
 
 ## A0 现状卡点（javap 实证）
 
@@ -175,7 +175,7 @@
 
 ---
 
-# 附录 B：待定项拍板结果（2026-10-25 晚，sensei 定）
+# 附录 B：待定项结论（2026-10-25 晚）
 
 ## B1 单批上限 → config，选项模式
 

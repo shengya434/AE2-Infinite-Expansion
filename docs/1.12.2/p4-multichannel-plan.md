@@ -1,8 +1,8 @@
 # P4 · 1.12.2 无限元件「多存储类型」方案（2026-10-03 定稿）
 
-> sensei 三点决定：**① 形态 = 一个万能盘吃所有通道**；**② 规则 = 只保留模组规则 + 白名单/黑名单/阈值/数量锁定**
+> 三点决定：**① 形态 = 一个万能盘吃所有通道**；**② 规则 = 只保留模组规则 + 白名单/黑名单/阈值/数量锁定**
 > （矿词规则仅对物品通道生效）；**③ 今晚第一步 = 流体**。
-> 补两条（2026-10-03 下午，起因是 sensei 提醒「CrazyAE 也加了其他类型的存储元件」）：
+> 补两条（2026-10-03 下午，起因是 外部提醒「CrazyAE 也加了其他类型的存储元件」）：
 > **④ 本期只做 物品/流体/气体/源质**，CrazyAE 的魔力/能量/经验**留后**（但 `CellChannel` 表要设计成
 > "加一行就多一个通道"）；**⑤ 与 CrazyAE 元件共存即可、各列各的**（不去抢同一资源）。
 > 本文档里所有 API 形状均来自 **javap 实测**（AE2-UEL v0.56.7 / MekanismEnergistics 0.1.5 /
@@ -24,7 +24,7 @@
 **结论**：1.12.2 这条线做 **物品 / 流体 / 气体 / 源质** 四个通道；魔力、EMC、FE **留到装了对应桥 mod 再做**
 （按项目既有做法：`Loader.isModLoaded` 门 + 三段式（门类/工厂类/compat 类）避免缺类崩溃）。
 
-### 1.1 ⚠ 已有第三方通道：CrazyAE（2026-10-03 补查，sensei 提醒）
+### 1.1 ⚠ 已有第三方通道：CrazyAE（2026-10-03 补查，外部提醒）
 
 `CrazyAE-1.12.2-v0.6.0.2.jar` **已装在实例里，且它的功能开关全部 enabled**（`config/crazyae-features.cfg`：
 `mana_cells` / `mana_dense_cells` / `mega_mana_dense_cells` / `energy_cells` / `energy_dense_cells` /
@@ -128,7 +128,7 @@ com.ae2addon.cell
 | 显示名 | `stack.getDisplayName()` | `fluid.getLocalizedName(FluidStack)` | 气体本地化名 | aspect 本地化名 |
 | 数量单位 | 个 | **mB**（1 桶 = 1000） | mB / 单位 | 单位（vis 类） |
 
-**规则语义（按 sensei 决定）**：**矿词规则只对物品通道生效**；四个通道都支持
+**规则语义（按既定决定）**：**矿词规则只对物品通道生效**；四个通道都支持
 **模组规则**（按命名空间）、白名单、黑名单、阈值、数量锁定。非物品通道的"模组规则"命中判定 = 命名空间相等。
 
 **存档**：`CellStorageData` 里 **每通道一个子标签**（`ch_item` / `ch_fluid` / `ch_gas` / `ch_essentia`）；
@@ -156,7 +156,7 @@ com.ae2addon.cell
 4. **存档**：`ch_fluid` 子标签 + 旧档兼容（现有物品档必须能照常读）。
 5. **自检 K 组（流体）**：注入/取出 rv6 语义、阈值升级、无限（wl/ul）、模组规则命中、删除规则后额度归位、
    主模式隔离在流体上同样成立、`getStoredItemTypes()` 与终端列出条数一致、持久化往返、mode3 枚举耗时。
-6. **手工项（sensei）**：流体盘插驱动器 → ME 终端里能看能取；与 AE2 原生流体元件共存时列表不溢出
+6. **手工项（人工）**：流体盘插驱动器 → ME 终端里能看能取；与 AE2 原生流体元件共存时列表不溢出
    （今天修过的"两片盘聚合"在流体上同样要成立）。
 
 **待定/风险**：
@@ -167,6 +167,6 @@ com.ae2addon.cell
 
 ## 4. 分工
 
-- **爱丽丝**：`CellChannel` / `ChannelCellCore` 泛型化、注册与存档、自检 K 组、构建与独立验收。
-- **codex**：面板通道切换 + 网络包（type 编号要新增且 encode/decode 成对）+ 语言键（纯追加）。
-- 规矩沿用：codex 不碰 `cell/`、`data/`、`util/`、`CommandCellSelfTest.java`、构建配置；爱丽丝代提交。
+- **我方**：`CellChannel` / `ChannelCellCore` 泛型化、注册与存档、自检 K 组、构建与独立验收。
+- **实现方**：面板通道切换 + 网络包（type 编号要新增且 encode/decode 成对）+ 语言键（纯追加）。
+- 规矩沿用：实现方不碰 `cell/`、`data/`、`util/`、`CommandCellSelfTest.java`、构建配置；我方代提交。

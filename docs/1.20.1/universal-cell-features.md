@@ -1,6 +1,6 @@
 # 万能无限盘（Universal Storage Cell）功能规格 — 2026-09-27
 
-> 本文件是**实现规格**，由爱丽丝编写、Codex 实现、sensei 验收。
+> 本文件是**实现规格**，由编写方撰写、实现方落地、验收方确认。
 > 实现时**必须**遵守文末《本仓库硬约束》。
 
 ## 背景：现有结构（先读这些文件）
@@ -24,9 +24,9 @@
 ## S1 · 一键格式化按钮（**已实现并已构建**，本轮按 S1b 修正）
 
 ---
-# S1b · 按 sensei 实测反馈修正（**本回合只做这一项**）
+# S1b · 按实机反馈修正（**本回合只做这一项**）
 
-sensei 试了 S1 后给了三条反馈，S1b 全部处理：
+试用 S1 后给了三条反馈，S1b 全部处理：
 
 1. **格式化按钮位置不对**：要从 mode2 配置界面**移到「选择存储模式」界面**
    —— 就是 `gui/ModeSelectScreen.java`（mode 1/2/3 三按钮那个，标题 key `gui.ae2addon.mode_select`）。
@@ -117,7 +117,7 @@ gui.ae2addon.mode_select.format_first   = "§c请先输入 DELETE 并按回车�
 ---
 # S2 · tag/mod 每条规则**独立的无限模式**（**本回合只做这一项**）
 
-sensei 原话：「对于 tag/mod 批量编辑**撤销全局化编辑**立即无限与触碰无限，
+需求原话：「对于 tag/mod 批量编辑**撤销全局化编辑**立即无限与触碰无限，
 **每 tag/mod 给予单独无限模式标签，永保留，除非删除，支持后续右键更改模式**」。
 
 ## 现状（问题所在）
@@ -223,7 +223,7 @@ gui.ae2addon.mode2.rule_mode_set     = "§a规则 %s 已设为%s"
 ---
 # S3 · 单物品阈值（优先于全局）+ 算式输入（**本回合只做这一项**）
 
-sensei 原话：「对于 mode2 **阈值模式**，除全局设置阈值外，**增加单物品阈值设定（优先级大于全局）**」。
+需求原话：「对于 mode2 **阈值模式**，除全局设置阈值外，**增加单物品阈值设定（优先级大于全局）**」。
 
 ## 现状（已读代码，别重新猜）
 
@@ -253,7 +253,7 @@ public static long parse(String text) throws NumberFormatException;   // 先 Lon
 然后：
 - `AE2AddonConfigScreen` 改为调用 `NumberExpr.parse(...)`，删掉它自己那份（**行为不许变**：
   仍支持 `+ - * / ^` 括号、科学计数 `1e12`、`MAX`/`INF`、单位后缀 `K/M/G/T/P/E`，大小写通吃）。
-- `Mode2ConfigScreen.saveThreshold()` 里的裸 `Long.parseLong` **也换成 `NumberExpr.parse`**（顺带满足 sensei 的"支持算式输入"）。
+- `Mode2ConfigScreen.saveThreshold()` 里的裸 `Long.parseLong` **也换成 `NumberExpr.parse`**（顺带满足"支持算式输入"的要求）。
 
 ### B. 数据：`data/CellDataSavedData.java` 的 `CellData`
 ```java
@@ -327,7 +327,7 @@ S1b 的格式化界面、S2 的逐规则模式、`wipeAllData()` 的其余部分
 ---
 # S4 · 黑名单覆盖「阈值模式」与「存入无限模式」（**本回合只做这一项**）
 
-sensei 原话：「对于 mode2 **阈值模式**与**存入无限模式**添加黑名单模式（**无法无限**）」。
+需求原话：「对于 mode2 **阈值模式**与**存入无限模式**添加黑名单模式（**无法无限**）」。
 
 ## 现状（已读代码，三处入口只有一处查了黑名单）
 
@@ -346,7 +346,7 @@ sensei 原话：「对于 mode2 **阈值模式**与**存入无限模式**添加�
    而是**照常走下面的非无限累加路径**（即它仍然能被存进 `s2`，只是永远不升级为无限）。
 2. **入口③**（阈值模式升级）同样加闸门：命中黑名单的物品即使总量超过阈值，
    **也不升级**（留在 `s2` 继续累加）。
-3. 两处都加一行注释说明：`// 黑名单：无法无限（2026-09-27 sensei：阈值/存入无限模式也要拦）`。
+3. 两处都加一行注释说明：`// 黑名单：无法无限（2026-09-27 补充：阈值/存入无限模式也要拦）`。
 
 ### B. 明确不做（写进代码注释，免得下次有人"顺手"改）
 - **不**处理「已经在 `ul` 里的物品被加入黑名单」这种情况：黑名单只负责**不许变成无限**，
@@ -361,9 +361,9 @@ sensei 原话：「对于 mode2 **阈值模式**与**存入无限模式**添加�
 ---
 # S5 · mode2 逐条目「元件内数量」自定义 + 锁定（**本回合只做这一项**）
 
-sensei 需求：「对 mode2 添加**存储数量自定义**（可配置**是否锁定**，支持**算式输入**）
+需求：「对 mode2 添加**存储数量自定义**（可配置**是否锁定**，支持**算式输入**）
 （**锁定时数值最大为 `Long.MAX_VALUE`，大于该数值自动回退**）」。
-已确认语义（两条都问过 sensei）：
+已确认语义（两条都确认过）：
 
 - **锁定 = 数值本身被钉死**：后续**存入不再改变它**；**取出允许，但数量也不减**
   ⇒ 锁定条目 = 一个"数量恒定、可无限取出"的源
@@ -391,7 +391,7 @@ public final Set<AEKey> qtyLocked = new HashSet<>();
 2. 新增：
    ```java
    /** 直接设定某条目的「元件内数量」；lock=true 同时锁定。
-    *  ⚠ 若该条目原先在 ul（无限），先移出 ul 并清 ca —— 设了数字就等于不再无限（sensei 已确认）。 */
+    *  ⚠ 若该条目原先在 ul（无限），先移出 ul 并清 ca —— 设了数字就等于不再无限（已确认）。 */
    public void setStoredQuantity(AEKey key, BigInteger q, boolean lock) { ... dataDirty=true; save(); }
    public boolean isQuantityLocked(AEKey key) { return qtyLocked.contains(key); }
    public Set<AEKey> quantityLockedKeys() { return qtyLocked; }
@@ -474,7 +474,7 @@ S1b/S2/S3/S4 的行为。`wipeAllData()` 除 `qtyLocked.clear()` 外不动。
 ---
 # S7 · 修「面板取消无限取不出东西」（**本回合只做这一项**）
 
-## 症状（sensei 实测）
+## 症状（实机实测）
 
 mode2 面板里**左键点条目 = 取消无限**（把承诺额度吐回背包，量大就打包成物质球）。
 现在**点了一点东西都不吐**，背包里既没有物品也没有物质球。
@@ -499,7 +499,7 @@ if (wasInfinite && committed.signum() > 0 && key instanceof AEItemKey itemKey) {
 
 ⇒ 用「存入无限」模式存进去的东西，取消无限时 `committed=0` ⇒ 一个都不吐。
 
-## 修法（sensei 已确认口径：**吐回"真存进来过"的量**）
+## 修法（已确认口径：**吐回"真存进来过"的量**）
 
 只改 `cell/UnlimitedCellInventory.java` 的 `insert()`：
 
@@ -507,7 +507,7 @@ if (wasInfinite && committed.signum() > 0 && key instanceof AEItemKey itemKey) {
    ```java
    ca.merge(what, BigInteger.valueOf(amount), BigInteger::add);
    ```
-   并加注释说明：`// ⚠ 2026-09-27 修复（sensei：面板取消无限时取不出东西）：原来只 ul.add、不记 ca
+   并加注释说明：`// ⚠ 2026-09-27 修复（补充：面板取消无限时取不出东西）：原来只 ul.add、不记 ca
    //   ⇒ togglePanelInfinite 算出 committed=0 就什么都不吐。存入无限模式下"确实存进来的量"
    //   应该记进承诺额度，取消无限时原数吐回。`
 2. **tag/mod 规则命中**那条分支：保留原有的「把原先进 `s2` 的量以 max 并入 `ca`」，
@@ -534,7 +534,7 @@ S1b/S2/S3/S4/S5 的行为与界面。这条修复**不新增任何界面控件�
 ---
 # S6 · 新物品「元件编辑器」（**本回合只做这一项**）
 
-sensei 需求：「**元件编辑器**：`shift+右键` 驱动器（无限级）**绑定**，
+需求：「**元件编辑器**：`shift+右键` 驱动器（无限级）**绑定**，
 对**空气**右键打开 GUI，**选择驱动器中的一个万能无限元件**可打开该元件配置界面」。
 
 ## 设计选择（已定，照此实现，别另造一个 512 格选择界面）
@@ -616,12 +616,12 @@ S1b～S5、S7 的行为。**普通打开驱动器（非编辑器）时的一切�
 
 ## 背景
 
-S5 里我把「锁定」的 insert 语义定成了**拒收**（`return 0`）—— 那是我自己的决定，不是 sensei 的要求。
-sensei 2026-09-27 澄清：**锁定 = 收下但不上账（进黑洞）**：
+S5 里我把「锁定」的 insert 语义定成了**拒收**（`return 0`）—— 那是我自己的决定，不是需求里的要求。
+2026-09-27 澄清：**锁定 = 收下但不上账（进黑洞）**：
 - 存进来的东西**照收**（调用方认为收下了、来源侧正常扣除）
 - **但数量不变**（这个条目被钉死）
 - 取出仍然允许、数量也仍然不减（S5 已实现，**不要动**）
-- （"禁止存入"那种拒收行为，sensei 说以后可以**单开一个通用设置**，不跟锁定绑一起 ——
+- （"禁止存入"那种拒收行为，以后可以**单开一个通用设置**，不跟锁定绑一起 ——
   本回合不做，只在代码里留一句 TODO）
 
 ## 改动（很小）
@@ -639,7 +639,7 @@ if (mode == 2 && qtyLocked.contains(what)) return amount;   // 进黑洞：数�
 - 三处都要改：`public insert(...)`、内部 `insert(..., depth)`、以及 `insertBI(...)` 里那一处
   （自己 grep `qtyLocked` 把 insert 侧的闸门**逐处**核对，抽取侧的不要动）。
 - 每处都补注释：
-  `// 锁定条目：收下但不上账（2026-09-27 sensei）—— 来源侧正常扣除，本条目数量被钉死不变。`
+  `// 锁定条目：收下但不上账（2026-09-27 定）—— 来源侧正常扣除，本条目数量被钉死不变。`
   `// TODO: “禁止存入（拒收）”以后单开一个通用设置，不与锁定绑定。`
 - ⚠ **返回 `amount` 而不是 `0`**：返回 0 会让调用方认为"拒收"、物品退回来源；
   返回 `amount` 才是"收下了"。注意 `amount` 可能是 0 或负数（函数开头已有 `amount <= 0` 的处理，
@@ -652,7 +652,7 @@ S5 的界面（Ctrl+左键、锁定开关、🔒 标记）、S7 的 `ca` 累加�
 ---
 # S8 · 修大数显示：单位上限太低，超出后拼出一长串数字（**本回合只做这一项**）
 
-sensei 原话：「元件的 tooltip 中的**字节数显示单位上限也得提高了**，
+需求原话：「元件的 tooltip 中的**字节数显示单位上限也得提高了**，
 而且**没法用正常的计量单位了**」。
 
 ## 现状（已读代码）
@@ -706,7 +706,7 @@ public final class SizeFormat {
 ---
 # S9 · 修「元件内数量」的算式结果被饱和到 9.2E（**本回合只做这一项**）
 
-sensei 实测：「自定义物品存储数量这里**运算结果被锁死最大 9.2E** 了」。
+实机实测：「自定义物品存储数量这里**运算结果被锁死最大 9.2E** 了」。
 
 ## 根因（已定位到具体一行）
 
@@ -741,12 +741,12 @@ return new Quantity(BigInteger.valueOf(parse(t)), false);     // ← 算式：�
    if (value.signum() < 0) throw new NumberFormatException("数量不能为负");
    if (lock) {
        BigInteger max = BigInteger.valueOf(Long.MAX_VALUE);
-       if (value.compareTo(max) > 0) return new Quantity(max, true);   // ← 锁定才夹（sensei 原始要求）
+       if (value.compareTo(max) > 0) return new Quantity(max, true);   // ← 锁定才夹（原始要求）
    }
    return new Quantity(value, false);        // ← 不锁定时允许超过 Long.MAX
    ```
    ⚠ **行为要求**：**不锁定**时算式结果可以远超 `Long.MAX`（这是本次要修的）；
-   **锁定**时仍按 sensei 原始要求夹到 `Long.MAX_VALUE` 并置 `clamped=true`（界面会提示回退）。
+   **锁定**时仍按原始要求夹到 `Long.MAX_VALUE` 并置 `clamped=true`（界面会提示回退）。
 3. 纯数字分支**保持不变**（已经是 BigInteger，本来就能超）。
 
 ### B. 不要动
@@ -761,7 +761,7 @@ S5/S5b 的锁定与黑洞语义、S3 的单物品阈值（它本来就是 long �
 
 - `network/Mode2ConfigPacket.handleToggleInfinite()`：
   `if (wasInfinite && committed.signum() > 0 && key instanceof AEItemKey itemKey)` —— **只处理物品**，
-  流体/气体/化学物取消无限时**什么都不吐**（sensei 实测）
+  流体/气体/化学物取消无限时**什么都不吐**（实机实测）
 - `item/MatterBallItem`：`makeBall(AEItemKey, BigInteger)`、`getKey() → AEItemKey`、
   只有 `use()`（右键进玩家背包）**没有 `useOn()`** ⇒ 非物品既打不了包也送不出去
 
@@ -795,7 +795,7 @@ S5/S5b 的锁定与黑洞语义、S3 的单物品阈值（它本来就是 long �
 
 `item/MatterBallItem.java` 新增 `useOn(UseOnContext)`：
 1. 条件：`player.isShiftKeyDown()`（**普通右键保留原行为：物品进背包** —— 别删，物品还用得上；
-   如果 sensei 之后说要删，再删）。
+   如果之后决定要删，再删）。
 2. 目标方块按 key 类型取能力（**三种都要试，能用的就用**）：
    - 物品 → `net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER`
    - 流体 → `ForgeCapabilities.FLUID_HANDLER`
@@ -815,7 +815,7 @@ S5/S5b 的锁定与黑洞语义、S3 的单物品阈值（它本来就是 long �
 `gui/Mode2ConfigScreen.java` 面板条目区域：
 | 手势 | 新行为 |
 |---|---|
-| **普通左键** | **什么都不做**（原来是"切无限"，容易误触 —— sensei 要求挪走） |
+| **普通左键** | **什么都不做**（原来是"切无限"，容易误触 —— 要求挪走） |
 | **Shift + 左键** | **切无限**（原"普通左键"的行为） |
 | **Shift + 右键** | **切黑名单**（原"Shift+左键"的行为） |
 | 右键 | 单物品阈值（不变） |
@@ -879,7 +879,7 @@ S1～S9 的行为（尤其 S5b 锁定语义、S7 的 `ca` 累加、S8 的格式�
 - **删掉**画 `gui.ae2addon.mode2.rule_mode_tip`
   （`§7Shift+左键删除规则；右键切换该规则的无限模式（立即/触碰）`）的那一行
   （`Mode2ConfigScreen` 里 `g.drawString(... rule_mode_tip ..., topPos + 39, ...)`）。
-  其中"Shift+左键删除"已经按第 3 条并进标题，**"右键切换该规则无限模式"这部分按 sensei 要求直接删掉**。
+  其中"Shift+左键删除"已经按第 3 条并进标题，**"右键切换该规则无限模式"这部分按要求直接删掉**。
 - 规则条上的 `[立即]` / `[触碰]` 标签**保留**（它们仍然表示模式）。
 
 ## 不要动
@@ -961,7 +961,7 @@ S1～S11 的行为与界面。
 
 ## A. 物质球「Shift+右键容器」支持魔力池与魔源罐
 
-sensei 实测：**物质球灌不进魔力池（Botania）和魔源罐（Ars Nouveau）**，报"该容器不支持这种物质"。
+实机实测：**物质球灌不进魔力池（Botania）和魔源罐（Ars Nouveau）**，报"该容器不支持这种物质"。
 原因：现在 `MatterBallItem.supports()/pour()` 只分三条路 —— 物品 → `ITEM_HANDLER`、
 流体 → `FLUID_HANDLER`、其余全丢给 Mekanism 化学物。**魔力/魔源走不进去**。
 
@@ -1033,14 +1033,14 @@ public static boolean isSourceKey(AEKey key) { AEKey k = key(SOURCE_KEY_CLASS); 
 → 改成 `§7右键：物品进背包　·　Shift+右键容器：全部灌入（含流体/气体/魔力/魔源）`
 （`zh_cn` + `en_us` 都要改；en 对应英文。）
 
-## B. 版本号 1.3.0 → 2.0.0（sensei：这一版定稿是 2.0.0）
+## B. 版本号 1.3.0 → 2.0.0（补充：这一版定稿是 2.0.0）
 
 - `src/main/resources/META-INF/mods.toml`：`version="1.3.0"` → **`version="2.0.0"`**
 - `build.gradle` manifest：`Implementation-Version: "1.2.2"` → **`"2.0.0"`**
   （`Specification-Version: "1"` **别动**，那是 spec 版本不是 mod 版本）
 - `README.md`：`build/libs/ae2-addon-1.3.0.jar` → **`ae2-addon-2.0.0.jar`**
   （README 里若还有别处写 1.3.0/1.2.2 也一并改；**README 的正文内容不要重写**）
-- `RELEASE_NOTE.md` **本轮不要动**（由我手写，别让 codex 改）
+- `RELEASE_NOTE.md` **本轮不要动**（由我手写，别让实现方改）
 
 ⚠ 改完自己 grep 一遍 `1\.3\.0|1\.2\.2`，确认该改的都改了、不该改的没动。
 
@@ -1050,7 +1050,7 @@ S1～S12 的行为与界面；`BotaniaCompat` / `ArsNouveauCompat`（配方兼�
 ---
 # S14 · 物质球灌装再补一条：FE（Forge Energy）容器（**本回合只做这一项**）
 
-sensei：「另外还有 fe 的容器」。
+补充：「另外还有 fe 的容器」。
 
 ## 背景（已取证）
 
@@ -1136,7 +1136,7 @@ S1～S13 的行为；`feedEnergy` 那三个已有重载**一个字都不要改**
 
 
 
-**需求（sensei 原话）**：「添加一键格式化按钮，按一次后弹出输入栏，需输入确认（或 enter）后再按 √ 按钮，
+**需求（原话）**：「添加一键格式化按钮，按一次后弹出输入栏，需输入确认（或 enter）后再按 √ 按钮，
 后销毁 mode1、mode2 所有数据」。已确认范围：**只清当前这只元件**（不是整张存档）。
 
 **交互**（在 `Mode2ConfigScreen` 里，仅 mode2 界面用）：
@@ -1178,7 +1178,7 @@ S1～S13 的行为；`feedEnergy` 那三个已有重载**一个字都不要改**
 ```java
 /**
  * 一键格式化：销毁本元件 mode1 + mode2 的全部数据。
- * ⚠ 保留 mode 3 的数据（m3）—— sensei 只说了 mode1/mode2。
+ * ⚠ 保留 mode 3 的数据（m3）—— 只覆盖了 mode1/mode2。
  * ⚠ uuid 保留（否则元件变成新身份，旧 CellData 会留在存档里发霉）。
  */
 public void wipeAllData() {
@@ -1229,7 +1229,7 @@ public void wipeAllData() {
    robocopy "D:\环境\ae2-addon\src" "D:\ae2addon-build\src" /MIR
    cd /d D:\ae2addon-build && gradlew.bat compileJava --offline --console=plain
    ```
-   （`D:\ae2addon-build` 已加为可写目录；**编译通过即可**，jar/reobf/部署由爱丽丝做。）
+   （`D:\ae2addon-build` 已加为可写目录；**编译通过即可**，jar/reobf/部署由我方做。）
 2. **Mixin 的 `@At` 描述符逐字符匹配**：数组参数必须写 `[` 前缀，返回值/参数一个字符都不能差。
    改 mixin 后若不确定，先 `javap` 核对我们依赖的 AE2 方法签名。
 3. **不要删除任何现有的诊断/自检日志**（尤其 `IntegratedCpuRingRenderer` 的 `logMarkerChecks()`）。

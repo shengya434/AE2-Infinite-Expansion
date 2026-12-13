@@ -1,6 +1,6 @@
 # 1.12.2 移植方案（无限存储元件 + 跨 mod 兼容层）
 
-**状态：取证中（第 1 草案）** — 2026-10-02 立。sensei 选定范围：**只做「无限存储元件（核心）」+「跨 mod 兼容层」**；
+**状态：取证中（第 1 草案）** — 2026-10-02 立。范围已经选定：**只做「无限存储元件（核心）」+「跨 mod 兼容层」**；
 无限接口、千机样板体系、集成 CPU 多方块**不在本次范围**。
 
 > 待填的两张表（两个取证子任务跑着）：**§4 rv6 API 差异**、**§5 兼容层在 1.12.2 还剩哪些**。
@@ -67,7 +67,7 @@
 
 ## 4. 1.12.2 侧 API 事实
 
-### 4.0 ★ 目标 jar 是 **AE2-UEL**，不是官方 rv6（sensei 更正，2026-10-02）
+### 4.0 ★ 目标 jar 是 **AE2-UEL**，不是官方 rv6（目标更正，2026-10-02）
 
 - **1.12.2 上真正在用的权威版本是 `AE2-UEL`（Applied Energistics 2 Unofficial Extended Life）** ——
   官方 `rv6-stable-7` 停更在 2019 年，1.12.2 的整合包实际都用 UEL。
@@ -255,12 +255,12 @@ CF 上却有 19 个 1.12.2 文件；EvilCraft / ProjectE 也只有 CF 有本体 
 
 - [x] **装 JDK 8** —— `C:\Program Files\Eclipse Adoptium\jdk8u504-b01`（Temurin 1.8.0_504，已验，未动 `JAVA_HOME`）
 - [x] **官方 rv6-stable-7 API 基线取证** —— 产物 `D:\ae2addon-build\tmp-ae2rv6\`
-- [x] **AE2-UEL 复验（sensei 更正后的目标）** —— 产物 `D:\ae2addon-build\tmp-ae2uel\`；结论见 §4.3
-- [x] **1.12.2 兼容层调查** —— 报告 `D:\大爱丽丝工作区\reports\ae2-1122-mod-audit-2026-10-02.md`；结论见 §5
+- [x] **AE2-UEL 复验（更正后的目标）** —— 产物 `D:\ae2addon-build\tmp-ae2uel\`；结论见 §4.3
+- [x] **1.12.2 兼容层调查** —— 报告 `reports\ae2-1122-mod-audit-2026-10-02.md`；结论见 §5
 - [x] **独立仓库 + 构建目录**：`D:\环境\ae2-addon-1.12.2` + `D:\ae2addon-build-1122`（ASCII 路径，robocopy 镜像）
 - [x] **P0 跑通空模组 —— 绿**（2026-10-02 17:16）：`BUILD SUCCESSFUL` ✓ + `:reobfJar` ✓ + `stable_39` 生效 ✓，
       产物 `ae2-addon-1122-0.1.0-1.12.2.jar`（内容是 MDK 自带 examplemod，2.4 KB）。
-      **一条命令构建**：`& 'D:\大爱丽丝工作区\tools\build-1122.ps1'`（钉 JDK 8 + ASCII 镜像 + 按日志判成败）
+      **一条命令构建**：`& 'tools\build-1122.ps1'`（钉 JDK 8 + ASCII 镜像 + 按日志判成败）
 - [ ] **P1 规格**：最简元件（只存物品 / 模式 1 / 无界面 / 无持久化优化）——
       必须按 §4.2 的口径把返回值语义**反过来**，并且**每通道注册一个 handler**（§4.4-1）
 - [ ] 动手写 P1 前必须补的两条取证：`injectItems` 的 **SIMULATE 分支**字节码；UEL 的 `loadCellItem(NBTTagCompound, long)` 实际覆写姿势

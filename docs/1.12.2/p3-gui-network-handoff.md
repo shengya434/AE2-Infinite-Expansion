@@ -1,6 +1,6 @@
 # P3 外包交接包：Mode2 配置界面 + 网络包（1.12.2 / AE2-UEL）
 
-**状态：进行中** — 2026-10-02 起草。§1/§4/§5/§6 由爱丽丝写（含 javap 实测证据）；
+**状态：进行中** — 2026-10-02 起草。§1/§4/§5/§6 由我方写（含 javap 实测证据）；
 §2/§3 等 1.20 侧界面/网络盘点回来后填入。
 **前置**：`port-1.12.2-plan.md` §6、`p1-minimal-cell-spec.md`（已验收）、`p2-modes-and-persistence-spec.md`（已验收）。
 
@@ -18,7 +18,7 @@
 - 让界面能**完整设置** P2 已有的全部设置项（mode / workMode / 全局阈值 / 单物品阈值 / 白名单 / 取消无限）
 
 **不做**：
-- **判定层**（`UnlimitedCellInventory`/`CellStorageData`/`CellWorldData`）—— 归爱丽丝，外包不许动
+- **判定层**（`UnlimitedCellInventory`/`CellStorageData`/`CellWorldData`）—— 归我方，外包不许动
 - 非物品通道（流体/气体/魔力）→ P4
 - 1.12.2 的 AE2 配置界面（`AE2AddonConfigScreen`）—— 单独评估，不在本包强制范围
 
@@ -132,7 +132,7 @@ $j = "$env:USERPROFILE\.gradle\caches\forge_gradle\minecraft_user_repo\net\minec
 
 ## 2. 界面清单
 
-> **细节以盘点文件为准**：`D:\大爱丽丝工作区\reports\p3-ui-inventory-2026-10-02.md`（532 行，含每个控件的行号、
+> **细节以盘点文件为准**：`reports\p3-ui-inventory-2026-10-02.md`（532 行，含每个控件的行号、
 > 77 个 lang 键的中英值、鼠标/键盘交互逐条）。本节只给**外包必须按此执行的口径与决定**，不重复细节。
 
 **一个 Screen + 两个 Menu**（行数为实测，不是估算）：
@@ -207,7 +207,7 @@ addWhitelist/removeWhitelist/cancelInfinite/isRejecting/toggleReject/clearReject
 这两者在 1.20 是独立字段、独立包路径，1.12.2 照旧。
 
 **★ 决定 9：搜索栏的拼音支持 —— 采用「只搬数据 + 自写解析」，零第三方依赖（已实现并验证）**
-1.20 的搜索栏支持**拼音全拼 + 首字母**，靠 **pinyin4j**。原计划（sensei 选的）是**用 Shadow 把 pinyin4j 打进 jar**
+1.20 的搜索栏支持**拼音全拼 + 首字母**，靠 **pinyin4j**。原计划是**用 Shadow 把 pinyin4j 打进 jar**
 —— **这条路在当前环境走不通**，已实测：
 - `com.github.johnrengelman:shadow:4.0.4` 在 Maven Central 上**不存在**（`repo1.maven.org/.../shadow/` 直接 404）；
 - Gradle 插件门户该路径下**只留 8.1.0/8.1.1**（需要 Gradle 8，我们是 4.9）；
@@ -243,7 +243,7 @@ String  PinyinIndex.initials(String text);  // 首字母
 
 **★ 决定 8.1（2026-10-02 追加，同日更正）：JEI 联动「做」—— 挂点 AE2-UEL 已经给好了**
 
-> ⚠ **本条之前写的是"不做"，那是我凭印象下的判断，没查证。sensei 提醒后我查了两个 jar，事实如下：**
+> ⚠ **本条之前写的是"不做"，那是我凭印象下的判断，没查证。被提醒后我查了两个 jar，事实如下：**
 
 **证据（`javap` + jar 条目枚举，1.12.2 实测）**：
 - **JEI 4.16.5 本身就有 ghost-ingredient 这套 API**：`mezz/jei/api/gui/IGhostIngredientHandler`（内嵌 `Target<I> extends Consumer<I>`）、
@@ -281,10 +281,10 @@ String  PinyinIndex.initials(String text);  // 首字母
 
 ---
 
-## 4. ★ P3 的验收（爱丽丝独立执行，不看实现方自述）
+## 4. ★ P3 的验收（独立执行，不看实现方自述）
 
 **A. 编译与构建**
-1. `& 'D:\大爱丽丝工作区\tools\build-1122.ps1'` → `BUILD SUCCESSFUL` + `:reobfJar` ✓
+1. `& 'tools\build-1122.ps1'` → `BUILD SUCCESSFUL` + `:reobfJar` ✓
 2. 产物 `javap -c` 自查：MC 调用是 `func_xxxx`（SRG），`appeng/**` 名字保持可读
 3. jar 内不含 `com/example/`（陈旧产物自检）
 
@@ -306,16 +306,16 @@ String  PinyinIndex.initials(String text);  // 首字母
 13. 网络线程调度：改世界/容器的动作都有 `addScheduledTask`（**在代码里指出位置**，不能只说"应该没事"）
 
 **E. 界面之后：命令入口保留还是删除**
-14. 命令 `/ae2addoncell ...` **先保留**（它是排障与自检的后门），是否移除由 sensei 决定
+14. 命令 `/ae2addoncell ...` **先保留**（它是排障与自检的后门），是否移除待定
 
 ---
 
 ## 5. ★ 交付纪律（违反即拒收）
 
 1. **不许改判定层**：`cell/UnlimitedCellInventory.java`、`cell/CellStorageData.java`、`data/CellWorldData.java`
-   一行都不许动。需要新接口就跟爱丽丝说，由爱丽丝加。
+   一行都不许动。需要新接口就跟规格方说，由规格方加。
 2. **不许改自检断言口径**：`/ae2addoncelltest` 的 A/B 组断言是实现方的**验收门**，不是可调参数。
-   断言写错了由**规格方（爱丽丝）**改规格后重跑 —— 实现方不得为了让验收通过而放宽断言。
+   断言写错了由**规格方**改规格后重跑 —— 实现方不得为了让验收通过而放宽断言。
 3. **必须给证据**：编译输出、`javap` 自查结果、游戏内实际操作的截图或日志行。**不接受"应该没问题"。**
 4. **不许靠记忆写 1.12.2 API**：凡本文没覆盖的调用，先 `javap` 再写。
 5. **事件总线与注册时机是定死的**（本项目崩过两次）：
@@ -335,5 +335,5 @@ String  PinyinIndex.initials(String text);  // 首字母
 - 源码：新增/修改的 `.java` 文件放在 `D:\环境\ae2-addon-1.12.2\src\main\java\com\ae2addon\` 下（**不要动其它文件**）
 - 资源：`assets/ae2addon/lang/{en_us,zh_cn}.lang` 的新键；纹理放 `assets/ae2addon/textures/gui/`
 - 一份「改了什么」说明：逐文件列改动点 + **每处用到的 1.12.2 API 的 javap 证据行**
-- 一份「怎么验」说明：给爱丽丝的复现步骤（命令、点击顺序、期望现象）
-- **不要**自己构建发布 jar；构建与部署由爱丽丝做（避免产物不可追溯）
+- 一份「怎么验」说明：复现步骤（命令、点击顺序、期望现象）
+- **不要**自己构建发布 jar；构建与部署由我方做（避免产物不可追溯）

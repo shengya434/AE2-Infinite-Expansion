@@ -24,7 +24,7 @@
 | JDK / Gradle / FG | JDK 8 / Gradle 4.9 / ForgeGradle **3.0.197** | gradle 缓存 `ForgeGradle/3.0.197` |
 | AE2 | **AE2-UEL v0.56.7**，4,451,298 B | SHA256 `DFCA9F74CFEBB4E79806AE77CD6BCEDC30649BE2B0E505E06D629386B0C3074E`；与测试实例里的副本**逐字节一致** |
 | 编译依赖 | `compile fg.deobf('curse.maven:ae2-extended-life-570458:6302098')` | 2026-10-02 实跑 `BUILD SUCCESSFUL` + 探针类编译通过 |
-| 构建命令 | `& 'D:\大爱丽丝工作区\tools\build-1122.ps1'` | 一条命令，按日志判成败 |
+| 构建命令 | `& 'tools\build-1122.ps1'` | 一条命令，按日志判成败 |
 | 测试实例 | `D:\360安全浏览器下载\mmcc\profiles\1.12.2测试` | 已装 UEL 0.56.7；`ae2-uel-extended-*.jar` 已移到 `_mods-disabled\`（同 modid 会 Duplicate mod 崩） |
 
 ---
@@ -267,7 +267,7 @@ private void saveChanges() { writeToNbt(); if (container != null) container.save
 | A7 | `injectItems(5 石头, MODULATE)` 后 `getAvailableItems()` | 列表里恰好 1 条、size 5、物品是石头 |
 | A8 | 同物品**不同 NBT** 各存 1 个 | `getStoredItemTypes() == 2`（身份按 NBT 分开） |
 
-### 8.2 手动项（sensei 在游戏里点一遍）
+### 8.2 手动项（在游戏里手动点一遍）
 
 - B1 启动不崩；日志能看到我们的注册行 + 无 `Duplicate mod`。
 - B2 `/give` 拿到元件；放进 ME 驱动器 → 那一格 LED 是**绿/正常**（不是"未识别"）。

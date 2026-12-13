@@ -93,7 +93,7 @@ outputs=netOutputs；优先级高于普通配方（ae2lt 用 dispatchPriority=10
 - 巨型订单 × 闭环 = 每批独立 lane：ae2lt 靠 CPU 池/账本解决，我们 lane 间互喂
   是开放问题（唯一汇合点=退网），Phase 3 建议先限制"闭环任务单 lane 串行"
 
-## 4. 借鉴 vs 自研边界（sensei 要求：学习不抄袭）
+## 4. 借鉴 vs 自研边界（要求：学习不抄袭）
 - 借鉴概念：质量平衡求解、账本级闭环（debit/credit）、净产出入网、优先级抢占、
   requiredHost 门禁、软取消冻结
 - 自研实现：全部 1.20.1 代码、AEKey/BigInteger 记账、我们 mixin 体系内挂接、
