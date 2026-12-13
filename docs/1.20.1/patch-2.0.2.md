@@ -56,8 +56,24 @@
   **彻底删除这 207 MB 待另行点头。**
 - **1.12.2 libs**：`libs/README.md` 的 8 个 jar 与目录实际内容逐个对上，`.gitignore:29` 仍是 `libs/*.jar`；
   `mc1.12.2` 工作区干净（HEAD `7e884ca`）。
+- **1.12.2 构建新坑**：`gradlew build` 首跑因 `text2speech.jar` 下载被 BMCLAPI 302 到下线节点而整体失败，
+  修法是在 `D:\环境\ae2-addon-1.12.2\build.gradle` 的 `repositories` 最前面加官方
+  `maven { url = 'https://libraries.minecraft.net/' }`，之后 BUILD SUCCESSFUL。**该行改动尚未提交**（待定）。
 
-## 3 算法小修（D）的收窄口径 —— 需拍板
+### 2.2 执行结果（2026-12-13 21:00，B 与 C）
+
+- **B（order-sim 收尾）**：分数线表加一行「外部解（未入库）7/7 / 6056 查询 / 6.06 虚拟毫秒」+ 三条思路要点；
+  `lazy_pick.py` **不入库**（授权不明 + 维护债），只留记录。`scoreboard.json` 用仓库内三个解重跑，
+  数值与旧文件完全一致（`git diff` 为空，说明评测是确定性的）。
+- **shared_dag 用例：不加**。实测该拓扑搬进 `sim.py` 后 alice_memo / baseline_naive / lazy_pick
+  **全是 37 次查询、全 PASS**——模拟器的解在单次 `estimate` 内按 key 去重，测不出 Java 旧实现
+  「逐槽重复展开」的病（harness 里是 68891→37）。加了只会给出与 Java 相反的信号，
+  已把这条边界写进 `order-sim/README.md` 的「已知边界」。
+- **C（版本号）**：`gradle.properties:6` 与 `mods.toml:7` 双写升到 `2.0.2`；根 `README.md`、`docs/README.md`、
+  `docs/HANDOFF.md`、`docs/release/2.x.md` 同步。构建 `BUILD SUCCESSFUL in 9s`，
+  `build/libs/ae2-addon-2.0.2.jar` 1,681,608 B，jar 内 `mods.toml version=2.0.2`。
+
+## 3 算法小修（D）的收窄口径 —— 已定 D1，已落地
 
 外部 AI 的解 `order-sim/solutions/lazy_pick.py` 实测 7/7、6056 次查询、冷启动合计 18.55ms
 （参考解 `alice_memo` 71.83ms）；共享 DAG 压测 `0.27ms` vs `652~667ms`。
@@ -65,29 +81,34 @@
 
 三个候选口径：
 
-- **D1（建议）**：只把记忆化/惰性求值搬进 `RequirementCalculator`，
+- **D1（已选，已实现）**：只把记忆化/惰性求值搬进 `RequirementCalculator`，
   `cheapOrderAmount` 与所有对外行为**一律不动**。风险最低，纯性能。
 - **D2**：D1 + 把 `AE2AddonConfig.java:133-136` 的 `cheapOrderAmount` 默认值调小
   （让更多订单走估算）。会改行为，容易引出下单卡顿投诉，不建议放在补丁版。
 - **D3**：算法一行不动，`2.0.2` 只做 A/B/C/E。
 
-**待 user 拍**：D1 / D2 / D3。未拍之前不动 `src/main/java`。
+落地与验收：`12d0a94 perf: 需求估算加配方代记忆化与共享子树复用`（估算核心抽成零 `appeng.*`
+依赖的 `RequirementEstimator`，7 个调用点零改动）；审核记录 `D:\环境\_ae2-rewrite\d1-review.md`，
+九条门槛八条 ✓、一条 △ 接受。对拍 `tools\estimate-harness\run.ps1` → **8/8 PASS**
+（`shared_dag 68891→37`、`deep_chain 12001→6000`）。
 
 ## 4 提交顺序（一步一个可验证提交）
 
-1. `chore: 清理 worktree 与旧备份目录`（A，纯环境，无代码）
-2. `docs: order-sim 分数线与用例收尾`（B）
-3. `perf: 需求估算加配方代记忆化`（D1，**唯一动源码**，单独提交）
-4. `release: 版本号 2.0.2 与发布说明`（C）
-5. 推送（E，先问 user + 四项体检）
+1. ✓ `chore: 清理 worktree 与旧备份目录`（A，纯环境，无代码，未产生提交——只动了工作区外的目录）
+2. ✓ `77f4aa2 docs(order-sim): 分数线补外部解一行，记录共享 DAG 测不出来的边界`（B）
+3. ✓ `12d0a94 perf: 需求估算加配方代记忆化与共享子树复用`（D1，**唯一动源码**，单独提交）
+4. ✓ `3b4b866 chore(release): 版本 2.0.2`（C）
+5. ☐ 推送（E，先问 user + 四项体检）
 
 ## 5 风险
 
 - **D 项误改行为**：估算结果必须与 2.0.1 逐例对拍（拿 `order-sim` 的 `sim.py` 当回归夹具）；
   对不上就回滚，不带病发版。
 - **删目录误删**：删除前先压缩留档，路径逐条 `Resolve-Path` 核过再删。
-- **版本号双写回潮**：只能改 `gradle.properties:6`，`build.gradle` 读 `project.version` 的写法别动。
-- **攒推送**：现在本地领先 3 个提交，若再攒太多，推送前体检与冲突面都会变大。
+- **版本号双写回潮**（实测确有两处）：`gradle.properties:6 mod_version` 与
+  `src/main/resources/META-INF/mods.toml:7 version` 都要手改，`build.gradle` 读 `project.version` 别动。
+  构建后用 `build/libs/ae2-addon-<ver>.jar` 里的 `mods.toml` 反查一遍最稳。
+- **攒推送**：现在本地领先 7 个提交，若再攒太多，推送前体检与冲突面都会变大。
 
 ## 6 相关文档
 
