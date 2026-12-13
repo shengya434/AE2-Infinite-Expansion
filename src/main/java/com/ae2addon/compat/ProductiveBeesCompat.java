@@ -55,7 +55,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * BeeIngredient.getBeeType() → ResourceLocation（具体蜂种，如 productivebees:calorite）
  * </pre>
  * <p>
- * <b>蜜蜂 → 刷怪蛋的映射（官方依据，不是我猜的）</b>：PB 自己的
+ * <b>蜜蜂 → 刷怪蛋的映射（官方依据，不是猜的）</b>：PB 自己的
  * {@code cy.jdkdigital.productivebees.util.BeeCreator.getSpawnEgg(String beeId)} 字节码写得很清楚：
  * ① 有蜂种数据 → {@code new ItemStack(ModItems.CONFIGURABLE_SPAWN_EGG.get())} 然后
  * {@code stack.getOrCreateTagElement("EntityTag").putString("type", beeId)}；
@@ -68,7 +68,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code "spawn_egg_"} + ConfigurableBee 实体注册名 {@code configurable_bee} 拼出；
  * PB 自己的配方 JSON 也写这个 id），而 lang 键反而是漏改的
  * {@code item.productivebees.spawn_egg_configurable}（会导致名字显示成 raw key，
- * 属于 PB 自己的小瑕疵，不影响我们）。
+ * 属于 PB 自己的小瑕疵，不影响本模组）。
  * <p>
  * <b>按设计排除</b>（不是"读不出来"，见 {@link #isExcludedByDesign}）：
  * {@code BeeFishingRecipe}（输入是"钓鱼 / 生物群系"，没有物品输入，产物是蜜蜂实体）
@@ -76,7 +76,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 这两类没有可编码成 AE 样板的东西。
  * <p>
  * <b>⚠ 反射的铁律（2026-09-20，踩过一次大坑）</b>：<b>原版（{@code net.minecraft.*}）与
- * Forge（{@code net.minecraftforge.*}）的类根本不需要反射</b> —— 我们自己的构建会把直接调用
+ * Forge（{@code net.minecraftforge.*}）的类根本不需要反射</b> —— 本模组自己的构建会把直接调用
  * 重映射成 SRG 名（javap 复核：{@code Ingredient.getItems()} 编译后直接就是
  * {@code Ingredient.m_43908_()}）。而**按 MCP 名反射**在生产环境必失败：
  * 运行时（SRG 名）里 {@code Ingredient.getItems} 根本不存在，反射抛
@@ -113,7 +113,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *       （{@code BeeHelper} 字节码实锤：{@code bipush 100} + {@code m_188503_} + {@code chance} + {@code if_icmpge}）；
  *       缺省 100（114 条 JSON 里只有 3 条写了 30/30/10）→ **不写 chance 就是必成**。</li>
  *   <li>{@code BeeBreedingRecipe} 与 {@code BeeSpawningRecipe} **根本没有 chance 字段**（javap 字段表可见）
- *       → 后代蜂 / 孵出的蜂**一定产出**，我们按必出（1f）处理是对的（不是"只剩概率产出"）。</li>
+ *       → 后代蜂 / 孵出的蜂**一定产出**，本模组按必出（1f）处理是对的（不是"只剩概率产出"）。</li>
  *   <li>{@code BlockConversionRecipe.chance} 同样是百分数（缺省 100）。</li>
  * </ul>
  * <b>顺带纠正一条被报告文案带偏的结论</b>：那 76 条"只剩概率产出"**并不是"没有确定主产物"**——
@@ -213,7 +213,7 @@ public final class ProductiveBeesCompat {
     }
 
     /**
-     * 按设计排除的 PB 配方（不是"读不出来"，是我们主动不做）。
+     * 按设计排除的 PB 配方（不是"读不出来"，是本模组主动不做）。
      *
      * @return {@link #EXCLUDED} 里的类 → true
      */
@@ -945,7 +945,7 @@ public final class ProductiveBeesCompat {
      * → {@code chance == 1} 被当成 100%，而 PB 的 1 就是 **1%**（掷骰 {@code nextInt(100)}），
      * jar 里 106 条产出正是 {@code chance: 1} → 稀有产出全变必出。现在一律 {@code /100}。
      * <p>
-     * <b>反向坑（防）</b>：PB 的 {@code chance == 0} 意思是"几乎不产出"，而我们的约定是
+     * <b>反向坑（防）</b>：PB 的 {@code chance == 0} 意思是"几乎不产出"，而本模组的约定是
      * {@code <= 0} = "未声明 → 按必出处理" —— 若照直映射，最稀有的产出反而变成 100% 必出。
      * 所以 0 一律**返回 null → 跳过这条产出**，绝不映射成 {@code <= 0}。
      *

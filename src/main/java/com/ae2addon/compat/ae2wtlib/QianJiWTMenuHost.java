@@ -78,14 +78,14 @@ public abstract class QianJiWTMenuHost extends WTMenuHost implements QianJiTermi
     /**
      * 落盘（2026-09-22 v275 加强）。
      * <p>
-     * v274 只写了我们自己的两个样板槽，结果实测：**升级卡槽/量子缠绕奇点槽的内容在重开界面后不见了**
+     * v274 只写了本模组自己的两个样板槽，结果实测：**升级卡槽/量子缠绕奇点槽的内容在重开界面后不见了**
      * —— 因为那两个槽的库存是 AE2WTLib/AE2 的**内存对象**（宿主每次开界面都新建、从物品 NBT 读），
      * 不显式写回物品 NBT 就随宿主一起丢了。
      * 这里把三样都写回去：
      * <ul>
      *   <li>升级卡 → AE2 的键 {@code upgrades}（与 {@code ItemUpgradeInventory} 自己用的是同一个）；</li>
      *   <li>量子缠绕奇点 / 观察卡 → {@code WTMenuHost#saveChanges()}（写 {@code singularity}/{@code viewcells}）；</li>
-     *   <li>我们自己的两个样板槽 → {@link QianJiTerminalSlots#save()}。</li>
+     *   <li>本模组自己的两个样板槽 → {@link QianJiTerminalSlots#save()}。</li>
      * </ul>
      * 调用时机：菜单关闭时（{@code QianJiTerminalMenu#removed}）。
      */

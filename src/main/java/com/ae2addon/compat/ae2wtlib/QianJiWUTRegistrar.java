@@ -19,14 +19,14 @@ import net.minecraft.world.item.ItemStack;
  *       服务端按 {@code terminalNames} 的顺序切到**下一个已装**状态；</li>
  *   <li>"已装"= 通用终端物品 NBT 里有以状态名为键的标记；写进去靠
  *       {@code ae2wtlib:upgrade}（通用终端 + 该终端）或 {@code ae2wtlib:combine}（两个终端）
- *       这两种数据包配方 —— 我们两份都随包发了；</li>
+ *       这两种数据包配方 —— 本模组两份都随包发了；</li>
  *   <li>⚠ 配方序列化器会**校验** {@code terminalName} 必须在 {@code terminalNames} 里，
  *       否则整条配方判为非法（v273 就是这个连带故障：登记失败 → 配方也报
  *       "A required attribute is missing or invalid!"）。</li>
  * </ul>
  * <p>
  * **v274 的关键修正：不走 {@code WUTHandler.addTerminal}。** 它内部除了写表，还会
- * {@code HotkeyActions.register(...)}，而 AE2 的热键表在我们能跑到的时机（commonSetup）
+ * {@code HotkeyActions.register(...)}，而 AE2 的热键表在本模组能跑到的时机（commonSetup）
  * 已经冻结 —— 实测日志：{@code java.lang.IllegalStateException: Hotkey registration already finalized!}，
  * 异常一抛，**整条登记（地图 put + 顺序表 add）全都没执行**。
  * 这里直接写那两个 public 表，语义与 addTerminal 的后半段一致，只是不注册那个热键
@@ -81,11 +81,11 @@ public final class QianJiWUTRegistrar {
             // 报"千机终端卡槽放不进升级卡"的真因：某张卡能不能装由
             // `Upgrades.getMaxInstallable(卡, 终端)` 决定（`UpgradeInventory.getMaxInstalled` 就是查它），
             // 而 AE2WTLib 是在**它自己初始化时**给"当时已知的终端"逐个登记的（UpgradeHelper.addUpgrades()）。
-            // 我们的终端是之后才登记进 WUTHandler 的 → 我们这边的上限是默认 0 → 库存直接拒收。
+            // 本模组的终端是之后才登记进 WUTHandler 的 → 本模组这边的上限是默认 0 → 库存直接拒收。
             // 这里照它自己的数字补登记（它对通用终端本身用的就是 1）：
             //   量子桥卡 = 1（就是"远处也能连网"那张卡）
             //   能量卡   = 传 0 → 走它自己的"按各终端上限"分支（与它自家终端行为一致）
-            //   磁卡     = 它只给无线合成终端和通用终端本身登记，子终端不给 → 我们也不登记
+            //   磁卡     = 它只给无线合成终端和通用终端本身登记，子终端不给 → 本模组也不登记
             de.mari_023.ae2wtlib.UpgradeHelper.addUpgradeToAllTerminals(
                     de.mari_023.ae2wtlib.AE2wtlib.QUANTUM_BRIDGE_CARD, 1);
             de.mari_023.ae2wtlib.UpgradeHelper.addUpgradeToAllTerminals(

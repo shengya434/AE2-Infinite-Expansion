@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * ME 样板编码器接入千机配方（2026-09-15 的 B 方案）。
  * <p>
  * AE2 编码处理样板时会调 {@code ProcessingPatternEncoding.encodeProcessingPattern(tag, 输入, 输出)}
- * 把内容写进样板 NBT。我们在 TAIL 处补一刀：如果这条配方属于千机的归一化配方表，就把
- * **输出重写为只含主产物** + 写入我们的元数据（几率表）——于是编码器里编出来的样板
+ * 把内容写进样板 NBT。本模组在 TAIL 处补一刀：如果这条配方属于千机的归一化配方表，就把
+ * **输出重写为只含主产物** + 写入本模组的元数据（几率表）——于是编码器里编出来的样板
  * 千机可以精确执行，而 AE2 也不会为概率副产等待。
  * <p>
  * 注：编码在服务端菜单里进行（当前世界从 {@code ServerLifecycleHooks} 取）。

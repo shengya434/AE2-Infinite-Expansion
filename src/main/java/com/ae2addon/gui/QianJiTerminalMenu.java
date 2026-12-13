@@ -148,7 +148,7 @@ public class QianJiTerminalMenu extends AEBaseMenu implements QianJiEncodedSlotH
      * 无线终端（自家终端 / 通用终端）右键时走的是 AE2/AE2WTLib 的链路：
      * {@code use()} → {@code MenuOpener.open(getMenuType(...), player, locator)} → 这里
      * → {@code locator.locate(player, QianJiTerminalHost.class)} 拿到宿主
-     * （自家物品由我们的 {@code IMenuItem#getMenuHost} 给，通用终端由 AE2WTLib 的
+     * （自家物品由本模组的 {@code IMenuItem#getMenuHost} 给，通用终端由 AE2WTLib 的
      * {@code ItemWT#getMenuHost} 按登记好的工厂创建）→ 打开这张菜单。
      * <p>
      * **必须 {@code setLocator(locator)}**：通用终端那个「下一个终端」按钮就是靠它
@@ -217,7 +217,7 @@ public class QianJiTerminalMenu extends AEBaseMenu implements QianJiEncodedSlotH
         //
         // 为什么不用 AE2 的 RestrictedInputSlot：它的槽位**只能在构造时给不进去**（唯一构造是
         // (type, inv, index)，而原版 Slot.x/y 是 final，建完再挪会编译不过），AE2 那边是靠自己的
-        // 界面样式表定位的 —— 我们的界面是自绘的。所以这里用 Forge 的 SlotItemHandler + 自己写
+        // 界面样式表定位的 —— 本模组的界面是自绘的。所以这里用 Forge 的 SlotItemHandler + 自己写
         // mayPlace 过滤（过滤条件与 AE2 的 PlacableItemType 完全一致）：
         //   UPGRADES      → Upgrades.isUpgradeCardItem(stack)
         //   QE_SINGULARITY→ QuantumBridgeBlockEntity.isValidEntangledSingularity(stack)
@@ -327,7 +327,7 @@ public class QianJiTerminalMenu extends AEBaseMenu implements QianJiEncodedSlotH
      * 每 tick 的广播（服务端）。
      * <p>
      * 无线宿主的**范围检查与耗电**是 AE2 的 {@code AEBaseMenu} 在 {@code broadcastChanges} 里
-     * 替我们调 {@code ItemMenuHost#onBroadcastChanges} 做的（返回 false 就把菜单标记为无效），
+     * 替本模组调 {@code ItemMenuHost#onBroadcastChanges} 做的（返回 false 就把菜单标记为无效），
      * 部件宿主则是检查部件还在不在。这里只负责一件 AE2 不做的事：
      * **一旦菜单被判无效（没电 / 走出范围 / 部件被拆），真的把界面关掉**。
      */
@@ -355,7 +355,7 @@ public class QianJiTerminalMenu extends AEBaseMenu implements QianJiEncodedSlotH
      * ⚠ v284 为什么把两件事都搬到 {@code clicked} 里：**原版对空槽根本不会走到
      * {@code quickMoveStack}**（QUICK_MOVE 分支前面有 {@code slot.mayPickup(player)} 之类的门槛）
      * —— 上次只写 {@code quickMoveStack} 里，所以 Shift+左键压根没被调用（实测没生效）。
-     * {@code clicked} 对**所有点击类型**都会先到我们这里，最稳。
+     * {@code clicked} 对**所有点击类型**都会先到本模组这里，最稳。
      */
     @Override
     public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType clickType,

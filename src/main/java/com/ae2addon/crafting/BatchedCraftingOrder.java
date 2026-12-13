@@ -302,7 +302,7 @@ public final class BatchedCraftingOrder {
         // （实测 perBatch=2.38e10，× 每单位 9^9 ≈ 9.22e18）。
         // 而 Applied Enhancements 的 CraftingServiceLongSafetyMixin 会在 submitJob 里用
         // NativeCraftingLongSafety.validatePlan 做数值一致性校验，这种贴着溢出线的值被判
-        // "不安全" → 直接返回 INCOMPLETE_PLAN（跟缺料无关，所以我们的缺料表是空的）。
+        // "不安全" → 直接返回 INCOMPLETE_PLAN（跟缺料无关，所以本模组的缺料表是空的）。
         // 现在拆批粒度改用既有的 SAFE_LIMIT（Long.MAX/4，注释写明"给执行层（批量推送 N×）
         // 留足余量"）。
         // ⚠ 但**判定"是否需要拆批"仍然用 OVERFLOW_THRESHOLD**（见 CraftingServiceMixin），
@@ -558,7 +558,7 @@ public final class BatchedCraftingOrder {
                             }
                             // ⚠ 2026-09-26 诊断补强（反馈：v336 拆批后第 1 批报 INCOMPLETE_PLAN）：
                             // INCOMPLETE_PLAN 在 AE2 里是"计划不完整"（missingItems 非空），
-                            // 但我们 buildModuleSettlePlan 产出的计划 missingItems 传的是空 KeyCounter ——
+                            // 但本模组 buildModuleSettlePlan 产出的计划 missingItems 传的是空 KeyCounter ——
                             // 两者矛盾，所以把 plan 的实际内容摊开，别猜。
                             com.ae2addon.AE2Addon.LOGGER.warn(
                                     "[ae2addon] 分批提交失败: what={} 错误码={} 详情={}"

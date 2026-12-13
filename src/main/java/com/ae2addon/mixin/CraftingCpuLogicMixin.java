@@ -313,7 +313,7 @@ public abstract class CraftingCpuLogicMixin {
      * 为什么要记它：AE2 的 {@code extractPatternInputs} 契约是「成功返回非 null，
      * 里面装的是**本次真扣走的**输入」，而 {@code executeCrafting} 在 provider 推不动时会
      * {@code reinjectPatternInputs(inventory, inputs)} 把这些输入**还回来**。
-     * 我们在同 tick 缓存命中时直接返回了上次的数组（本次一个没扣），AE2 仍照单退回
+     * 本模组在同 tick 缓存命中时直接返回了上次的数组（本次一个没扣），AE2 仍照单退回
      * ⇒ 每命中一次白送一整轮材料（实测 581 次退回 vs 4 次真扣，累积白送钻石 3.4669e12）。
      * <p>
      * 修法：缓存命中时记下这个数组的身份，再 redirect 掉 {@code executeCrafting} 里的
@@ -426,10 +426,10 @@ public abstract class CraftingCpuLogicMixin {
     /**
      * 2026-09-17 「A 方案」：本次提取/推送是不是**千机样板**。
      * <p>
-     * 批量通道原来只对「我们的集成型CPU」开放（{@code budgetActive}），于是用别的 CPU
+     * 批量通道原来只对「本模组的集成型CPU」开放（{@code budgetActive}），于是用别的 CPU
      * （如 omni cells 的量子CPU）时，千机样板也只能 1× 走，吃不到并行。
-     * 现在放宽成：**我们的集成CPU 或 千机样板**都能进批量通道；
-     * 时间片限流（limitTaskIteration / limitProviderIteration / 派发预算）仍然只对我们的集成CPU 开。
+     * 现在放宽成：**本模组的集成CPU 或 千机样板**都能进批量通道；
+     * 时间片限流（limitTaskIteration / limitProviderIteration / 派发预算）仍然只对本模组的集成CPU 开。
      */
     @Unique
     private boolean ae2addon$qianjiBatch;
@@ -649,7 +649,7 @@ public abstract class CraftingCpuLogicMixin {
         }
     }
 
-    /** 判定一条样板是不是千机的（自有样板详情，或样板物品上带我们的 NBT） */
+    /** 判定一条样板是不是千机的（自有样板详情，或样板物品上带本模组的 NBT） */
     @Unique
     private static boolean ae2addon$isQianJiPattern(IPatternDetails pattern) {
         if (pattern == null) return false;
@@ -706,7 +706,7 @@ public abstract class CraftingCpuLogicMixin {
      * <p>
      * 集成型 CPU 下**不再按份数夹批**，返回 {@link Long#MAX_VALUE}。
      * 理由：{@link #ae2addon$qianjiSettleCapPerTick()} 那个上限的注释写的是
-     * "防止一 tick 逐份掷骰结算上千万份把单 tick 卡死"——但我们同日就换成了
+     * "防止一 tick 逐份掷骰结算上千万份把单 tick 卡死"——但本模组同日就换成了
      * **O(1) 整体抽样**（保留分布、不做逐份掷骰），这条理由已经不成立。
      * 它现在只剩副作用：
      * <ul>
@@ -805,7 +805,7 @@ public abstract class CraftingCpuLogicMixin {
      * <p>
      * ⚠ 为什么不能只靠任务循环的 {@code hasNext} 钩子回收（原来就是这么干的）：
      * 千机虚拟结算会把任务**做到 0 并移除**，任务表一空，AE2 就不再调用
-     * {@code executeCrafting} ⇒ 我们的钩子**再也不会被调用** ⇒ 这一批的待回收产物
+     * {@code executeCrafting} ⇒ 本模组的钩子**再也不会被调用** ⇒ 这一批的待回收产物
      * 永远等不到回收：
      * <ul>
      *   <li>产物卡在 {@code pendingSettle} 里不交付，waitingFor 的账也还不掉 → 任务挂住；</li>
@@ -825,7 +825,7 @@ public abstract class CraftingCpuLogicMixin {
      * <p>
      * 因果链（v343/v344 诊断实测点名）：
      * <pre>
-     *   我们拆批 → CraftingService#submitJob → CraftingCPUCluster#submitJob
+     *   本模组拆批 → CraftingService#submitJob → CraftingCPUCluster#submitJob
      *   → CraftingCpuLogic#trySubmitJob
      *   → CraftingCpuHelper#tryExtractInitialItems(plan, grid, inventory, source)
      *     ⇒ 按 plan 里登记的需求量，把整单材料**从网络预提取进 CPU 存储**
@@ -911,7 +911,7 @@ public abstract class CraftingCpuLogicMixin {
                 if (delta > 0) {
                     ae2addon$preExtractedInputs.add(e.getKey(), delta);
                     if (CraftingCompat.debugLogs) {
-                        // ⚠ 2026-09-27 追加诊断（反馈：账对不上 —— 我方清了 3.5T，
+                        // ⚠ 2026-09-27 追加诊断（反馈：账对不上 —— 本模组清了 3.5T，
                         // 而网络实际只少了 0.111T）：把「这次预提取**之后**网络里还剩多少」
                         // 也记下来。这一端 + 跑后数据一夹，就能分辨是
                         //   A) 预提取压根没从网络扣（网络余量不降）→ 查 tryExtractInitialItems
@@ -1327,7 +1327,7 @@ public abstract class CraftingCpuLogicMixin {
         //
         // 现在返回**非 null 的空数组**：它只是"继续往下走"的通行证。        // 空数组在 AE2 侧的用途全部无害（已逐条核对）：
         //   ① `calculatePatternPower(空)` = 0 → 走 0 功耗分支；
-        //   ② 只作为参数传给 `pushPattern` —— 而那次调用被我们的 pushBatch 接管，
+        //   ② 只作为参数传给 `pushPattern` —— 而那次调用被本模组的 pushBatch 接管，
         //      真正的「定批 + 提取 + 结算」由虚拟结算自己做（见 ae2addon$virtualSettle）；
         //   ③ 收尾处 `reinjectPatternInputs(inventory, 空)` 是空操作（不会重复退料）。
         if (ae2addon$isQianJiPattern(patternDetails) && ae2addon$virtualSettleActive(patternDetails)) {
@@ -1395,7 +1395,7 @@ public abstract class CraftingCpuLogicMixin {
                         ae2addon$getBatchMultiplier(patternDetails), residual, beforeClamp);
             }
         }
-        // 2026-09-17 「A 方案」：批量通道对「我们的集成CPU」或「千机样板」开放 ——
+        // 2026-09-17 「A 方案」：批量通道对「本模组的集成CPU」或「千机样板」开放 ——
         // 用其它 CPU（如 omni cells 的量子CPU）跑千机样板时，也要能吃到网络并行数的批量。
         ae2addon$qianjiBatch = !ae2addon$budgetActive && ae2addon$isQianJiPattern(patternDetails);
         if ((!ae2addon$budgetActive && !ae2addon$qianjiBatch)
@@ -1580,7 +1580,7 @@ public abstract class CraftingCpuLogicMixin {
         }
         if (n <= 1) {
             ae2addon$diagBranchExtract1x++;   // ★ 分支取证：本批实走 1× 提取
-            // 我们 CPU：直接调原始静态方法，绕开 Omni 的 extractBatch handler
+            // 本模组 CPU：直接调原始静态方法，绕开 Omni 的 extractBatch handler
             // （它会对 scaled 输出算 waitingFor 余量，N 大时 reinject+null → 批量被误判失败锁 1）
             var result1x = CraftingCpuHelper.extractPatternInputs(patternDetails, inventory,
                     level, expectedOutputs, expectedContainerItems);
@@ -1672,7 +1672,7 @@ public abstract class CraftingCpuLogicMixin {
      * 而 {@code CraftingCpuLogic.executeCrafting} 里 provider 推不动时会
      * {@code reinjectPatternInputs(inventory, inputs)} 把它们**还回来**。
      * <p>
-     * 我们在同 tick 缓存命中时直接返回了上次的数组（本次一个没扣）—— AE2 照单退回，
+     * 本模组在同 tick 缓存命中时直接返回了上次的数组（本次一个没扣）—— AE2 照单退回，
      * 等于每命中一次白送一整轮材料。实测：退回 581 次、真扣 4 次，
      * 累积白送钻石 {@code 513×33,008,612 + 68×50,734,236,644 = 3,466,861,509,748}。
      * <p>
@@ -1979,7 +1979,7 @@ public abstract class CraftingCpuLogicMixin {
             }
             // 1× 成功也是批量探测的成功：翻倍 N，让同一 tick 内后续提取
             // 直接尝试 2×/4×/8×... 指数暴涨，对无限消费型接收方瞬间全发
-            // A 方案：非我们 CPU 跑千机样板时也要能翻倍（否则 N 永远是 1）
+            // A 方案：非本模组 CPU 跑千机样板时也要能翻倍（否则 N 永远是 1）
             if ((ae2addon$budgetActive || ae2addon$qianjiBatch) && accepted && patternDetails != null) {
                 ae2addon$onBatchAccepted(patternDetails, 1L);
             } else if (!accepted && patternDetails != null) {
@@ -2257,7 +2257,7 @@ public abstract class CraftingCpuLogicMixin {
             ae2addon$settleBatchN = right;
             ae2addon$lastSettleExpected = expectedOut;   // 供 provider 记账（waitingFor）
             // ⚠ 2026-09-19（解耦后必须自己记账）：原来 expected 由"外层 provider 环节"写入
-            // `job.waitingFor`，但我们绕过了提取环节、外层拿不到 expected → 记账会漏。
+            // `job.waitingFor`，但本模组绕过了提取环节、外层拿不到 expected → 记账会漏。
             // 这里直接补进 waitingFor，保证 `pendingSettle` 回收时能正常冲抵。
             ae2addon$addWaitingFor(expectedOut);
             if (CraftingCompat.debugLogs && ae2addon$logHot()) {
@@ -2864,7 +2864,7 @@ public abstract class CraftingCpuLogicMixin {
      * <p>
      * ⚠ 2026-09-19（反馈：无限精华 / 副产物）：AE2 的 `insert` 是
      * {@code waiting = waitingFor.extract(key, amount, SIMULATE); if (waiting <= 0) return 0;}
-     * —— 期待量不足时**多出来的部分被静默丢弃**（且我们的 flush 不看返回值）。
+     * —— 期待量不足时**多出来的部分被静默丢弃**（且本模组的 flush 不看返回值）。
      * 而 `QianJiPatternDetails.getOutputs()` 只有主产物，副产物与精华都不在其中，
      * 所以必须在这里按 outcome 逐 key 补差额（只补正差，避免重复记账）。
      */
@@ -2898,7 +2898,7 @@ public abstract class CraftingCpuLogicMixin {
      * 把 expected 记进 {@code job.waitingFor}（反射；与 {@code describeWaitingFor} 同一套做法）。
      * <p>
      * ⚠ 2026-09-19：解耦虚拟结算后**必须自己记这一笔** —— 原来 expected 是外层 provider
-     * 环节写进 waitingFor 的，而我们绕过了提取环节，外层拿不到 expected。
+     * 环节写进 waitingFor 的，而本模组绕过了提取环节，外层拿不到 expected。
      * 少了它，`pendingSettle` 回收时无法冲抵 → 产物进不了账 → 任务永远差 N。
      */
     @Unique
@@ -2948,7 +2948,7 @@ public abstract class CraftingCpuLogicMixin {
      * KeyCounter（它只是持有 `public final KeyCounter list`）→ instanceof 恒 false
      * → 记账静默失败 → 根产物入不了账 → AE2 的 {@code CraftingCpuLogic.insert}
      * 读到 `waiting <= 0` 直接返回 0（不认账、不走 CraftingLink、不 finishJob）
-     * → **产物被我们物理塞进网络，任务却永远挂着**（`[stuck]` 里 jobTasks=0 但 job=有）。
+     * → **产物被本模组物理塞进网络，任务却永远挂着**（`[stuck]` 里 jobTasks=0 但 job=有）。
      * <p>
      * 取不到时**必须留下日志**，不能再静默失效（今天已经栽在"静默"上三次）。
      */

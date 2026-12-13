@@ -98,7 +98,7 @@ public final class IntegratedCPUStructureCategory implements IRecipeCategory<Int
             int count = entry.getValue();
             // ⚠ 2026-09-25 修正：这里原来写的是 new ItemStack(item, Math.min(count, item.getMaxStackSize()))，
             // 于是每种材料最多只显示 64（如石英块 586 → 显示 64）。
-            // 但那个 64 的上限是**我们自己夹的**，不是 JEI/原版的限制：
+            // 但那个 64 的上限是**本模组自己夹的**，不是 JEI/原版的限制：
             // 1.20.1 的 ItemStack 直接把 count 存进 int 字段，不按 maxStackSize 夹；
             // JEI 侧 DisplayIngredientAcceptor 不碰 count，角标走原版 renderItemDecorations
             // → String.valueOf(stack.getCount())，数量多少就画多少（右对齐、往左溢出）。

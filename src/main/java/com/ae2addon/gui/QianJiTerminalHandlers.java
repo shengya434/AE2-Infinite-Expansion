@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  * 规则（2026-09-21 定调，别自己放宽）：
  * <ul>
  *   <li>空白样板槽：只收 AE2 的空白样板；</li>
- *   <li>编码样板槽：**只收我们自己的 {@code ae2addon:qianji_pattern}**，
+ *   <li>编码样板槽：**只收本模组自己的 {@code ae2addon:qianji_pattern}**，
  *       AE2 样板外壳即使带着千机数据也拒收（代价：ME 编码终端那条路对千机样板退休）。</li>
  * </ul>
  * 两层闸：库存的 {@code isItemValid}（AE2/管道路径）+ {@code setStackInSlot}
@@ -36,7 +36,7 @@ public final class QianJiTerminalHandlers {
                 net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem())));
     }
 
-    /** 千机样板：**外壳必须是我们的物品** + 数据非空 */
+    /** 千机样板：**外壳必须是本模组的物品** + 数据非空 */
     public static boolean isQianJiPattern(ItemStack stack) {
         if (stack.isEmpty() || stack.getItem() != ModItems.QIAN_JI_PATTERN.get()) {
             return false;

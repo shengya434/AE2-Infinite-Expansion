@@ -70,7 +70,7 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
 
     private final IDrawable icon;
     private final IDrawable arrow;
-    /** 槽位底板（空槽也要看得见 → 我们自己画） */
+    /** 槽位底板（空槽也要看得见 → 本模组自己画） */
     private final IDrawable slotDrawable;
 
     /** 一条配方：来源 id + **变体序**（同一配方可能出多张：序列装配的步骤样板）+ 数据 */

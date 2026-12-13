@@ -124,7 +124,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 主动催 AE2 重算多方块（2026-09-24 修"线程数 0"）。
      * <p>
-     * 我们的结构判定是自研的，AE2 的 {@code CraftingCPUCalculator} 并不知道"结构已就位" ——
+     * 本模组的结构判定是自研的，AE2 的 {@code CraftingCPUCalculator} 并不知道"结构已就位" ——
      * 它只在 {@code onReady} / 邻居变动时自己跑一遍。结构刚搭好（尤其是一键成型批量 setBlock）
      * 那一刻它可能没被触发，于是控制器一直是"孤块"（诊断里 簇=null），
      * 而线程只对**簇内成员**生效 → 线程恒 0。
@@ -260,7 +260,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
                 logThreadDiagnostics();
                 // ⚠ 主动让 AE2 重算一次多方块（2026-09-24 修"线程数 0"）：
                 //   诊断显示 簇=null，而控制器西面明明贴着 crafting_unit（同为 AbstractCraftingUnitBlock，
-                //   按 AE2 规则应该成簇）。原因是**结构判定是我们自己做的**，AE2 的 CraftingCPUCalculator
+                //   按 AE2 规则应该成簇）。原因是**结构判定是本模组自己做的**，AE2 的 CraftingCPUCalculator
                 //   只在 onReady / 方块邻居变动时自己跑；结构搭好那一刻它未必被触发过。
                 //   这里判定通过就显式催一次，让簇按真实邻居关系重建。
                 kickClusterRecalc();
@@ -988,7 +988,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     }
 
     /**
-     * 把网络侧展示数据推给附近客户端（限频 1 秒；AE2 自己的列表拿不到我们的数值）。
+     * 把网络侧展示数据推给附近客户端（限频 1 秒；AE2 自己的列表拿不到本模组的数值）。
      * <p>
      * ⚠ 2026-09-25（实现方核对时发现）：初值**不能**用 {@code Long.MIN_VALUE} ——
      * {@code now - Long.MIN_VALUE} 会**溢出成负数**，而守卫写的是 {@code < 20}，
@@ -1027,7 +1027,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
         lastStatusPushTick = now;
         pushRingStateToClients();
         // 稳态诊断（2026-09-24：重新成型后 AE2 列表里并行数又不显示）：
-        // 每 5 秒打一行"我现在对外报什么值"，用来确认数值到底有没有算出来。
+        // 每 5 秒打一行当前对外报的值，用来确认数值到底有没有算出来。
         // ⚠ 2026-10-02：改成**只在内容变化时打**（原先每 5 秒一条，稳态常驻刷屏）。
         if (now - lastStatusLogTick >= 100) {
             lastStatusLogTick = now;
@@ -1269,7 +1269,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      * 界面上的「删除」原来只 `core.getCluster().cancelJob()` —— **只取消主簇**，
      * 几十条量子分裂 lane 上的任务一个都没动，所以删完还有线程在跑。
      * 这里走 {@link #allCpus()}（主簇 + 虚拟 lane），逐簇取消；
-     * 取消会触发我们挂在 `CraftingCpuLogic.cancel` 上的回退钩子
+     * 取消会触发本模组挂在 `CraftingCpuLogic.cancel` 上的回退钩子
      * （把该簇"已推送未合成"的材料退回网络，见 QianJiBE / InfiniteInterfaceBE.returnPushedFor）。
      */
     public int cancelAllLanes() {
@@ -1308,14 +1308,14 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      * <p>
      * ⚠ 2026-09-24 修「线程数一直是0」：**不再要求主簇存在**。
      * <p>
-     * 原实现第一行是 {@code if (!formed || getCluster() == null) return;} —— 而我们的多方块结构
+     * 原实现第一行是 {@code if (!formed || getCluster() == null) return;} —— 而本模组的多方块结构
      * **永远不可能让 AE2 建出主簇**：AE2 的 {@code CraftingCPUCalculator.checkMultiblockScale}
      * 硬性要求簇包围盒 ≤16 格/轴，{@code verifyInternalStructure} 还要求**内部每一格都是
      * crafting 方块实体**（不能是空气/装饰）。31×53×41 且内部大空洞的结构两条都不满足
      * （javap 字节码确认：常量 bipush 16 + 逐格 isValid 检查）。
      * <p>
      * 所以主簇对本方块只是"锦上添花"：真正的算力走 {@link #allCpus()} 里的**量子分裂 lane**
-     * （我们自己用 {@code CraftingCPUClusterAccessor} 造的，不经过 AE2 计算器）。
+     * （本模组自己用 {@code CraftingCPUClusterAccessor} 造的，不经过 AE2 计算器）。
      * 结构判定通过就算成型，lane 由本方法与 {@code ensureOneIdleCpu()} 负责建。
      */
     public void refreshLanes() {
@@ -1337,7 +1337,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 保证常驻线程数（IDLE_LANE_TARGET 个 lane，含主簇），并回收多余空闲。
      * <p>
-     * ⚠ 同 {@link #refreshLanes()}：**不再要求主簇存在**（我们的结构不可能建出 AE2 主簇，
+     * ⚠ 同 {@link #refreshLanes()}：**不再要求主簇存在**（本模组的结构不可能建出 AE2 主簇，
      * 详见那里的注释）。主簇为 null 时，"主簇忙不忙"这段逻辑整体跳过，直接维护虚拟 lane。
      */
     public void ensureOneIdleCpu() {
@@ -1591,7 +1591,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
-     * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是
+     * `visualRepresentation`；默认实现取「方块对应的物品」——本模组有几个方块是
      * **两个物品共用一个方块 id**（本体 + 已成型变体）→ `asItem()` 会拿到已成型变体甚至空气；
      * 继承 CraftingUnitBlock 的（集成CPU/装配处理器）还会被 type 名带成「256k 合成存储器」。
      * 这里显式返回**本方块的物品本体**。

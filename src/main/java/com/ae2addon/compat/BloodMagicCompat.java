@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * </pre>
  * ❗2026-09-17 自查修正（用新的字段表解析器逐字段核对）：
  * <ul>
- *   <li>附加产物的字段真名是 <b>{@code addedItems}</b>（我原来猜的 addedOutput/addedOutputs 全不存在 → 白写）</li>
+ *   <li>附加产物的字段真名是 <b>{@code addedItems}</b>（原来猜的 addedOutput/addedOutputs 全不存在 → 白写）</li>
  *   <li>{@code inputFluid} 的类型是 <b>{@code FluidStackIngredient}</b>（不是 FluidStack）
  *       → 走它的 {@code getRepresentations()} 取 FluidStack 列表</li>
  *   <li>漏了 <b>{@code outputFluid}</b>（FluidStack）这个流体产物</li>

@@ -11,8 +11,8 @@ import java.util.List;
  * <p>
  * 为什么需要它：编码链路（{@code QianJiPatternPacket}）原本只在 AE2 自己的
  * {@code AEBaseMenu} 上找 {@code SlotSemantics.BLANK_PATTERN} / {@code ENCODED_PATTERN}。
- * 我们自己的菜单（如图案终端）继承的是原版 {@code AbstractContainerMenu}，
- * 没有那套槽语义 —— 于是这里约定一个最小接口，让编码链路也能认我们的界面：
+ * 本模组自己的菜单（如图案终端）继承的是原版 {@code AbstractContainerMenu}，
+ * 没有那套槽语义 —— 于是这里约定一个最小接口，让编码链路也能认本模组的界面：
  * <ul>
  *   <li>扣空白样板：优先用 {@link #blankSlots()} 里的槽；</li>
  *   <li>放成品：用 {@link #encodedSlot()}（**只能放千机样板**，别的会被 mayPlace 拒掉）。</li>

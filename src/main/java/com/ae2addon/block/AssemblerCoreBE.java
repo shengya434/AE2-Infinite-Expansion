@@ -92,7 +92,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
         if (isRemoved()) {
             return false;
         }
-        // 位置归属：我在某个**已成型**的集成 CPU 结构里吗？
+        // 位置归属：所处方块是否落在某个**已成型**的集成 CPU 结构里？
         return ownerCPU != null && !ownerCPU.isRemoved() && ownerCPU.isFormed()
                 && ownerCPU.isAssemblerPos(worldPosition);
     }
@@ -184,7 +184,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
         }
         // 2026-09-24 新增：**位置归属**优先于"同网格兜底" ——
         // 本方块现在是集成 CPU 多方块结构里的一格（模板里只有 1 格 assembler_core），
-        // 所以"我在哪个集成 CPU 的结构里，就服务哪个 CPU"最准确。
+        // 所以"所在结构是哪个集成 CPU，就服务哪个 CPU"最准确。
         if (owner == null && level != null) {
             for (IntegratedCPUBE cpu : IntegratedCPURegistry.all()) {
                 if (cpu.isRemoved() || !cpu.isFormed()) {
@@ -228,7 +228,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
      * 而 {@link #isFormed()} 又要求 {@code ownerCPU != null}，
      * **两者互相依赖 → 认领永远发生不了**（散放时 ownerCPU 一直是 null，
      * 装进结构后也不会被认领），于是状态看起来像是"反的"。
-     * 现在无条件重试认领：认领是由"我在哪个集成 CPU 的结构里"决定的，与自身状态无关。
+     * 现在无条件重试认领：认领由"所处方块属于哪个集成 CPU 结构"决定，与自身状态无关。
      */
     public void refreshOwnerNow() {
         if (ownerCPU == null || ownerCPU.isRemoved()) {
@@ -252,7 +252,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
         super.setRemoved();
     }
 
-    // ── 网格节点：注册为合成 provider（让 CPU 的 provider 循环找到我们）──
+    // ── 网格节点：注册为合成 provider（让 CPU 的 provider 循环找到本模组）──
 
     @Override
     protected appeng.api.networking.IManagedGridNode createMainNode() {
@@ -389,7 +389,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
     // ── ICraftingProvider：报告样板槽内全部样板 ──
     //
     // ⚠ 2026-09-24：「不过没在结构里的也能成型」—— 这就是漏洞所在。
-    //   我只在「界面能不能开」上做了门禁（isFormed 要求装在已成型的集成 CPU 结构里），
+    //   门禁只做在「界面能不能开」上（isFormed 要求装在已成型的集成 CPU 结构里），
     //   却忘了这三个方法是 AE2 的**功能入口**：只要网络拿到这个 ICraftingProvider，
     //   不管它在不在结构里都可能被用上。所以这里全部按 isFormed() 过滤：
     //   - 未装入结构 → 报"零样板"，AE2 拿不到任何可用样板；
@@ -577,7 +577,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
      * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
-     * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是
+     * `visualRepresentation`；默认实现取「方块对应的物品」——本模组有几个方块是
      * **两个物品共用一个方块 id**（本体 + 已成型变体）→ `asItem()` 会拿到已成型变体甚至空气；
      * 继承 CraftingUnitBlock 的（集成CPU/装配处理器）还会被 type 名带成「256k 合成存储器」。
      * 这里显式返回**本方块的物品本体**。

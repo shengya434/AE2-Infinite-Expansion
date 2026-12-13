@@ -32,7 +32,7 @@ import java.util.List;
  * 「64x样板供应器+64xME接口+16奇点」用原生表达不出来 —— 数量既写不进去，
  * 也没法靠"堆叠 64 个"满足（堆叠会合并成一个实体）。
  * <p>
- * 于是我们自己做一套：数量按**物品个数**跨堆叠统计（见
+ * 于是本模组自己做一套：数量按**物品个数**跨堆叠统计（见
  * {@link com.ae2addon.crafting.ExplosionRecipeHandler}），JSON 形态：
  * <pre>
  * {

@@ -48,7 +48,7 @@ public class EssenceToCellRecipe extends CustomRecipe {
         return s.is(AEItems.FLUID_CELL_HOUSING.asItem());
     }
 
-    /** 外壳 → 元件变体（null = 不是我们认识的外壳）。化学品外壳来自 Applied-Mekanistics（可选）。 */
+    /** 外壳 → 元件变体（null = 不是本模组认识的外壳）。化学品外壳来自 Applied-Mekanistics（可选）。 */
     private static BoundInfiniteCellItem.Kind housingKind(ItemStack s) {
         if (isItemHousing(s)) return BoundInfiniteCellItem.Kind.ITEM;
         if (isFluidHousing(s)) return BoundInfiniteCellItem.Kind.FLUID;
@@ -124,7 +124,7 @@ public class EssenceToCellRecipe extends CustomRecipe {
 
     @Override
     public ItemStack getResultItem(RegistryAccess registryAccess) {
-        // 动态结果：静态结果为空（JEI 走我们自己的信息页，见文档 §5）
+        // 动态结果：静态结果为空（JEI 走本模组自己的信息页，见文档 §5）
         return ItemStack.EMPTY;
     }
 

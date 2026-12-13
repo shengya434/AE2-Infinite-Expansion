@@ -74,7 +74,7 @@ public class QianJiPatternCommand {
     }
 
     /**
-     * 逐层诊断一条配方的提取情况（GT 反射到底读到什么、我们抽出了什么）——
+     * 逐层诊断一条配方的提取情况（GT 反射到底读到什么、本模组抽出了什么）——
      * 2026-09-15 加：反馈「30 条配方没一条能用」，需要一眼看出断在哪一层。
      */
     private static int probe(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -137,9 +137,9 @@ public class QianJiPatternCommand {
 
         QianJiPatternData data = QianJiRecipeModel.fromRecipe(recipe, level);
         if (data == null) {
-            say(source, "§c→ 我们提取结果: 失败（无输入且无产出）");
+            say(source, "§c→ 本模组提取结果: 失败（无输入且无产出）");
         } else {
-            say(source, "§a→ 我们提取结果: 输入槽 " + data.inputs().size()
+            say(source, "§a→ 本模组提取结果: 输入槽 " + data.inputs().size()
                     + " / 主产物 " + data.primary().size()
                     + " / 概率产出 " + data.chanced().size());
             for (String line : data.describe()) say(source, "§8  " + line);
@@ -181,7 +181,7 @@ public class QianJiPatternCommand {
         return label.append(copy).append(make);
     }
 
-    /** 记一条失败原因 + 留个样例（每类最多 3 条，方便我离线去 jar 里查这些 id） */
+    /** 记一条失败原因 + 留个样例（每类最多 3 条，方便离线去 jar 里查这些 id） */
     private static void record(java.util.Map<String, java.util.LinkedHashMap<String, Integer>> reasons,
                                java.util.Map<String, java.util.List<String>> samples,
                                String type, ResourceLocation id, String reason) {
@@ -196,7 +196,7 @@ public class QianJiPatternCommand {
      */
     private static String failReason(net.minecraft.world.item.crafting.Recipe<?> recipe,
                                      net.minecraft.world.level.Level level) {
-        // 2026-09-20：**我们已经写了适配层**却还是读不出 → 这是适配层自己的问题（反射字段名/签名对不上），
+        // 2026-09-20：**本模组已经写了适配层**却还是读不出 → 这是适配层自己的问题（反射字段名/签名对不上），
         // 不是"没适配"。这两种情况必须分开说，否则报告会再次把人带错方向
         //（Thermal / Productive Bees 都走纯反射，对方一改字段就会落到这里）
         if (com.ae2addon.compat.ThermalCompat.isThermalRecipe(recipe)) {
@@ -225,7 +225,7 @@ public class QianJiPatternCommand {
             return hasIngredient ? "标准 getResultItem 为空"
                     // 2026-09-20 修正：原本文案是「疑似引用了已卸载 mod 的物品，属废配方」——**这句是错的**，
                     // 它把「数据放在自己字段里、标准 API 全空」的正常配方诬成废配方（Thermal 750 条、
-                    // Productive Bees 260 条都被它冤枉过）。真相通常是：这个配方类我们还没适配。
+                    // Productive Bees 260 条都被它冤枉过）。真相通常是：这个配方类本模组还没适配。
                     : "标准 API 全空（原料与产物都在 mod 自己的字段里 → 这个配方类还没适配）";
         }
         if (!hasIngredient) return "标准 getIngredients 全空";
@@ -256,7 +256,7 @@ public class QianJiPatternCommand {
         var badIds = new java.util.ArrayList<Component>();
         /** 类型 → 失败原因 → 条数（2026-09-17 要求「失败配方类清单」，光有类名不够定位） */
         var reasons = new java.util.LinkedHashMap<String, java.util.LinkedHashMap<String, Integer>>();
-        /** 类型 → 样例（最多 3 条「id ← 原因」，我能直接去 jar 里查这些 id） */
+        /** 类型 → 样例（最多 3 条「id ← 原因」，能直接去 jar 里查这些 id） */
         var samples = new java.util.HashMap<String, java.util.List<String>>();
         int all = 0;
         var foreignDuplicates = new java.util.HashSet<String>();
@@ -291,8 +291,8 @@ public class QianJiPatternCommand {
                         .append(Component.literal(" §8(" + failReason(recipe, level) + ")")));
             } else if (data.inputs().isEmpty()) {
                 row[2]++;
-                // 2026-09-20：分清"没适配"和"我们适配了但读不出输入"——Thermal 那 564 条就是后者，
-                // 但旧文案一律写"标准 getIngredients 全空"，害我多绕了一圈才定位到 SRG 反射坑
+                // 2026-09-20：分清"没适配"和"本模组适配了但读不出输入"——Thermal 那 564 条就是后者，
+                // 但旧文案一律写"标准 getIngredients 全空"，害排查多绕了一圈才定位到 SRG 反射坑
                 boolean compatMatched = com.ae2addon.compat.ThermalCompat.isThermalRecipe(recipe)
                         || com.ae2addon.compat.ProductiveBeesCompat.isProductiveBeesRecipe(recipe)
                         || com.ae2addon.compat.ForeignRecipeCompat.isHandled(recipe);
@@ -305,7 +305,7 @@ public class QianJiPatternCommand {
                 boolean compatMatched2 = com.ae2addon.compat.ThermalCompat.isThermalRecipe(recipe)
                         || com.ae2addon.compat.ProductiveBeesCompat.isProductiveBeesRecipe(recipe)
                         || com.ae2addon.compat.ForeignRecipeCompat.isHandled(recipe);
-                // 2026-09-20：这一档原来把两种情况混成一句话，害我误判过一批配方：
+                // 2026-09-20：这一档原来把两种情况混成一句话，害排查误判过一批配方：
                 //   ① 真的"只剩概率产出"（有 chanced、没 primary）→ 靠配平机制仍能表达
                 //   ② **两边都空**（有输入、产出完全读不到）→ 这是适配层出问题，性质完全不同
                 if (data.chanced().isEmpty()) {
@@ -341,7 +341,7 @@ public class QianJiPatternCommand {
             String type = e.getKey();
             String cls = classOf.get(type);
             String flag = (r[1] + r[2]) > 0 ? "§c" : (r[3] > 0 ? "§d" : "§a");
-            // 类型 id 与 Java 类名都给复制按钮：要拿「失败的配方类」清单来找我
+            // 类型 id 与 Java 类名都给复制按钮：要拿「失败的配方类」清单来找开发组
             var row = Component.literal(flag + String.format(java.util.Locale.ROOT,
                             "%4d 条 §c失%3d §e无入%3d §d无主%3d §aOK%4d  §8",
                             r[0], r[1], r[2], r[3], r[4]))
@@ -373,7 +373,7 @@ public class QianJiPatternCommand {
             int[] r = e.getValue();
             if (r[1] + r[2] + r[3] == 0) continue;
             badTypes++;
-            // 2026-09-17：清单要带 modid + 失败原因 + 样例 id，否则我看不出是哪种配方
+            // 2026-09-17：清单要带 modid + 失败原因 + 样例 id，否则看不出是哪种配方
             listText.append('[').append(modid).append("] ").append(e.getKey())
                     .append("  ").append(classOf.getOrDefault(e.getKey(), "?"))
                     .append("  ").append(r[0]).append(" 条（提取失败 ").append(r[1])
@@ -592,7 +592,7 @@ public class QianJiPatternCommand {
      * "搜到了但不知道在哪"等于没用，所以定位信息是必须的。
      * <p>
      * 这一版先用命令验证两件事：① 能否稳定枚举网络上的所有千机（AE2 的 getMachines 返回的是 Set，
-     * 顺序不保证，我们已显式排序）；② 全网搜索的结果与单机搜索是否一致。
+     * 顺序不保证，本模组已显式排序）；② 全网搜索的结果与单机搜索是否一致。
      */
     private static int findAll(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();

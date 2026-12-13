@@ -81,7 +81,7 @@ public class AssemblerCoreBlock extends CraftingUnitBlock {
 
     /**
      * 定期重新认领归属（2026-09-24）：装配处理器是否"已装入结构"完全取决于
-     * "我在哪个已成型的集成 CPU 结构里"，而这个关系会随时间变化
+     * "所处方块属于哪个已成型的集成 CPU 结构"，而这个关系会随时间变化
      * （CPU 后成型 / 结构被拆），所以定期重算一次最稳妥。
      */
     @Nullable

@@ -207,7 +207,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     /**
      * **强制取消所有订单**（2026-09-19：急停后左按钮显示「删除」，点它就是强制取消订单）。
      * <p>
-     * 做的事：取消我们自己的巨型订单队列 + 取消当前 CPU 簇的任务。
+     * 做的事：取消本模组自己的巨型订单队列 + 取消当前 CPU 簇的任务。
      * **注意：不清除急停状态** —— 想恢复线程工作请点右侧「恢复」按钮（既定的两个按钮）。
      */
     public void cancelAllOrders() {
@@ -219,7 +219,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     private void cancelAllServer(int flag) {
         int cancelled = 0;
         try {
-            // ① 我们自己的巨型订单队列（一次性全下取消；会 cancel 各批次的 CraftingLink）
+            // ① 本模组自己的巨型订单队列（一次性全下取消；会 cancel 各批次的 CraftingLink）
             cancelled += com.ae2addon.crafting.BatchedCraftingQueue.cancelAll();
             // ② 本机**所有线程**的任务：主簇 + 全部量子分裂 lane
             //  ⚠ 2026-09-19（反馈：「删除后订单没有全部取消完，仍然会有线程在工作」）：
@@ -301,7 +301,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
      * 服务端处理：setCPU 到目标 lane，原版状态同步机制会自动刷新任务列表。
      * <p>
      * ⚠ 2026-09-24：「没办法在量子分裂线程列表内切换线程」—— 根因同 `broadcastChanges`：
-     * 这里也是 {@code ownerOf(core.getCluster())}，而我们的结构建不出 AE2 主簇 →
+     * 这里也是 {@code ownerOf(core.getCluster())}，而本模组的结构建不出 AE2 主簇 →
      * `getCluster()` 恒 null → owner 恒 null → **直接 return，点了没反应**。
      * 现在同样回退成 core 自己。
      */
@@ -361,7 +361,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
         // 先刷新 lane 状态（在 super 的 GuiSync 发送之前）
         //
         // ⚠ 2026-09-24 修「GUI 里线程数显示 0」：不能再靠 `ownerOf(core.getCluster())` 找归属。
-        //   我们的多方块结构**永远建不出 AE2 主簇**（CraftingCPUCalculator 要求 ≤17³ 实心，
+        //   本模组的多方块结构**永远建不出 AE2 主簇**（CraftingCPUCalculator 要求 ≤17³ 实心，
         //   见 IntegratedCPUBE#refreshLanes 的注释），所以 getCluster() 恒为 null →
         //   ownerOf(null) 恒为 null → 整段同步被跳过，界面永远显示 0 个 lane。
         //   这个菜单**本来就是某个控制器的菜单**，所以「主人就是它自己」，直接用 core。

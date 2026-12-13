@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
  *       {@code SlotSemantics.BLANK_PATTERN} / {@code ENCODED_PATTERN} 声明这两个槽，它就会自动优先
  *       扣终端槽里的空白样板、并把编好的**千机样板**放进编码槽。</li>
  * </ol>
- * 形状与关闭行为照我们自己的 {@code InfiniteInterfacePart}（同为线缆面板 part）。
+ * 形状与关闭行为照本模组自己的 {@code InfiniteInterfacePart}（同为线缆面板 part）。
  * <p>
  * 2026-09-21 v272：槽位与规则抽到 {@link QianJiTerminalHost} / {@link QianJiTerminalHandlers}，
  * 好让**无线终端**（{@code QianJiWirelessTerminalItem}）复用同一张菜单与同一个界面。

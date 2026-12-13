@@ -37,7 +37,7 @@ import java.util.List;
  * <p>
  * 为什么需要它：千机原本的自用配方来自"配方管理器里某条真实配方"（合成/熔炼/机器配方），
  * 而这批配方带**流体**（熔岩/水/反物质气体）与**超大数量**（百万级物品、万桶流体），
- * 原版 `crafting_shaped` 根本表达不了。于是给我们自己一个配方类型：
+ * 原版 `crafting_shaped` 根本表达不了。于是给本模组自己一个配方类型：
  * 输入（物品/流体/化学品，可标"不消耗"）+ 确定产出 + 概率产出，数量都是 long。
  * <p>
  * JSON 形态（`data/ae2addon/recipes/*.json`）：
@@ -63,7 +63,7 @@ import java.util.List;
  */
 public class QianJiRecipe implements Recipe<Container> {
 
-    /** 我们的配方类型 id（也用作 {@link QianJiPatternData#machine()}，见 {@code isBasicType}） */
+    /** 本模组的配方类型 id（也用作 {@link QianJiPatternData#machine()}，见 {@code isBasicType}） */
     public static final String MACHINE_ID = "ae2addon:qianji_recipe";
 
     private final ResourceLocation id;

@@ -152,9 +152,9 @@ public class AE2AddonJEIPlugin implements IModPlugin {
 
         // 2026-09-20：按命名空间统计覆盖率 —— 这样**日志本身**就能证明某个 mod 的配方有没有被提取进来
         // （AI 看不到画面，"这些 mod 到底进没进 JEI 页"只能靠这条日志）
-        // ⚠ MA 那批是**我们自建**的配方（id 前缀 ae2addon:qianji_recipe_ma_），命名空间是 ae2addon，
+        // ⚠ MA 那批是**本模组自建**的配方（id 前缀 ae2addon:qianji_recipe_ma_），命名空间是 ae2addon，
         //   所以不能按命名空间数它 —— 要单独按 id 前缀数，否则覆盖率里 mysticalagriculture 永远是 0，
-        //   我自己会被自己的仪表骗（这坑 2026-09-20 自查时发现）
+        //   自检仪表本身也会骗人（这坑 2026-09-20 自查时发现）
         var byNamespace = new java.util.HashMap<String, Integer>();
         int maSelfMade = 0;
         for (var entry : entries) {

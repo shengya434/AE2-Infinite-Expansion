@@ -16,10 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 编码终端的「+」（JEI 配方传输）收敛（2026-09-17 定）。
  * <p>
  * AE2 的 {@code EncodePatternTransferHandler.transferRecipe} 会**当场编码**：
- * 合成配方 → AE2 合成样板；其它 → AE2 处理样板。以前我们的
+ * 合成配方 → AE2 合成样板；其它 → AE2 处理样板。以前本模组的
  * {@code ProcessingPatternItemMixin} 会在最外层把结果无差别换成千机样板。
  * <p>
- * 现在改成：**只有当这次传输来自「千机·自用配方页」时**，才由我们发自己的样板包
+ * 现在改成：**只有当这次传输来自「千机·自用配方页」时**，才由本模组发自己的样板包
  * （{@link QianJiPatternPacket}，与页面上的「编码」按钮完全同一条路），
  * 并让 AE2 的传输逻辑直接返回（不再编 AE2 样板）。
  * 别的页面照旧走 AE2 原生逻辑。

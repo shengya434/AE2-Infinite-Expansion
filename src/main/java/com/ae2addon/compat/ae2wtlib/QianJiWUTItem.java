@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
  *       继承下来就自动满足了接口。</li>
  * </ul>
  * 其余（{@code open}/{@code tryOpen}/{}@code checkUniversalPreconditions}）都是接口默认实现，
- * 走的正是我们自己注册的那个 {@code MenuOpener}。
+ * 走的正是本模组自己注册的那个 {@code MenuOpener}。
  */
 public class QianJiWUTItem extends com.ae2addon.item.QianJiWirelessTerminalItem
         implements IUniversalWirelessTerminalItem {

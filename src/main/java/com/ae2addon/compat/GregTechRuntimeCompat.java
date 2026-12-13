@@ -34,7 +34,7 @@ import java.util.Set;
  * <p>
  * ⚠ <b>与 GT 自己的调用重复吗？</b>（已实测确认，见下）
  * GT 在 {@code GTJEIPlugin.registerRecipes → GTRecipeJEICategory.registerRecipes} 里对
- * {@code RECIPE_CATEGORIES} 每个可见分类调一次同一方法。也就是**可能**与我们这次重复。但重复是**无害**的：
+ * {@code RECIPE_CATEGORIES} 每个可见分类调一次同一方法。也就是**可能**与本模组这次重复。但重复是**无害**的：
  * <ul>
  *   <li>{@code buildRepresentativeRecipes} 的唯一副作用是往 {@code GTRecipeType.categoryMap} 里
  *       {@code Set.add(recipe)}，而该 Set 是 {@code ObjectLinkedOpenHashSet}，

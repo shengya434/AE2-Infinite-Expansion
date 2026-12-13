@@ -89,7 +89,7 @@ public class IntegratedCPUBlock extends CraftingUnitBlock {
      * **不再依赖方块更新事件** —— 之前靠 {@code neighborChanged} 那套有两个毛病：
      * ① Minecraft 只给相邻方块发更新，结构有 2000+ 格、控制器只在侧面，
      * 玩家在很远的地方搭/挖时控制器根本收不到信号；
-     * ② 为了补救我还把"变更点 ±2 邻域"当候选，范围反而过大。
+     * ② 为了补救还把"变更点 ±2 邻域"当候选，范围反而过大。
      * 现在改成**定时轮询**：逻辑简单、与位置无关、行为可预期。
      * <p>
      * 判定只遍历模板里真实存在的 2248 格（见 {@code IntegratedCpuStructure.Pattern#plan()}），

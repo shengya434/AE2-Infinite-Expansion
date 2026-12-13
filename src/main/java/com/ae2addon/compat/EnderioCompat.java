@@ -50,7 +50,7 @@ public final class EnderioCompat {
 
     private static final int MAX_OPTIONS = 32;
 
-    /** 配方类 → 归哪一类（"?" = 是 EnderIO 的类但不在我们处理范围内） */
+    /** 配方类 → 归哪一类（"?" = 是 EnderIO 的类但不在本模组处理范围内） */
     private static final Map<Class<?>, String> KIND = new ConcurrentHashMap<>();
 
     /** 几率产出（sag_milling 的 outputs） */

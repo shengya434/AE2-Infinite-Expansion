@@ -48,10 +48,10 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
     /**
      * 2026-08-27 重要修正：priority 语义 = 高者后应用、后执行。
      * 此前设 2500（> AE2-VM 的 2000）想让模拟拦截抢在 VM 前，实际相反：
-     * 我们后执行，VM 先 cancel → 我们让路 → 巨型订单绕过拆批（实测
+     * 本模组后执行，VM 先 cancel → 本模组让路 → 巨型订单绕过拆批（实测
      * 20:25：有 AE2-VM 时无「模拟拦截」日志、patternTimes=Long.MAX 的
      * oak_stairs/blackstone 订单未拆批）。改回 1200（< VM 2000）：
-     * 我们先应用先执行 → 超限拦截 cancel → VM 后执行看到 isCancelled 尊重（
+     * 本模组先应用先执行 → 超限拦截 cancel → VM 后执行看到 isCancelled 尊重（
      * VM 字节码第 3 步 callback.isCancelled() → return，反编译确认）。
      */
 
@@ -155,11 +155,11 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
         }
 
         // 2026-09-09：增殖样板计划替换——AE2-VM 在模拟期（beginCraftingCalculation）
-        // 永远先接管（priority 2000 > 我们 1200，本类模拟期拦截实际轮不到，实锤：
+        // 永远先接管（priority 2000 > 本模组 1200，本类模拟期拦截实际轮不到，实锤：
         // v31 启动后模拟拦截日志 0 次）且把「产物=输入」的增殖配方算成 missing 自身
         // （CRAFT END missing={模板}）→ VM 生成的增殖计划残缺：网络只有 1 颗种子时
         // UI 显示可用 1、提交后 CPU 卡进度 100%（10M 单实测）。
-        // VM 不注入 submitJob，这里是我们独占拦截点：finalOutput 命中模块白名单
+        // VM 不注入 submitJob，这里是本模组独占拦截点：finalOutput 命中模块白名单
         // 自指增殖样板时，用 buildModuleSettlePlan 的正确计划（种子1+材料链展开+
         // 增殖样板 safeTimes 次）替换 VM 的坏计划再走原版提交。
         if (!job.simulation() && job.finalOutput() != null
@@ -348,7 +348,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
         // 「用成品合成成品」，根因是接口 getEmitableItems 重写导致 canEmit=true，
         // 与第三方 mixin 无关，诊断代码已移除。
         // 2026-08-27：AE2-VM 等更高/同优先级 mod 已接管（cancel+setReturnValue）→ 让路，
-        // 避免覆盖对方的计算结果（本类 priority=1200 低于 VM 的 2000，正常我们先执行）。
+        // 避免覆盖对方的计算结果（本类 priority=1200 低于 VM 的 2000，正常本模组先执行）。
         if (callback.isCancelled()) {
             if (CraftingCompat.debugLogs) {
                 com.ae2addon.AE2Addon.LOGGER.info(
@@ -528,7 +528,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
      * 目标为模块白名单合成族样板时，绕过 AE2-VM 模拟（VM 把「产物=输入」的
      * 增殖配方当递归判缺料/死循环）直接构造正确计划。供两处使用：
      * ① 模拟期 beginCraftingCalculation（VM 先接管时实际轮不到，2026-09-09 实锤）；
-     * ② submitJob 提交期（VM 不注入 submitJob，这里是我们独占拦截点——
+     * ② submitJob 提交期（VM 不注入 submitJob，这里是本模组独占拦截点——
      *    10M 增殖单卡死方案：检测到 VM 生成的增殖坏计划时在此替换）。
      * 含自指种子 1 份起手 + 非自指材料递归展开（expandMaterial，库存不足自动
      * 走材料配方链）+ 增殖主样板 safeTimes 次。

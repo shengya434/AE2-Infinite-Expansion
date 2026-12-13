@@ -15,7 +15,7 @@ import java.util.function.BiConsumer;
  * 无线千机·样板终端的宿主（2026-09-21 v272）。
  * <p>
  * 直接继承 AE2 的 {@link WirelessTerminalMenuHost} —— 距离判定、耗电、绑定信息、
- * "主菜单图标/快捷键"这些全部白拿，一行都不用自己写。我们只补三件事：
+ * "主菜单图标/快捷键"这些全部白拿，一行都不用自己写。本模组只补三件事：
  * <ol>
  *   <li>给出 {@code IGrid}（AE2 那边是私有的，从 {@code getActionableNode()} 拿无线访问点的节点）；</li>
  *   <li>两个样板槽 —— 存在**物品 NBT** 里（见 {@link QianJiTerminalSlots}）；</li>

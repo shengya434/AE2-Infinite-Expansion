@@ -12,7 +12,7 @@ import java.util.Set;
  * Mixin 条件加载插件：检测 AE2 是否为 GT 系 fork（如 15.267.4）。
  * <p>
  * GT 系 AE2 fork 深度魔改原版：缺 ExecutingCraftingJob 类、字段/方法名不同，
- * 我们基于原版 15.4.10 写的深度 mixin（CraftingCpuLogic/CraftingService/Grid 等）
+ * 本模组基于原版 15.4.10 写的深度 mixin（CraftingCpuLogic/CraftingService/Grid 等）
  * 在其上必然 PREINJECT 失败（ClassMetadataNotFound / NPE / cannot inject merged）。
  * 检测到 fork 时禁用这些 mixin，保游戏能进（集成 CPU 退化为 16 线程基础功能，
  * 巨型订单等高级功能不可用，但绝不崩）。

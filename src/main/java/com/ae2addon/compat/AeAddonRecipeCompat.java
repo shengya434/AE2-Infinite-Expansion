@@ -58,7 +58,7 @@ public final class AeAddonRecipeCompat {
     /**
      * 输入槽（**每个槽一组候选项**，保住标签语义）。
      * <p>
-     * ⚠ <b>2026-10-11 实机教训：AdvancedAE 1.3.x 换了数据形状，我们这版 compat 悄悄失效了。</b>
+     * ⚠ <b>2026-10-11 实机教训：AdvancedAE 1.3.x 换了数据形状，本模组这版 compat 悄悄失效了。</b>
      * 现在配方类暴露公开访问器 {@code getInputs(): List<IngredientStack$Item>}
      * （{@code IngredientStack} 在 jar-in-jar 的 {@code ae2addonlib-1.0.4} 里，基类有
      * {@code getIngredient()} + {@code getAmount()}），而 2026-09-17 适配时读的字段

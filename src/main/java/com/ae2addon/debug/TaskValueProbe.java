@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 所以把"每单第一次看到任务值是多少"这种关键取证放在这里，别再依赖可能不注入的钩子。
  * <p>
  * 它回答的问题：下单 40000（1粉转1锭）却产出 4195328 = 512 × 8194，
- * 到底是**登记进 CPU 的任务值本身就被放大**，还是我们结算侧多给了。
+ * 到底是**登记进 CPU 的任务值本身就被放大**，还是本模组结算侧多给了。
  */
 public final class TaskValueProbe {
 

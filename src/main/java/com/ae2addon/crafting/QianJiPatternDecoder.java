@@ -15,14 +15,14 @@ import org.jetbrains.annotations.Nullable;
  * <b>为什么需要它</b>：{@code QianJiPatternItem extends Item}（普通物品），AE2 的
  * {@code PatternDetailsHelper.isEncodedPattern(...)} / {@code decodePattern(...)} 对它一律返回空 ——
  * 于是**所有基于"这是不是一张样板"的外部功能都不认千机样板**：
- * EAEP 的「上传样板到矩阵/供应器」、样板管理终端的一些判断、其它 mod 的样板工具……全都把我们当"普通物品"。
+ * EAEP 的「上传样板到矩阵/供应器」、样板管理终端的一些判断、其它 mod 的样板工具……全都把本模组的物品当"普通物品"。
  * 之前逐个 mixin 去放宽它们的过滤，属于治标；这里用一个**解码器**从根上解决。
  * <p>
  * AE2 为此提供了公开 API：{@code PatternDetailsHelper.registerDecoder(...)}（见 {@code AE2Addon#onCommonSetup}）。
- * 注册之后，{@code isEncodedPattern} 对千机样板返回真、{@code decodePattern} 返回我们的
+ * 注册之后，{@code isEncodedPattern} 对千机样板返回真、{@code decodePattern} 返回本模组的
  * {@link QianJiPatternDetails} —— 千机样板就成了 AE2 生态里的"一等样板"。
  * <p>
- * ⚠ 只认我们自己的物品（{@code ae2addon:qianji_pattern} 且 NBT 里有样板数据），
+ * ⚠ 只认本模组自己的物品（{@code ae2addon:qianji_pattern} 且 NBT 里有样板数据），
  * 其它物品一律返回空/假，保证**不影响 AE2 自己的样板**与别的 mod。
  */
 public class QianJiPatternDecoder implements IPatternDetailsDecoder {

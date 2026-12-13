@@ -275,7 +275,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     /**
      * 样板管理终端（Pattern Access Terminal）兼容适配器：终端通过 PatternContainer
      * 发现本方块并远程读写样板槽（2026-08-28 反馈：此前不实现 PatternContainer
-     * → 终端看不到/管不了我们的样板）。
+     * → 终端看不到/管不了本模组的样板）。
      * 写入走 patternInv.setItem → SimpleContainer.setChanged → onPatternsChanged →
      * requestUpdate，CPU 路由即时刷新。
      */
@@ -704,7 +704,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
         super.setRemoved();
     }
 
-    // ── 网格节点：注册为合成 provider（CPU 才能找到我们推样板） ──
+    // ── 网格节点：注册为合成 provider（CPU 才能找到本模组推样板） ──
 
     @Override
     protected IManagedGridNode createMainNode() {
@@ -3336,7 +3336,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
      * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
-     * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是
+     * `visualRepresentation`；默认实现取「方块对应的物品」——本模组有几个方块是
      * **两个物品共用一个方块 id**（本体 + 已成型变体）→ `asItem()` 会拿到已成型变体甚至空气；
      * 继承 CraftingUnitBlock 的（集成CPU/装配处理器）还会被 type 名带成「256k 合成存储器」。
      * 这里显式返回**本方块的物品本体**。

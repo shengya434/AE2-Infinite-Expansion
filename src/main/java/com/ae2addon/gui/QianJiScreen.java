@@ -528,7 +528,7 @@ public class QianJiScreen extends AbstractContainerScreen<QianJiMenu> {
         } else {
             lines.add(Component.literal(hit.label()));
         }
-        // renderComponentTooltip 内部会把位姿抬到 z=400 —— 必然盖在面板（我们抬到 300）之上
+        // renderComponentTooltip 内部会把位姿抬到 z=400 —— 必然盖在面板（本模组抬到 300）之上
         g.renderComponentTooltip(font, lines, mx, my);
     }
 

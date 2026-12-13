@@ -65,7 +65,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code BlockState.getBlock()} → {@code m_60734_}），<b>按 MCP 名反射必然 NoSuchMethodException</b>
  * （运行时探针实证：{@code getMethod("getItems")} → NoSuchMethodException，
  *  {@code getMethod("m_43908_")} → ItemStack[]）。
- * 原版/Forge 的类我们**自己的构建会重映射直接调用**，所以正确做法是：
+ * 原版/Forge 的类本模组**自己的构建会重映射直接调用**，所以正确做法是：
  * 反射只用来从 Thermal 对象上取回原版类型的对象，拿到后强转 + 直接调。
  */
 public final class ThermalCompat {
@@ -134,7 +134,7 @@ public final class ThermalCompat {
     }
 
     /**
-     * 按设计排除的配方（不是"读不出来"，是我们主动不做）。
+     * 按设计排除的配方（不是"读不出来"，是本模组主动不做）。
      *
      * @return 类名以 Catalyst / Fuel / Boost 结尾 → true
      */
@@ -319,7 +319,7 @@ public final class ThermalCompat {
      * furnace 28 / crucible 14 / sawmill 12 / pyrolyzer 3 / *_recycle 6，共 564 条"无输入"；
      * 而有流体输入的那几类因为走 cofh 自己的 {@code getFluids}（不被 SRG 改名）所以正常）。
      * <p>
-     * 修法：<b>原版 / Forge 的类根本不需要反射</b> —— 我们的构建会把直接调用重映射成 SRG 名
+     * 修法：<b>原版 / Forge 的类根本不需要反射</b> —— 本模组的构建会把直接调用重映射成 SRG 名
      * （javap 复核：直接调用编译出来就是 {@code m_43908_}）。反射只用来**从 Thermal 对象上取回
      * 原版类型的对象**（{@code getInputItems} 是 CoFH 方法 ✓），拿到之后强转 + 直接调。
      */

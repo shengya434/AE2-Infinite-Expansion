@@ -14,9 +14,9 @@ import java.util.ArrayList;
  * 由千机**自有样板**（{@link QianJiPatternData}）合成的 AE2 {@link IPatternDetails}。
  * <p>
  * 作用：让 AE2 的合成 CPU 仍能完成任务派发与账务（不用改 AE2），
- * 但**执行细节由我们自己掌握** —— 输出只报「主产物」，
+ * 但**执行细节由本模组自己掌握** —— 输出只报「主产物」，
  * 概率产出不进 AE2 的期望表（于是永远不会出现"缺少副产 N"的等待），
- * 由千机在 {@code instantCraft} 里按我们样板里的几率掷骰后附带。
+ * 由千机在 {@code instantCraft} 里按本模组样板里的几率掷骰后附带。
  * <p>
  * 2026-09-15 定稿：独立样板体系，不强兼原版样板。
  */
@@ -54,7 +54,7 @@ public final class QianJiPatternDetails implements IPatternDetails {
         this.outputs = out.toArray(new GenericStack[0]);
     }
 
-    /** 我们自己的结构化数据（执行时读它掷骰） */
+    /** 本模组自己的结构化数据（执行时读它掷骰） */
     public QianJiPatternData data() {
         return data;
     }

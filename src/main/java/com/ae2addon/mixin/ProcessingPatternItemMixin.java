@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *   <li>编码终端里在千机·自用配方页点「+」→ 见 {@link EncodePatternTransferHandlerMixin}，也不经过这里</li>
  * </ol>
  * 其余页面编码出来的仍是 AE2 原生处理样板 / 合成样板（千机照样能执行原生处理样板，
- * 只是不再带我们的概率副产元数据）。
+ * 只是不再带本模组的概率副产元数据）。
  * <p>
  * 这里保留注入点但**什么都不做**：留在 mixins.json 里以免动配置，行为上等于停用。
  */

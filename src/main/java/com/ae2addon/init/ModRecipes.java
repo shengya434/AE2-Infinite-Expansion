@@ -38,13 +38,13 @@ public class ModRecipes {
     /**
      * 配方类型注册器。
      * <p>
-     * ⚠⚠ **2026-09-19 实锤教训**：一开始我用的是官方的 `RecipeType.register("ae2addon:qianji_recipe")`
+     * ⚠⚠ **2026-09-19 实锤教训**：一开始用的是官方的 `RecipeType.register("ae2addon:qianji_recipe")`
      * （它在类加载时就往 `BuiltInRegistries.RECIPE_TYPE` **直接写**）。结果是**启动即崩**：
      * 这行代码在 `AE2Addon` 构造阶段才第一次执行，而那个时刻内置注册表**已经冻结**，
      * `NamespacedWrapper` 直接抛异常 → `ExceptionInInitializerError` → 整包加载失败
      * （crash-report: `com.ae2addon.init.ModRecipes.<clinit>(ModRecipes.java:47)`）。
      * 正确姿势就是跟别的注册表一样走 {@link DeferredRegister}：Forge 在 `RegisterEvent`
-     * 阶段替我们注册，那时注册表还没冻结。
+     * 阶段替本模组注册，那时注册表还没冻结。
      * <p>
      * 1.20.1 的 {@link RecipeType} 是接口、没有公开实现类（官方那个 `register` 内部也是 new 一个匿名类），
      * 所以这里自己写一个匿名实现；`toString()` 与官方生成的行为一致（都返回 `命名空间:路径`）。

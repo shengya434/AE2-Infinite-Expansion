@@ -119,7 +119,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
      * 两个按钮的命中判定 + 点击处理。
      * <p>
      * 坐标系 = drawFG 的**界面局部坐标**（lx = mouseX - leftPos）。
-     * 自己判定是为了保证「画在哪就点在哪」，并且点击一定归我们（不依赖 widget 分发顺序）。
+     * 自己判定是为了保证「画在哪就点在哪」，并且点击一定归本模组（不依赖 widget 分发顺序）。
      */
     private boolean ae2addon$hitButton(double lx, double ly) {
         var m = getMenu();

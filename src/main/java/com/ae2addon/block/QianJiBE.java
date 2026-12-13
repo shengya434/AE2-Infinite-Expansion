@@ -91,7 +91,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     private final CatalystHandler catalystHandler = new CatalystHandler();
     private final Set<AEKey> emitableItems = new HashSet<>();
 
-    // ── 推送账：CPU 把材料推给我们后、我们**还没合成**的部分（2026-09-15：取消后材料没返还）──
+    // ── 推送账：CPU 把材料推给本模组后、本模组**还没合成**的部分（2026-09-15：取消后材料没返还）──
     //
     // 千机不像无限接口那样有蓄水池（材料一到手就当成本吃掉）→ 只记「已推送、尚未合成」的账：
     //   合成成功 → 销账（材料确实变成了产物）
@@ -448,7 +448,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
      * 认的是"模具 / 设备环境方块 / 留在箱子里的蜜蜂" —— 这些在千机自用样板里是 {@code catalyst=true} 槽
      * （见 {@code QianJiPatternDetails}：非消耗槽**不向 AE2 声明**，但 {@link #collectPatternInputs}
      * 对自有样板会把它们并回来）。若对"非自有样板"（直接从 AE2 编码器来的）也要求它们，
-     * 就会因为"我们自己的执行层不消耗它"而拒掉一张本来正确的样板。
+     * 就会因为"本模组自己的执行层不消耗它"而拒掉一张本来正确的样板。
      * <p>
      * ② 其余槽一律**逐个要求命中**（标签只要求命中其一）—— 这条就是反作弊的本体：
      * 任何"少给原料"的样板都过不了，不存在"输入未知 → 放行"的后门。
@@ -1509,7 +1509,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
      * 样板管理终端适配（2026-09-15：千机样板槽并未向样板管理终端暴露）。
      * <p>
      * 直接读写全部样板槽（与 GUI 同源），校验沿用 {@link PatternHandler#isItemValid}；
-     * 终端分组用**我们自己的物品 + 名称**，不再让 AE2 根据方块反推（千机有两个共用方块 id 的物品，
+     * 终端分组用**本模组自己的物品 + 名称**，不再让 AE2 根据方块反推（千机有两个共用方块 id 的物品，
      * 反推会拿到已成型变体甚至空气）。
      */
     private final appeng.api.inventories.InternalInventory terminalPatternInv =
@@ -1560,7 +1560,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
      * 网络里有没有「已成型」的集成型CPU（2026-09-17 门禁）。
      * <p>
      * 定调：**接入集成型CPU 后千机解除所有限制**；没接入时只允许插「原版合成 / 熔炼类 / 锻造台」样板、
-     * 并行数压到 1、催化剂不能插。判定走 AE2 的网格机器表（我们的 GridMixin 已保证自家 BE 能被查到）。
+     * 并行数压到 1、催化剂不能插。判定走 AE2 的网格机器表（本模组的 GridMixin 已保证自家 BE 能被查到）。
      * <p>
      * ⚠ 客户端一律返回 true：槽位校验在客户端也会被调用，而客户端拿不到网格；
      * 真正的门禁在服务端（{@link PatternHandler#isItemValid} / {@link CatalystHandler#isItemValid}）。
@@ -1678,8 +1678,8 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
      * 2026-09-20：**在千机里自写一套"专门对千机样板"的搜索**。
      * <p>
      * 为什么不是修 AE2 的搜索：样板管理终端的匹配只读样板 NBT 里的 {@code out} 列表
-     * （AE2 自己样板的产物格式），我们补写过也没用 —— 那条路已放弃（耗了 6+ 次重启）。
-     * 千机的数据（机器/配方 id/输入/主产物/概率产出）全在我们手里，所以自己做更准。
+     * （AE2 自己样板的产物格式），本模组补写过也没用 —— 那条路已放弃（耗了 6+ 次重启）。
+     * 千机的数据（机器/配方 id/输入/主产物/概率产出）全在本模组手里，所以自己做更准。
      * <p>
      * **做法：服务端扫全部 1296 槽，只回"命中的槽位 + 数据"。** 客户端不参与、不整包同步 →
      * 不违反本项目"大槽位 GUI 绝不全量同步"的铁律（GUI 那步只拿命中结果，见 v244）。
@@ -1716,7 +1716,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         for (int i = 0; i < patternHandler.getSlots(); i++) {
             ItemStack stack = patternHandler.getStackInSlot(i);
             if (stack.isEmpty()) continue;
-            // 自有样板（自有物品 或 AE2 样板 + 我们的元数据）：直接合成我们的 IPatternDetails
+            // 自有样板（自有物品 或 AE2 样板 + 本模组的元数据）：直接合成本模组的 IPatternDetails
             var own = QianJiPatternData.of(stack);
             if (own != null) {
                 if (own.isEmpty()) { skipped++; continue; }
@@ -1823,13 +1823,13 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
 
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            // 自有样板（2026-09-15）：我们的样板物品，或 AE2 样板 + 我们的元数据
+            // 自有样板（2026-09-15）：本模组的样板物品，或 AE2 样板 + 本模组的元数据
             // （ME 样板编码器编码千机配方时会挂上元数据，见 ProcessingPatternEncodingMixin）
             var own = QianJiPatternData.of(stack);
-            // 2026-09-21 定调：**只认我们自己的样板物品**（ae2addon:qianji_pattern）。
-            // 起因：AE2 处理样板外壳 + 我们元数据（ME 编码器产物）以前被当成"千机样板换了个壳"放行，
+            // 2026-09-21 定调：**只认本模组自己的样板物品**（ae2addon:qianji_pattern）。
+            // 起因：AE2 处理样板外壳 + 本模组元数据（ME 编码器产物）以前被当成"千机样板换了个壳"放行，
             // 从 GUI 看就是"处理样板也能塞进千机槽"。现在**外壳不对一律不收**（数据对不对都不看）。
-            // 代价（知情并同意）：ME 编码器那条编千机样板的路等于退役，改用我们自己的终端/JEI 编码。
+            // 代价（知情并同意）：ME 编码器那条编千机样板的路等于退役，改用本模组自己的终端/JEI 编码。
             if (own != null && stack.getItem() != com.ae2addon.init.ModItems.QIAN_JI_PATTERN.get()) {
                 ChatLog.warn(level, worldPosition,
                         "千机只收千机样板物品（ae2addon:qianji_pattern）：AE2 样板外壳不再接收，"
@@ -1938,7 +1938,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
      * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
-     * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是
+     * `visualRepresentation`；默认实现取「方块对应的物品」——本模组有几个方块是
      * **两个物品共用一个方块 id**（本体 + 已成型变体）→ `asItem()` 会拿到已成型变体甚至空气；
      * 继承 CraftingUnitBlock 的（集成CPU/装配处理器）还会被 type 名带成「256k 合成存储器」。
      * 这里显式返回**本方块的物品本体**。

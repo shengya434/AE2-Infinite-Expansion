@@ -61,9 +61,9 @@ public final class QianJiRecipeModel {
     private QianJiRecipeModel() {}
 
     /**
-     * ME 样板编码器用：拿编码的（输入, 输出）去我们的归一化表里找对应配方。
+     * ME 样板编码器用：拿编码的（输入, 输出）去本模组的归一化表里找对应配方。
      * <p>
-     * 命中就给输出样板挂上我们的几率元数据（主产物进样板输出、概率产出进元数据）；
+     * 命中就给输出样板挂上本模组的几率元数据（主产物进样板输出、概率产出进元数据）；
      * 找不到 = 不是千机配方 → 返回 null（保持 AE2 原生行为）。
      */
     @Nullable
@@ -491,13 +491,13 @@ public final class QianJiRecipeModel {
         }
     }
 
-    /** 真实配方 → 我们的样板数据（**物品 + 流体**一起抽）（= 变体 0） */
+    /** 真实配方 → 本模组的样板数据（**物品 + 流体**一起抽）（= 变体 0） */
     @Nullable
     public static QianJiPatternData fromRecipe(Recipe<?> recipe, Level level) {
         return level == null ? null : fromRecipe(recipe, level.registryAccess());
     }
 
-    /** 真实配方 → 我们的样板数据（不依赖 Level：编码时用 RecipeManager.registries()） */
+    /** 真实配方 → 本模组的样板数据（不依赖 Level：编码时用 RecipeManager.registries()） */
     @Nullable
     public static QianJiPatternData fromRecipe(Recipe<?> recipe, net.minecraft.core.RegistryAccess access) {
         if (recipe == null) return null;

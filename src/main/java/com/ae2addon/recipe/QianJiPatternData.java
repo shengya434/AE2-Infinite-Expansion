@@ -196,7 +196,7 @@ public final class QianJiPatternData {
      * 它只读物品 NBT 里的 **{@code out}** 列表（AE2 自己样板的产物格式）——
      * {@code stack.getTag().getList("out", COMPOUND)} → 逐个 {@code ItemStack.of(compound)} →
      * {@code AEItemKey.getDisplayName()} → 含搜索词即命中。
-     * 我们的数据写在 {@link #TAG_KEY}（{@code ***}）下，**没有 {@code out}** → 永远搜不到。
+     * 本模组的数据写在 {@link #TAG_KEY}（{@code ***}）下，**没有 {@code out}** → 永远搜不到。
      * <p>
      * 处置：额外同步写一份 {@code out}（**只写物品形态**的产物，格式与 AE2 一致：每个元素是一个 ItemStack 的 NBT）。
      * 主数据一个字节都不动；AE2 的其它读取路径都是"按物品类型分派到各解码器"，

@@ -46,7 +46,7 @@ public class ModeSelectGhostHandler implements IGhostIngredientHandler<ModeSelec
             boolean start) {
         List<Target<I>> targets = new ArrayList<>();
         if (toKey(ingredient.getIngredient()) == null) {
-            return targets;   // 不是我们认识的成分（物品/流体/化学物之外）
+            return targets;   // 不是本模组认识的成分（物品/流体/化学物之外）
         }
         targets.add(new AddToRejectTarget<>(screen, new Rect2i(
                 screen.getGuiLeft() + LIST_X, screen.getGuiTop() + LIST_Y, LIST_W, LIST_H)));

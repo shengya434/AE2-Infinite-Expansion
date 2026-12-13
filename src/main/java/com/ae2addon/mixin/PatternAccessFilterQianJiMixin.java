@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 让**样板管理终端**的槽过滤接受千机样板（2026-09-20 需求③）。
  * <p>
  * 管理终端给每个"样板容器"套一层 {@code PatternSlotFilter}（`IAEItemFilter`）来限制能塞什么，
- * 它只认 AE2 自己的样板物品 → 我们的 {@code ae2addon:qianji_pattern} 既插不进去、也取不出来。
+ * 它只认 AE2 自己的样板物品 → 本模组的 {@code ae2addon:qianji_pattern} 既插不进去、也取不出来。
  * <p>
- * 处置：只对我们这个物品放行（插入与取出都放行 —— 只放插入会造成"塞进去拿不出来"）。
+ * 处置：只对本模组这个物品放行（插入与取出都放行 —— 只放插入会造成"塞进去拿不出来"）。
  * 其它物品、其它容器一律走 AE2 原逻辑。
  * <p>
  * 配套改动：{@code QianJiBE} 实现了 {@code appeng.helpers.patternprovider.PatternContainer}，

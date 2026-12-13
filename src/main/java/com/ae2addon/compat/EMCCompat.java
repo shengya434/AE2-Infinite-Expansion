@@ -10,7 +10,7 @@ import java.lang.reflect.Method;
  * EMC兼容（等价交换 ProjectE）。
  * <p>
  * 使用反射避免硬依赖——只在运行时检测ProjectE。
- * 如果装了ProjectE，我们的元件在Mode 3下提供无限EMC。
+ * 如果装了ProjectE，本模组的元件在Mode 3下提供无限EMC。
  * 千机的配方校验也用它做价值守恒检查。
  */
 public class EMCCompat {

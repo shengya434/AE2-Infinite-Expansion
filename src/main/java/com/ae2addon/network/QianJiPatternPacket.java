@@ -127,7 +127,7 @@ public class QianJiPatternPacket {
             if (menu == null) return false;
 
             net.minecraft.world.inventory.Slot target = null;
-            // 我们自己的界面（千机·样板终端）：优先用它声明的空白样板槽，
+            // 本模组自己的界面（千机·样板终端）：优先用它声明的空白样板槽，
             // 这样"把空白样板放进终端上槽 → 编码 → 成品落进下槽"就跟 AE2 编码终端手感一致了
             if (menu instanceof com.ae2addon.gui.QianJiEncodedSlotHolder holder) {
                 for (var slot : holder.blankSlots()) {
@@ -170,7 +170,7 @@ public class QianJiPatternPacket {
     private static boolean tryPutIntoEncodedSlot(net.minecraft.world.entity.player.Player player,
                                                 ItemStack pattern) {
         try {
-            // 我们自己的界面（千机·样板终端）：它只有"编码样板槽"这一个出口，
+            // 本模组自己的界面（千机·样板终端）：它只有"编码样板槽"这一个出口，
             // 且该槽只认千机样板（mayPlace 会拦下别的），所以这里照常走 mayPlace 判断
             if (player.containerMenu instanceof com.ae2addon.gui.QianJiEncodedSlotHolder holder) {
                 var own = holder.encodedSlot();

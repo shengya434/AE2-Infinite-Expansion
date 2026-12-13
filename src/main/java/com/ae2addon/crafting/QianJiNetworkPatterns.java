@@ -20,7 +20,7 @@ import java.util.Locale;
  * <p>
  * **为什么不需要改 AE2**：{@code QianJiBE} 已经实现了 AE2 的
  * {@link PatternContainer}，而 AE2 的 {@code IGrid#getMachines(Class)} 正是
- * 样板管理终端枚举"网络里有哪些样板容器"的入口 —— 我们直接复用这条链路。
+ * 样板管理终端枚举"网络里有哪些样板容器"的入口 —— 本模组直接复用这条链路。
  * <p>
  * 三个刻意的设计：
  * <ol>
@@ -70,7 +70,7 @@ public final class QianJiNetworkPatterns {
 
         var qianjis = new ArrayList<QianJiBE>();
         for (PatternContainer container : grid.getMachines(PatternContainer.class)) {
-            // 只收我们自己的千机：样板的有意义文本（searchText）只有 QianJiPatternData 有；
+            // 只收本模组自己的千机：样板的有意义文本（searchText）只有 QianJiPatternData 有；
             // AE2 原生样板供应器里的样板以后要纳入的话，得另配一套文本来源。
             if (container instanceof QianJiBE qianji) qianjis.add(qianji);
         }

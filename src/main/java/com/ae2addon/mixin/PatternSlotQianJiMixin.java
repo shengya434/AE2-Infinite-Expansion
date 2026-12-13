@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>
  * 症状：千机配方样板放不进**样板编码终端**的「编码样板槽」（也放不进其它样板槽）。
  * 原因：那些槽是 AE2 的 {@link RestrictedInputSlot}，自带物品过滤（`m_5857_` = mayPlace /
- * `m_8010_` = mayPickup），只认 AE2 自己的样板物品 → 我们的 `ae2addon:qianji_pattern` 被拒。
+ * `m_8010_` = mayPickup），只认 AE2 自己的样板物品 → 本模组的 `ae2addon:qianji_pattern` 被拒。
  * <p>
- * 处置：**只对我们自己的这个物品**放宽这两处检查，且**只在样板类槽位**
+ * 处置：**只对本模组自己的这个物品**放宽这两处检查，且**只在样板类槽位**
  * （{@code ENCODED_PATTERN} / {@code PATTERN}）上放宽；其它物品、其它槽位一律走 AE2 原逻辑
  * —— 不动别人的行为，避免把存储元件、升级卡之类的过滤一起放开。
  * <p>

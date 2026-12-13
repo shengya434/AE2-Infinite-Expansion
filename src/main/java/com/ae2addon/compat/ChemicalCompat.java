@@ -16,7 +16,7 @@ import java.lang.reflect.Method;
  * <p>
  * 2026-09-19：无限 xxx 元件要支持化学品。做法与其它 compat 一致：
  * 只按**注册名**取，取不到就当这个扩展没装 —— 不 import 对方的类，
- * 对方缺席时我们照常启动（技能书里的既有规矩）。
+ * 对方缺席时本模组照常启动（技能书里的既有规矩）。
  * <p>
  * 涉及的注册名：
  * <ul>
@@ -52,7 +52,7 @@ public final class ChemicalCompat {
         available = (chemicalType != null) ? 1 : 0;
     }
 
-    /** 装了 Applied-Mekanistics（且键类型 id 与我们的猜测一致） */
+    /** 装了 Applied-Mekanistics（且键类型 id 与本模组的猜测一致） */
     public static boolean available() {
         probe();
         return available == 1;
@@ -92,10 +92,10 @@ public final class ChemicalCompat {
      * <p>
      * ⚠ 2026-09-19 实测："我加 appmek 了，为啥自检说没加" —— 真相是
      * **键类型与外壳都探测到了**（启动日志 `appmek:chemical=ok`），
-     * 挂在这一步：我原以为 NBT 是 {@code {id, amount}}，但 Mekanism 那边读不出来
+     * 挂在这一步：原先以为 NBT 是 {@code {id, amount}}，但 Mekanism 那边读不出来
      * （解析成 EMPTY → {@code MekanismKey.of(EMPTY)} → null）。
      * 现在**把几种可能的写法都试一遍**（`id` / `gas` / 带 `t` 子类型字节），
-     * 并且失败时把尝试过程写进日志 —— 下次实测日志会直接告诉我们哪种对。
+     * 并且失败时把尝试过程写进日志 —— 下次实测日志会直接告诉本模组哪种对。
      */
     public static AEKey exampleChemicalKey() {
         for (String id : new String[]{"mekanism:oxygen", "mekanism:hydrogen", "mekanism:steam"}) {
@@ -110,7 +110,7 @@ public final class ChemicalCompat {
     /**
      * 按注册名 + 数量造一个化学品键。
      * <p>
-     * ⚠⚠ **2026-09-19 实锤：别猜 NBT**。我一开始用 {@code AEKeyType.loadKeyFromTag} 试了
+     * ⚠⚠ **2026-09-19 实锤：别猜 NBT**。一开始用 {@code AEKeyType.loadKeyFromTag} 试了
      * `id` / `gas` / `chemical` × 带不带 `t` 共 6 种写法，实测**全部返回空**
      * （日志：`化学品键构造失败 mekanism:nuclear_waste×102400000（尝试：id→空 id+t→空 gas→空 …）`，
      * 于是万能无限元件配方里那两条化学品输入整条被丢掉、JEI 上根本看不见）。

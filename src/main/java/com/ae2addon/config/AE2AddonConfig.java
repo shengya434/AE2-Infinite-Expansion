@@ -274,11 +274,11 @@ public final class AE2AddonConfig {
      * 无线千机·样板终端的**能源上限**（AE，2026-09-22 v281 要求）。
      * <p>
      * 基数本来是 AE2 的 config（{@code config/ae2/common.json} 里的 {@code wirelessTerminal}，
-     * 默认 1600000），我们的物品在 {@code getAEMaxPower} 里取 {@code max(AE2 的值, 这个值)}。
+     * 默认 1600000），本模组的物品在 {@code getAEMaxPower} 里取 {@code max(AE2 的值, 这个值)}。
      * <b>0 = 完全跟随 AE2</b>（等于没改）。
      * <p>
      * 充电速率会**按同一比例放大**，所以容量变大不会让"充满"变得更慢。
-     * ⚠ 只作用于**我们自己的无线终端物品**；放进 AE2WTLib 通用终端里当一种状态时，
+     * ⚠ 只作用于**本模组自己的无线终端物品**；放进 AE2WTLib 通用终端里当一种状态时，
      * 电量属于通用终端物品本身（那边是 AE2WTLib 的容量）。
      */
     public static final ForgeConfigSpec.LongValue WIRELESS_TERMINAL_CAPACITY = BUILDER
@@ -403,7 +403,7 @@ public final class AE2AddonConfig {
      * ⚠ 2026-09-25 修「重新成型后 AE2 合成 CPU 列表里并行数不显示」：
      * AE2 的并行数是 {@code CraftingCPUCluster.accelerator}（**int**），
      * 由 {@code addBlockEntity} 里的 {@code accelerator += be.getAcceleratorThreads()} 累加。
-     * 我们按 {@code idleLaneTarget} 建多条 lane，每条都把自己那个控制器 addBlockEntity 一次
+     * 本模组按 {@code idleLaneTarget} 建多条 lane，每条都把自己那个控制器 addBlockEntity 一次
      * → 旧哨兵 {@code Integer.MAX_VALUE-1} 只要累加 ≥2 次就**溢出成负数**，
      * AE2 列表于是只显示存储字节、并行数整项消失。
      * <p>

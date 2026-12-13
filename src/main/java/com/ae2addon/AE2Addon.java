@@ -34,7 +34,7 @@ public class AE2Addon {
     private void onCommonSetup(net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) {
         // 2026-09-20：把**千机样板**注册成 AE2 认可的样板（解码器）。
         // 不做这一步，PatternDetailsHelper.isEncodedPattern(千机样板) 恒为假 →
-        // EAEP 的「上传样板」、样板管理终端、其它 mod 的样板工具全都把我们当普通物品
+        // EAEP 的「上传样板」、样板管理终端、其它 mod 的样板工具全都把本模组的物品当普通物品
         //（逐个 mixin 放宽过滤只是治标，这一步才治本）。
         try {
             appeng.api.crafting.PatternDetailsHelper.registerDecoder(
@@ -71,7 +71,7 @@ public class AE2Addon {
      * **物品对象**查处理器 —— {@code GridLinkables.get(stack.getItem())} ——
      * 而 AE2 只在 {@code InitGridLinkables} 里给 {@code ae2:wireless_terminal} 与
      * {@code ae2:wireless_crafting_terminal} 各注册了一份。
-     * 我们的物品虽然**继承**了 {@code WirelessTerminalItem}，但**不会自动继承这份登记** →
+     * 本模组的物品虽然**继承**了 {@code WirelessTerminalItem}，但**不会自动继承这份登记** →
      * 表现就是反馈的"放不进无线访问点的链接槽位"（顺带也永远绑不上访问点）。
      * 这里补上登记，处理器直接用 AE2 自己那份（{@code canLink} 判 instanceof，
      * {@code link} 写 {@code accessPoint} NBT —— 与 AE2 无线终端完全一致）。
@@ -112,7 +112,7 @@ public class AE2Addon {
      * 键类型自检（2026-09-19）：把已注册的 AE 键类型摊出来。
      * <p>
      * 为什么需要：化学品（Applied-Mekanistics）兼容是**按注册名**探测的
-     * （{@code appmek:chemical}），而这个 id 是我从对方 jar 的 lang/模型文件名推出来的。
+     * （{@code appmek:chemical}），而这个 id 是从对方 jar 的 lang/模型文件名推出来的。
      * 万一真实 id 不同，这行日志会直接给出答案 —— 不用进游戏猜、也不用截图。
      */
     private static void dumpKeyTypes() {
@@ -316,7 +316,7 @@ public class AE2Addon {
                 com.ae2addon.network.IntegratedCpuConflictPacket::decode,
                 com.ae2addon.network.IntegratedCpuConflictPacket::handle
         );
-        // 20 = 集成 CPU 网络侧展示信息（S→C，2026-09-24：AE2 自己的 CPU 列表拿不到我们的线程/存储）
+        // 20 = 集成 CPU 网络侧展示信息（S→C，2026-09-24：AE2 自己的 CPU 列表拿不到本模组的线程/存储）
         NETWORK.registerMessage(20, com.ae2addon.network.IntegratedCpuStatusPacket.class,
                 com.ae2addon.network.IntegratedCpuStatusPacket::encode,
                 com.ae2addon.network.IntegratedCpuStatusPacket::decode,

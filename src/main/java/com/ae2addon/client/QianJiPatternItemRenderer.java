@@ -154,7 +154,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
      * 四边形在"物品坐标系"里的半边长（中心在原点）。
      * <p>
      * 为什么是 -0.5..0.5 而不是 0..1：见 {@link #renderByItem} 里那段"坐标系"注释 ——
-     * 我们抵掉调用方的 -0.5 之后，所处的坐标系正是**物品模型自己的 quad 所在的那个**，
+     * 本模组抵掉调用方的 -0.5 之后，所处的坐标系正是**物品模型自己的 quad 所在的那个**，
      * 而原版物品模型的 quad 就画在 -0.5..0.5（模型的 0..1 减去那次 -0.5 平移）。
      */
     private static final float QUAD_HALF = 0.5f;
@@ -194,7 +194,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack poseStack,
                              MultiBufferSource bufferSource, int light, int overlay) {
         // 本版本**不再自己 push/pop poseStack**：整套变换交给原版 renderStatic（它自己管配平），
-        // 所以我们这边没有"异常时要弹栈"的负担，异常直接吞掉 + 记一次日志即可。
+        // 所以本模组这边没有"异常时要弹栈"的负担，异常直接吞掉 + 记一次日志即可。
         try {
             if (stack.isEmpty()) return;
             if (!loggedFirstRender) {
@@ -223,7 +223,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
             //     poseStack.translate(-0.5f, -0.5f, -0.5f)
             //     →（自定义渲染器分支）renderByItem(...)
             // 而**普通分支**那两组 quad 就是在这个 -0.5 之后画的（模型 0..1 平移成 -0.5..0.5）。
-            // 也就是说：抵掉 -0.5 之后的我们 = 普通分支画 quad 时**再往原点方向挪半格**的坐标系；
+            // 也就是说：抵掉 -0.5 之后的本模组 = 普通分支画 quad 时**再往原点方向挪半格**的坐标系；
             // 若按 -0.5..0.5 画，最终落点与物品模型 quad 完全重合。
             // ⚠ 一开始想"抄 renderStatic 之前的 pose 状态、按 0..1 画"，但那样会**整体错位半格**
             //   （renderStatic 自己还会再 -0.5 一次，两次平移的缩放基数相同、可以抵消）。
@@ -413,7 +413,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
      * 取不到图标（没装 Mekanism / 反射断了）→ 退回**纯色四边形**（tint 或中性灰）。
      * <p>
      * 反射纪律：{@code MekanismKey} / {@code ChemicalStack} / {@code Chemical} 都是**别的 mod 的类**，
-     * 我们构建期没有它们（appmek 是 compileOnly，Mekanism 万一缺席也要能跑），所以只能反射；
+     * 本模组构建期没有它们（appmek 是 compileOnly，Mekanism 万一缺席也要能跑），所以只能反射；
      * 但拿回来的对象（{@code ResourceLocation}）是原版的，**直接调用、不反射**。
      *
      * @return true = 已经画好（调用方不要再画底图）

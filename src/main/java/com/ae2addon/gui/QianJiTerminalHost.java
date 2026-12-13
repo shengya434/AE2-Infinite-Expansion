@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>**无线终端**（{@code QianJiWirelessTerminalItem}）：槽位存在**物品的 NBT** 里，
  *       网络来自它绑定的无线访问点（AE2 的 {@code WirelessTerminalMenuHost}）。</li>
  * </ul>
- * AE2 自己的做法是给两种载体各注册一个菜单类型（part 一个、无线一个）。我们发现
+ * AE2 自己的做法是给两种载体各注册一个菜单类型（part 一个、无线一个）。本模组发现
  * AE2 15.4 的 {@code MenuLocator#locate(player, Class<T>)} 是**按目标类型取宿主**的，
  * 于是只要两边都实现这个接口，**一个菜单类型就够了** —— 菜单、界面（Screen）、
  * 全网列表/搜索包、编码链路（{@code QianJiEncodedSlotHolder}）全部零改动复用。

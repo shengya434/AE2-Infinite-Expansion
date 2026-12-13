@@ -12,10 +12,10 @@ import org.jetbrains.annotations.Nullable;
  * 千机样板与 AE2 样板之间的桥（2026-09-15，采用 B 方案）。
  * <p>
  * ME 样板编码器（AE2 的 Pattern Encoding Terminal）编码时，若这条配方属于千机可处理的归一化配方，
- * 我们就把「主产物 + 概率产出元数据」写进那张 AE2 处理样板的 NBT：
+ * 本模组就把「主产物 + 概率产出元数据」写进那张 AE2 处理样板的 NBT：
  * <pre>
  * in  / out : AE2 原生输入/输出（out 重写为**只含主产物** → AE2 永不为概率副产等待）
- * ***       : 我们自己的元数据（几率表 + 来源配方 id），千机读到就精确执行
+ * ***       : 本模组自己的元数据（几率表 + 来源配方 id），千机读到就精确执行
  * </pre>
  * 编码发生在服务端（菜单逻辑），所以当前世界从 {@link ServerLifecycleHooks} 取，不需要额外上下文。
  */
@@ -23,7 +23,7 @@ public final class QianJiPatternCodec {
 
     private QianJiPatternCodec() {}
 
-    /** 编码时调用：命中千机配方则返回我们的数据，否则 null（保持 AE2 原生行为） */
+    /** 编码时调用：命中千机配方则返回本模组的数据，否则 null（保持 AE2 原生行为） */
     @Nullable
     public static QianJiPatternData matchCurrent(@Nullable GenericStack[] inputs,
                                                  @Nullable GenericStack[] outputs) {
@@ -38,7 +38,7 @@ public final class QianJiPatternCodec {
         return ServerLifecycleHooks.getCurrentServer();
     }
 
-    /** 任何样板（自有样板物品 或 AE2 样板 + 我们的 NBT）上读到的千机数据 */
+    /** 任何样板（自有样板物品 或 AE2 样板 + 本模组的 NBT）上读到的千机数据 */
     @Nullable
     public static QianJiPatternData dataOf(ItemStack stack) {
         return QianJiPatternData.of(stack);

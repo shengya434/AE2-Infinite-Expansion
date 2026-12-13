@@ -67,7 +67,7 @@ public final class NaturesAuraCompat {
     public static List<SlotSpec> treeRitualInputs(@Nullable Recipe<?> recipe) {
         var slots = new ArrayList<SlotSpec>();
         if (recipe == null) return slots;
-        // ⚠2026-09-17 自查修正：字段真名是 saplingType（我原来写 sapling → 取到 null，树苗输入会静默丢失）
+        // ⚠2026-09-17 自查修正：字段真名是 saplingType（原先写 sapling → 取到 null，树苗输入会静默丢失）
         addIngredient(slots, readField(recipe, "saplingType"), false);
         Object ingredients = readField(recipe, "ingredients");
         if (ingredients instanceof Object[] array) {
