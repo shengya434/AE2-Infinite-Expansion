@@ -15,6 +15,7 @@
 | `v03-virtual-crafting-multiblock-design.md` | 无限级装配处理器（合成类巨型订单多方块） | 核心决策已定稿，未开工 |
 | `v03-m1-cpu-virtual-settle-design.md` | CPU 虚拟结算模式技术设计（上述多方块的 M1） | 设计稿（2026-09-04） |
 | `mega-order-biginteger-plan.md` | 巨型订单 BigInteger 改造清单 | 仅设计清单，未动代码（2026-10-25） |
+| `roadmap-2.x.md` | 2.x 更新规划（界面重绘 / 建筑方块与模块共存 / 材质统一 / 算法 / 版本号语义） | 草案 v1（2026-12-13） |
 
 ## 1.20.1 主线 · 任务规格（`1.20.1/specs/`）
 
