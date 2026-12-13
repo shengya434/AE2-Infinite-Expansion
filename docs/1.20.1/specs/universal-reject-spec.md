@@ -88,7 +88,7 @@ public Set<AEKey> rejectOnKeys() { return rejectOn; }
 > **`JEI 拖入` = 加入拒收（仅模式选择页）**。
 > 配置页现在把 `Ctrl+右键` 直接吞掉（`if (button == 1 && hasControlDown()) return true;`），
 > 所以按下去不会有任何动作，也不会误触发「单物品阈值」。
-> 原 R6 提案（删掉 Shift 热键）已被同一天的实测决定推翻，见 `md/r6-reject-hotkeys-spec.md` 顶部口径更新。
+> 原 R6 提案（删掉 Shift 热键）已被同一天的实测决定推翻，见 `r6-reject-hotkeys-spec.md` 顶部口径更新。
 
 `client/gui/Mode2ConfigScreen.mouseClicked` 里现有分支：`Ctrl+左键 = 元件内数量`（L1226）、
 `Shift+右键 = 切黑名单`（L1230）、`Shift+左键 = 切无限`（L1234）、`右键 = 单物品阈值`（L1238）。

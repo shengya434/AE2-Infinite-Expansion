@@ -74,6 +74,19 @@
 
 ---
 
+## 🌿 分支与版本
+
+| 分支 | 内容 | 版本 |
+|---|---|---|
+| `main` | 1.20.1 主线（2.x） | `2.0.1` |
+| `1.20.1-1.x` | 1.x 存档线 | 最后版本 `v1.3.1` |
+| `mc1.12.2` | 1.12.2 移植线 | 独立维护 |
+
+版本号唯一来源是 `gradle.properties` 的 `mod_version`，打 tag 时与它保持一致。
+设计与任务规格见 [`docs/README.md`](docs/README.md)，版本说明见 [`docs/release/`](docs/release/)。
+
+---
+
 ## 🎮 前置
 
 | 依赖 | 版本 | 必需 |
@@ -121,11 +134,13 @@
 
 ### 编译
 
+可选联动的 5 个 jar 不入库，需自行放进 `libs/`（清单见 [`libs/README.md`](libs/README.md)）。
+
 ```bash
 ./gradlew build
 ```
 
-编译产物：`build/libs/ae2-addon-2.0.0.jar`
+编译产物：`build/libs/ae2-addon-<版本>.jar`，版本号取自 `gradle.properties` 的 `mod_version`。
 
 ---
 

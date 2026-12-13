@@ -39,7 +39,7 @@ public final class AE2AddonConfig {
     /*
      * 【已退役 · 2026-10-02 C2 口径 A】原 `batchMaxMultiplier`（批量推送翻倍上限）配置项已删除。
      * <p>
-     * 退役理由（读码取证，见 `md/c2-retire-batch-channel-plan.md` §4/§7）：
+     * 退役理由（读码取证，见 `docs/1.20.1/specs/c2-retire-batch-channel-plan.md` §4/§7）：
      * 本项**不只是**批量通道在用 —— 它同时被当"单批 N 上限"用在
      * 无限接口全量推送、自指增殖批量、合成族虚拟结算全量三处；而它的默认值本来就是
      * `Long.MAX_VALUE`（= 不限），实机配置也是这个值 ⇒ 删掉配置项、内联常量是**行为中性**的，

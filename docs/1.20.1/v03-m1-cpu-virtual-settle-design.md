@@ -1,7 +1,7 @@
 # v0.3 M1 技术设计：CPU 虚拟结算模式（无限级装配处理器核心）
 
 > 2026-09-04 · 基于对 CraftingCpuLogicMixin(1014行) 与 AE2 执行链的现状分析
-> 配套：docs/v03-virtual-crafting-multiblock-design.md（整体方案）
+> 配套：`v03-virtual-crafting-multiblock-design.md`（整体方案，同目录）
 
 ## 1. AE2 合成树执行模型（现状梳理）
 

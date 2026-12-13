@@ -268,7 +268,7 @@ public abstract class CraftingCpuLogicMixin {
     // ── ★ 2026-10-02（C2 口径 B）：提取分支取证计数 ──
     // 目的：回答"批量通道的爬坡分支（L1363 `n = min(batchNext, selfRemaining)`）在实机里到底有没有被走"。
     // 爬坡只服务"真实 provider 推送"（通用处理样板 / 无归属机器的千机样板）；
-    // 若实机计数恒为 0 ⇒ 这一层可以安全退役；若在涨 ⇒ 退役必须先造替代机制（见 md/c2-*-plan.md §7）。
+    // 若实机计数恒为 0 ⇒ 这一层可以安全退役；若在涨 ⇒ 退役必须先造替代机制（见 docs/1.20.1/specs/c2-*-plan.md §7）。
     // 全部只加计数、不改行为；随 debugLogs 的 `CPU调度诊断` 行一起输出/清零。
     /** 无限接口全量推送（feeder 声明了该样板） */
     @Unique

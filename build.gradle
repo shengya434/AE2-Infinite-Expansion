@@ -3,6 +3,9 @@ plugins {
     id 'org.parchmentmc.librarian.forgegradle' version '1.+'
 }
 
+// 版本号唯一来源：gradle.properties 的 mod_version
+version = project.mod_version
+
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
 }
@@ -142,7 +145,7 @@ jar {
                 "Specification-Vendor"    : "Tendo Alice",
                 "Specification-Version"   : "1",
                 "Implementation-Title"    : project.name,
-                "Implementation-Version"  : "2.0.1",
+                "Implementation-Version"  : project.version,
                 "Implementation-Vendor"   : "Tendo Alice",
                 "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
                 "MixinConfigs"            : "ae2addon.mixins.json",
@@ -153,5 +156,10 @@ jar {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// 第三方声明只维护根目录一份，构建时打进 jar 根
+processResources {
+    from('THIRD_PARTY_NOTICES.md')
 }
 
