@@ -2,13 +2,13 @@
 {
   "modid": "ae2addon",
   "name": "AE2 Addon",
-  "description": "AE2 addon for 1.12.2 (AE2-UEL). P1: minimal unlimited item storage cell.",
+  "description": "Unlimited storage cell for AE2-UEL: three modes, six storage channels (item / fluid / gas / essentia / mana / FE), threshold and whitelist / blacklist reject rules, world-persistent.",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "",
   "updateUrl": "",
-  "authorList": ["sensei"],
-  "credits": "",
+  "authorList": ["Tendo Alice"],
+  "credits": "AE2 Addon 开发组",
   "logoFile": "",
   "screenshots": [],
   "dependencies": ["appliedenergistics2", "mixinbooter"]
