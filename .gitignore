@@ -21,3 +21,7 @@ Thumbs.db
 
 # Local
 local.properties
+
+# Python（docs/1.20.1/order-sim 之类的小工具）
+__pycache__/
+*.pyc
