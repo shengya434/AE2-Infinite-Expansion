@@ -146,7 +146,7 @@ public class ModItems {
             () -> new CatalystItem(3)
     );
 
-    /** ME接口（无限级）· 线缆面板（part，2026-09-02 sensei：装线缆上喂机器，不占格） */
+    /** ME接口（无限级）· 线缆面板（part，2026-09-02：装线缆上喂机器，不占格） */
     public static final RegistryObject<Item> INFINITE_INTERFACE_PANEL_ITEM = ITEMS.register(
             "infinite_interface_panel",
             () -> new appeng.items.parts.PartItem<>(
@@ -202,7 +202,7 @@ public class ModItems {
      * <p>
      * 为什么需要一个真实物品：千机样板的渲染器靠"按住 Shift 时显示底图"，
      * 而底图以前是一个**没被任何物品引用的模型文件**（{@code qianji_pattern_base}）→
-     * 不被烘焙 → {@code ModelManager#getModel} 返回"缺失模型" → 贴图变黑紫方块（sensei 实测）。
+     * 不被烘焙 → {@code ModelManager#getModel} 返回"缺失模型" → 贴图变黑紫方块（实测）。
      * 现在底图 = 这个物品的模型（{@code assets/ae2addon/models/item/qianji_pattern_template.json}），
      * 被真实物品引用 → 一定被烘焙；渲染时把它交给原版 {@code ItemRenderer#renderStatic}，
      * 位置/缩放/光照与普通物品完全一致。
@@ -214,7 +214,7 @@ public class ModItems {
             () -> new Item(new Item.Properties())
     );
 
-    // ── 无限 xxx 元件体系（2026-09-19 sensei 定稿，见 docs/infinite-essence-cell.md）──
+    // ── 无限 xxx 元件体系（2026-09-19 定稿，见 docs/infinite-essence-cell.md）──
     // 精华与元件都用「一个物品 + NBT 绑定目标 key」，不注册上万种物品。
 
     /** 无限 xxx 精华：由千机「输入全是催化剂」的配方额外产出 */
@@ -261,7 +261,7 @@ public class ModItems {
                         acceptTabItem(output, INFINITE_CO_PROCESSING_ITEM.get());
                         // 集成型CPU：**两个物品共用同一方块 id**，Block.asItem() 解析到的是
                         // **后注册的已成型变体** → 旧写法（传 ModBlocks.INTEGRATED_CPU）
-                        // 实际放的是已成型，本体（未成型）漏了（2026-09-15 sensei 发现）
+                        // 实际放的是已成型，本体（未成型）漏了（2026-09-15 发现）
                         acceptTabItem(output, INTEGRATED_CPU_ITEM.get());
                         acceptTabItem(output, INTEGRATED_CPU_FORMED_ITEM.get());
                         acceptTabItem(output, ASSEMBLER_CORE_ITEM.get());
@@ -277,7 +277,7 @@ public class ModItems {
                         acceptTabItem(output, CATALYST_ADVANCED.get());
                         acceptTabItem(output, CATALYST_ULTIMATE.get());
                         acceptTabItem(output, QIAN_JI_PATTERN.get());
-                        // 千机·样板终端（2026-09-21：sensei 报"没写进创造标签页"）
+                        // 千机·样板终端（2026-09-21 反馈：报"没写进创造标签页"）
                         acceptTabItem(output, QIAN_JI_TERMINAL_ITEM.get());
                         // 千机·样板无线终端（2026-09-21 v272）
                         acceptTabItem(output, QIAN_JI_WIRELESS_TERMINAL_ITEM.get());

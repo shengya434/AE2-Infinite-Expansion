@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 public class QianJiPatternDecoder implements IPatternDetailsDecoder {
 
     /**
-     * 一次性取证（2026-09-20 sensei：样板管理终端里按产物搜不到千机样板）：
+     * 一次性取证（2026-09-20：样板管理终端里按产物搜不到千机样板）：
      * 这一步能判定"样板管理终端是不是靠解码样板内容来搜索" ——
      * 若他搜索时这条日志出现，说明搜索确实走解码（那问题在搜索文本的构造）；
      * 若从不出现，说明它压根不解码（要去查客户端 screen 层）。

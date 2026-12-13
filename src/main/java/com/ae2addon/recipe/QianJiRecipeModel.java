@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 归一化配方提取层（2026-09-15 sensei 定稿的"独立样板体系"第一层）。
+ * 归一化配方提取层（2026-09-15 定稿的"独立样板体系"第一层）。
  * <p>
  * 职责：把世界里的真实配方（GT 机器配方 / Create 加工 / 原版熔炉…）统一转成
  * {@link QianJiPatternData} —— 千机与 JEI 页共用同一份数据，不再各自反推。
@@ -100,7 +100,7 @@ public final class QianJiRecipeModel {
                     if (!hit) { covered = false; break; }
                 }
                 if (!covered) continue;
-                // 2026-09-17 sensei 实测：从别的配方页编码「合成 / 熔炼」配方时，匹配可能落到某台**机器配方**上
+                // 2026-09-17 实测：从别的配方页编码「合成 / 熔炼」配方时，匹配可能落到某台**机器配方**上
                 // （同产物、原料也被覆盖 → 它同样命中），于是样板类型不是基础类型，未接入集成型CPU 时被门禁拒收。
                 // 处置：**基础类型优先**（原版合成 / 熔炼 / 锻造台，权重 1000），同为基础类型才比产出条数。
                 int score = (QianJiPatternData.isBasicType(data.machine()) ? 1000 : 0)
@@ -333,7 +333,7 @@ public final class QianJiRecipeModel {
     /**
      * 一条配方的**全部样板变体**（2026-09-15）。
      * <p>
-     * ⚠ 2026-09-15 sensei 定调：「**不管中间步骤**，只在意装配次数与装配原料」——
+     * ⚠ 2026-09-15 定调：「**不管中间步骤**，只在意装配次数与装配原料」——
      * 所以 Create 序列装配**不再出步骤样板**（过渡物品带 NBT、且逐步链式没必要），
      * 只出一张「全链」样板（基础原料 + 各步原料 ×loops → 结果池）。
      * 变体机制保留：旋转机双向这类「一条配方真有两套输入/产出」的场景还要用它。
@@ -342,7 +342,7 @@ public final class QianJiRecipeModel {
         if (recipe == null) return List.of();
         // 爆炸配方（ae2addon:explosion_recipe）**不是千机样板**：它有自己的一页 JEI
         // （ExplosionRecipeCategory），所以这里返回空 —— 千机页里不该出现它
-        //（2026-09-19 sensei：爆炸配方单开一个配方标签页）
+        //（2026-09-19：爆炸配方单开一个配方标签页）
         if (recipe instanceof com.ae2addon.recipe.ExplosionRecipe) {
             return List.of();
         }
@@ -440,7 +440,7 @@ public final class QianJiRecipeModel {
     }
 
     /**
-     * 无主产物时的**配方配平**（sensei 2026-09-15 规则）。
+     * 无主产物时的**配方配平**（2026-09-15 规则）。
      * <p>
      * 取概率最大的副产，换算成整数比：例如 80% 产出 → 「5 份原料产 4 件」，
      * 于是**输入 ×5、主产物 = 该副产 ×4**；其余副产保留为概率产出（数量同比例缩放）。
@@ -480,7 +480,7 @@ public final class QianJiRecipeModel {
         primary.add(new QianJiPatternData.Out(new appeng.api.stacks.GenericStack(
                 best.stack().what(), Math.max(1, best.stack().amount()) * outAmount)));
         chanced.remove(best);
-        // 其余副产：**概率同步倍增**（sensei 2026-09-15：样板现在代表的是一批 k 次合成，
+        // 其余副产：**概率同步倍增**（2026-09-15 反馈：样板现在代表的是一批 k 次合成，
         // 所以每次执行的期望副产数 = 单次概率 × k → 概率也 ×k、上限 100%）；数量保持 1
         if (k > 1) {
             for (int i = 0; i < chanced.size(); i++) {
@@ -514,7 +514,7 @@ public final class QianJiRecipeModel {
         if (ArsNouveauCompat.isFieldOnlyRecipe(recipe)) {
             // Ars Nouveau 灌注室 / 附魔装置：**标准 API 全空**（2026-09-16 读字节码实证）
             // getResultItem → ItemStack.EMPTY、getIngredients 没实现
-            // → 以前整条配方被判「无输入无产出」而丢弃（= sensei 报的「无法识别」）
+            // → 以前整条配方被判「无输入无产出」而丢弃（= 反馈的「无法识别」）
             // 数据全在字段里 → 直接读（reagent/input/result/output/sourceCost/source/pedestalItems）
             for (var slot : ArsNouveauCompat.inputSlots(recipe)) {
                 inputs.add(new QianJiPatternData.Slot(slot));
@@ -611,7 +611,7 @@ public final class QianJiRecipeModel {
             }
         } else if (ProductiveBeesCompat.isProductiveBeesRecipe(recipe)) {
             // Productive Bees（2026-09-20）：字段反射提取，纯类名匹配、零硬依赖。
-            // 蜜蜂（BeeIngredient）按 sensei 定的映射换成刷怪蛋：先试独立刷怪蛋
+            // 蜜蜂（BeeIngredient）按既定的映射换成刷怪蛋：先试独立刷怪蛋
             // productivebees:spawn_egg_<蜂种path>，没有再用 spawn_egg_configurable_bee + NBT
             // （EntityTag.type = 蜂种 id，来自 BeeCreator.getSpawnEgg 的字节码实证）。
             // 不消耗的输入：蜜蜂槽（本体不变）+ 工具类输入（isToolInput 自带的耐久/_press 规则）
@@ -637,7 +637,7 @@ public final class QianJiRecipeModel {
         } else if (BotaniaCompat.isWeightedStateRecipe(recipe)) {
             // 权重型方块状态配方：凝矿兰（orechid / orechid_ignem）+ 变形菌（marimorphosis，2026-09-17 补）——
             // 输入与输出都是 Botania 自有的 **StateIngredient（方块状态）**，
-            // 标准 API 完全看不到 → 这就是 sensei 报的「无法识别」。
+            // 标准 API 完全看不到 → 这就是反馈的「无法识别」。
             // 单条配方概率 = 自身权重 / 同类型全部配方权重和（实测：orechid 总权重 118288、orechid_ignem 23383）。
             // 权重不是「必出」→ 按整数比换算成「原料 ×k → 矿石 ×1」（k = 总权重/权重），
             // 跟 Create 概率配方、以及公共收尾的配平是同一套语义（千机是瞬间合成，用整数比表达概率）。
@@ -718,7 +718,7 @@ public final class QianJiRecipeModel {
                         appeng.api.stacks.GenericStack.fromItemStack(evilOut)));
             }
         } else if (UselessModCompat.isAdvancedAlloyFurnace(recipe)) {
-            // 无用之物·高级合金炉（2026-09-17 补，sensei 点名的两处）：
+            // 无用之物·高级合金炉（2026-09-17 补，点名的两处）：
             // ① 原料数量在**平行的** inputItemCounts(List<Long>) 里 —— 不读它就会全按 1 算
             // ② 流体输入在 inputFluids 里 —— 原来完全不检测
             for (var slot : UselessModCompat.itemInputs(recipe)) {
@@ -738,7 +738,7 @@ public final class QianJiRecipeModel {
             var chain = CreateSequencedCompat.chain(recipe, access);
             if (chain != null) {
                 // ⚠ 带「中间产物物品集合」过滤：跨 mod 的 tag 里可能混着半成品（如未完成品有 3 个候选）
-                // → 逐槽按候选过滤，而不是整槽丢弃（2026-09-15 sensei 日志实锤）
+                // → 逐槽按候选过滤，而不是整槽丢弃（2026-09-15 日志实锤）
                 addIngredientSlots(inputs, chain.baseIngredients(), 1, chain.redundantItems());
                 for (var step : chain.stepIngredients()) {
                     addIngredientSlots(inputs, step, chain.loops(), chain.redundantItems());
@@ -760,11 +760,11 @@ public final class QianJiRecipeModel {
             // ⚠ 序列装配：**结果池才是权威**（getResultItem 会把 80% 的主产物当成必出，
             // 副产也因此丢失）→ 不取 getResultItem，交给下面的配平把权重最大项当主产物
             //
-            // ❗2026-09-16 sensei 实测：Create 的 splashing 等「全概率配方」主产物被误判。
+            // ❗2026-09-16 实测：Create 的 splashing 等「全概率配方」主产物被误判。
             // 根因（读 create-1.20.1-6.0.8.jar 的字节码确认）：ProcessingRecipe#getResultItem
             // = results 为空 ? EMPTY : **get(0).getStack()** —— 它**不看几率**。
             // 于是「黏土球 25% + 芦荟籽 5%」这种没有必出物的配方，第一条（25%）被当成必出主产物，
-            // 期望从 0.25/份 放大到 1.25/份（1 + 0.25）——即 sensei 报的「1变0.25 成 1变1.25」。
+            // 期望从 0.25/份放大到 1.25/份（1 + 0.25）——即反馈的「1变0.25 成 1变1.25」。
             // 处置：主产物候选**先留着**，等副产列表出来再确认（见下面 alsoChanced 判定）。
             ItemStack standardCandidate = chain == null ? recipe.getResultItem(access) : ItemStack.EMPTY;
             for (var bp : RecipeByproducts.extract(recipe, access)) {
@@ -798,7 +798,7 @@ public final class QianJiRecipeModel {
                 }
             }
             // Botania（植物魔法）：mana 消耗不在配方标准 API 里（配方类字段 mana）→ 补一个「魔力」输入槽
-            // 花药台（petal_apothecary）还要「任意种子」试剂 + 整整一桶水（1000 mB，sensei 2026-09-16 指出）
+            // 花药台（petal_apothecary）还要「任意种子」试剂 + 整整一桶水（1000 mB，2026-09-16 指出）
             if (BotaniaCompat.isBotaniaRecipe(recipe)) {
                 int mana = BotaniaCompat.manaCost(recipe);
                 if (mana > 0) {
@@ -812,7 +812,7 @@ public final class QianJiRecipeModel {
                     inputs.add(new QianJiPatternData.Slot(BotaniaCompat.waterSlot()));
                 }
             }
-            // 原版锻造台（SmithingTransformRecipe，2026-09-17 sensei 清单里 41 条「无输入」）：
+            // 原版锻造台（SmithingTransformRecipe，2026-09-17 清单里 41 条「无输入」）：
             // 这个类**没有覆写 getIngredients()**（字节码实证），原料在 template/base/addition 三个字段里
             // → 标准路径一个槽都抽不到，必须自己读字段补上（产物照旧走 getResultItem）
             if (SmithingCompat.isSmithingTransform(recipe)) {
@@ -932,7 +932,7 @@ public final class QianJiRecipeModel {
             }
         }
 
-        // 2026-09-15 sensei 规则（**所有来源统一生效**：GT / MEK / 标准 / 序列装配）：
+        // 2026-09-15 规则（**所有来源统一生效**：GT / MEK / 标准 / 序列装配）：
         // 没有主产物（纯概率配方、只给概率产出）→ 用概率最大的那条按整数比配平
         // （80% → 5 份原料产 4 件），否则 AE2 样板无法表达概率、JEI 页也会显示成“无主产物”
         if (primary.isEmpty() && !chanced.isEmpty()) {
@@ -950,7 +950,7 @@ public final class QianJiRecipeModel {
      * 「工具/模具」类输入判定：候选里只要有一个**带耐久的物品**，或**AE2 压印模板（*_press）**，
      * 就当作**非消耗**输入。
      * <p>
-     * 2026-09-15 sensei 问「输入物有催化剂 / 只消耗耐久的怎么处理」：
+     * 2026-09-15 提出「输入物有催化剂 / 只消耗耐久的怎么处理」：
      * 真实机器里这类输入是反复使用的（磨损/不消耗），而千机是瞬间合成、不碰耐久 ——
      * 若当成消耗品向 AE2 索取，就会把模具/工具**整件吞掉**。所以一律标记为不消耗（不索取、不注入）。
      * <p>
@@ -984,7 +984,7 @@ public final class QianJiRecipeModel {
                                            List<Ingredient> ingredients, long amount,
                                            java.util.Set<Item> excludeItems) {
         for (var ingredient : ingredients) {
-            // ⚠ 2026-09-15 sensei 日志定位：「半成品槽」是个多候选 Ingredient
+            // ⚠ 2026-09-15 日志定位：「半成品槽」是个多候选 Ingredient
             // （#1 步的首候选 = 精密构件（半成品），另两个候选却是**金板**）。
             // 逐候选过滤会把金板候选留下 → 多出一个「金板 ×25」输入槽。
             // 结论：**该槽只要含中间产物候选，就整槽跳过**（半成品在 Create 里独占一个槽；
@@ -1035,13 +1035,13 @@ public final class QianJiRecipeModel {
         ItemStack standard = recipe.getResultItem(level.registryAccess());
         if (!standard.isEmpty()) items.add(standard.getItem());
         // Ars Nouveau 的灌注室/附魔装置 getResultItem 恒为 EMPTY（字节码实证）→ 从字段补真产物，
-        // 否则 candidates() 会把它们当「无产出配方」直接跳过（= sensei 看到的「无法识别」）
+        // 否则 candidates() 会把它们当「无产出配方」直接跳过（= 实测看到的「无法识别」）
         if (standard.isEmpty()) {
             ItemStack arsOutput = ArsNouveauCompat.output(recipe);
             if (!arsOutput.isEmpty()) items.add(arsOutput.getItem());
         }
         // 凝矿兰：产出是方块状态（StateIngredient），标准 API 看不到 → 单独补，
-        // 否则 candidates() 会把它们当「无产出配方」跳过（= sensei 看到的「无法识别」）
+        // 否则 candidates() 会把它们当「无产出配方」跳过（= 实测看到的「无法识别」）
         if (BotaniaCompat.isWeightedStateRecipe(recipe)) {
             for (var ore : BotaniaCompat.stateOutputs(recipe)) {
                 if (ore.what() != null) items.add(ore.what());
@@ -1117,7 +1117,7 @@ public final class QianJiRecipeModel {
             }
         }
         // Thermal：产出全在字段里（标准 getResultItem 是 EMPTY）→ 不许漏，
-        // 否则 candidates() 判它「无产出」直接跳过 = sensei 看到的一整类「提取失败」
+        // 否则 candidates() 判它「无产出」直接跳过 = 实测看到的一整类「提取失败」
         if (ThermalCompat.isThermalRecipe(recipe)) {
             for (var c : ThermalCompat.outputs(recipe)) {
                 if (c.stack() != null) items.add(c.stack().what());

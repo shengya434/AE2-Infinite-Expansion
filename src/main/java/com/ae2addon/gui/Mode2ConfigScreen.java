@@ -1221,7 +1221,7 @@ public class Mode2ConfigScreen extends AbstractContainerScreen<Mode2ConfigMenu> 
     }
 
     /**
-     * BigInteger 版数量格式化（2026-09-19，sensei：真实存储量远超 Long.MAX 时面板只显示 9.2E）。
+     * BigInteger 版数量格式化（2026-09-19，反馈：真实存储量远超 Long.MAX 时面板只显示 9.2E）。
      * <p>
      * 在 long 范围内沿用原来的 K/M/G/T/P/E 后缀（观感不变）；
      * 超出 long 则用科学计数（如 {@code 1.23e24}）——继续用后缀会拼出几十个字符撑爆面板。

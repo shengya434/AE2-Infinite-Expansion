@@ -48,7 +48,7 @@ import java.util.WeakHashMap;
  *       （是「忽略 EMC」不是「兼容 EMC」）。EMC 链的性能级拦截（系统 B）已撤回，
  *       拦截只按 SAFE_LIMIT 溢出级（系统 A）；EMC 链的非溢出订单走原版。
  *       教训：EMC 的存在让优化系统复杂度爆炸（双系统/优先级/假计划），
- *       sensei 拍板：不为 EMC 做兼容优化。</li>
+ *       定案：不为 EMC 做兼容优化。</li>
  * </ul>
  * 保守策略（宁高勿低，保证拆批后每批都安全）：
  * - 多配方时选「单次材料总消耗最大」的配方
@@ -97,7 +97,7 @@ public final class RequirementCalculator {
          * 每单位<b>叶子材料</b>需求（无配方/外部提供的终端材料，如永恒之星、无尽桶）。
          * 原版 tryExtractInitialItems 只从网络提取叶子材料——中间产物（奇异点等）
          * 由 CPU 按 patternTimes 执行样板合成，不能出现在 usedItems 里
-         * （否则网络无该中间物库存 → MISSING_INGREDIENT，sensei 实测 18:31）。
+         * （否则网络无该中间物库存 → MISSING_INGREDIENT，实测 18:31）。
          */
         final Map<AEKey, BigInteger> perUnitLeafNeeds;
         /** 展开时用到的每个物品的配方列表快照（校验：getCraftingFor 是否还是这些） */
@@ -106,7 +106,7 @@ public final class RequirementCalculator {
         /**
          * 根样板**一次执行的产出量**（{@code outputAmount(rootPattern, what)}，至少 1）。
          * <p>
-         * ⚠ 2026-09-19（sensei：「实际每批跑了 9.2E…真实合成数量比请求数量多了 64 倍」）：
+         * ⚠ 2026-09-19（反馈：「实际每批跑了 9.2E…真实合成数量比请求数量多了 64 倍」）：
          * {@link #computePerUnit} 用 {@code need = 1} 展开，而 expand 里
          * {@code times = ceil(need / outAmount)} —— 根样板一次出 64 个时
          * {@code ceil(1/64) = 1}，等于**按"整整一次执行"记账**：叶子需求与样板执行次数
@@ -486,7 +486,7 @@ public final class RequirementCalculator {
 
         // EMC 假键是终端叶子（2026-08-22）：虚拟货币不能「造」出更多材料，
         // 记录需求即止。绝不查它的「配方」——AppliedE 给 EMCKey 也注册了
-        // EMC→物品转换配方，展开会陷入 EMC 互转图爆炸/误导（sensei 建议）。
+        // EMC→物品转换配方，展开会陷入 EMC 互转图爆炸/误导（建议）。
         if (isEmcKey(key)) {
             leafNeeds.merge(key, need, BigInteger::add);
             path.remove(key);
@@ -509,7 +509,7 @@ public final class RequirementCalculator {
         // AE2 原版计算选最小代价路径，估算必须镜像它——否则残留测试样板
         // （如 999999× quantum_entangled_singularity → dark_oak_log）会被当作最坏分支，
         // 每单位需求撑到 10^12+，连 1 单位的订单都被判超限/无法拆批
-        // （sensei 实测 15:37：dark_oak_log 1M 单 eternal_heart=999998000001 → perBatch=1 拒绝）。
+        // （实测 15:37：dark_oak_log 1M 单 eternal_heart=999998000001 → perBatch=1 拒绝）。
         // 安全性不变：若连最省路径都超限 → 拦截拆批，仍然正确。
         IPatternDetails best = pickBestPattern(grid, patterns);
         if (best == null) {
@@ -540,7 +540,7 @@ public final class RequirementCalculator {
         // ⚠️ 2026-08-22 修复：need 是累计需求（每单位 × 上游倍数），不能按 1 单位算——
         // 第一刀误写成 ceil(1/outAmount)（恒=1），链式配方指数需求（9^9=387M）变成
         // 线性（每层都是 9），估算低估 8 个数量级 → 拦截失效 → 卡「正在计算」
-        // （sensei 日志实锤：blackstone 每单位需求=9 而非 387420489）。
+        // （日志实锤：blackstone 每单位需求=9 而非 387420489）。
         BigInteger times = need.add(BigInteger.valueOf(outAmount - 1))
                 .divide(BigInteger.valueOf(outAmount));
 

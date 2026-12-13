@@ -65,7 +65,7 @@ public final class AE2AddonMixinPlugin implements IMixinConfigPlugin {
             // 原版/兼容 AE2：CraftingCpuLogicMixin 将被应用（priority 1200 先于
             // gtlcore 等，注入基于原始方法，限流/批量推送全部生效）→ 立即置位，
             // 与运行状态无关（修复 CPU 空闲时线程数被压成 16 的时序 bug，
-            // 2026-08-21 sensei 截图：合成CPU 两个处理器各显示 16）。
+            // 2026-08-21 截图：合成CPU 两个处理器各显示 16）。
             // CraftingCompat 是无副作用普通类（仅 volatile boolean），引用安全。
             if (mixinClassName.endsWith("CraftingCpuLogicMixin")) {
                 com.ae2addon.crafting.CraftingCompat.timeSliceActive = true;
@@ -75,7 +75,7 @@ public final class AE2AddonMixinPlugin implements IMixinConfigPlugin {
         // GT fork：保留 accessor + GridMixin（CPU 识别必需，目标方法稳定），
         // 禁用其余深度注入 mixin（它们基于原版 15.4.10 的类/字段，GT fork 必崩）。
         // GridMixin 必须保留：AE2 的 getMachines 按精确运行时类匹配，
-        // 没有它集成 CPU 子类方块无法被识别为 CPU（sensei 截图：合成CPU 列表空）。
+        // 没有它集成 CPU 子类方块无法被识别为 CPU（截图：合成CPU 列表空）。
         boolean isAccessor = mixinClassName.endsWith("CraftingCPUClusterAccessor");
         boolean isGridMixin = mixinClassName.endsWith("GridMixin");
         boolean disabled = !(isAccessor || isGridMixin);

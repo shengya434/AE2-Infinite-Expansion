@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * 千机配方样板（自有样板体系，2026-09-15 sensei 定稿）。
+ * 千机配方样板（自有样板体系，2026-09-15 定稿）。
  * <p>
  * 把「输入 → 主产物 + 概率产出（含几率）」完整写在物品数据上：
  * 千机读到即**精确执行**，不再反推各 mod 配方去猜几率。
@@ -32,7 +32,7 @@ public class QianJiPatternItem extends Item {
     }
 
     /**
-     * 客户端渲染挂载点（2026-09-20 sensei 需求：按住 Shift 时显示主产物的物品图标）。
+     * 客户端渲染挂载点（2026-09-20 需求：按住 Shift 时显示主产物的物品图标）。
      * <p>
      * <b>为什么写在这里不会连累专用服务器</b>：{@code initializeClient} 是 Forge 的"只在客户端调用"钩子
      * （{@code Item#initializeClient(Consumer<IClientItemExtensions>)}，专用服务器从不调它）；

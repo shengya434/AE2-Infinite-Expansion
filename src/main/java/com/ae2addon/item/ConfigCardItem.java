@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * 配置存储卡（2026-08-28 sensei：AE2 内存卡 doesSneakBypassUse=true 写死，
+ * 配置存储卡（2026-08-28：AE2 内存卡 doesSneakBypassUse=true 写死，
  * 无法稳定接管 → 自研配置卡，完全自己控制交互）。
  * <p>
  * 手持配置卡右键 ME接口（无限级）：

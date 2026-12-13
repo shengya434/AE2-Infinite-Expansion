@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * JEI 页：**爆炸合成**（2026-09-19 sensei：爆炸配方单开一个标签页）。
+ * JEI 页：**爆炸合成**（2026-09-19：爆炸配方单开一个标签页）。
  * <p>
  * 版面：左边是要求丢在地上的材料（每格 tooltip 写需要多少个）→ 中间 TNT → 右边产物。
  * 点/右键 TNT 就能筛出这一页（TNT 注册成催化剂）。

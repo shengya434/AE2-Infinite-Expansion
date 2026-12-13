@@ -20,7 +20,7 @@ import java.util.Set;
  * 物品产出全在 {@code GTRecipe.outputs}（{@code Map<RecipeCapability<?>, List<Content>>}）里，
  * 且每条产出带独立几率（{@code Content.chance / maxChance}，单位 1/10000）。
  * 千机原来的索引只认 {@code getResultItem()} → GT 产出的物品**一个都进不了索引**
- * （症状：样板报「洁净铂粉无匹配配方」，2026-09-15 sensei 实测）。
+ * （症状：样板报「洁净铂粉无匹配配方」，2026-09-15 实测）。
  * <p>
  * API 依据（gtceu 1.20.1-7.5.3 实机核验）：
  * <ul>

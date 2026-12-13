@@ -28,7 +28,7 @@ import java.util.function.ToIntFunction;
  * 与虚拟结算路径（{@code QianJiBE.settle}，CPU 侧模拟）**必须共用**，绝不写两份 ——
  * 否则两条路的副产分布会漂移。
  * <p>
- * 语义（沿用 2026-09-15 sensei 定稿 + 2026-09-18 决策 2，勿擅改）：
+ * 语义（沿用 2026-09-15 定稿 + 2026-09-18 决策 2，勿擅改）：
  * <ul>
  *   <li><b>逐份掷骰</b>：批量 N 份 = 掷 N 次骰，不做期望值取巧
  *       （旧的「掷一次 ×N」会让概率副产整批全出或全不出）；</li>
@@ -75,7 +75,7 @@ public final class QianJiByproducts {
         /**
          * {@code catalystsPresent}：**输入全是催化剂**的配方，其催化剂物品是否真的在网络里。
          * <p>
-         * ⚠ 2026-09-19 sensei：「这种配方应该检测一下网络内是否有催化剂物品」——
+         * ⚠ 2026-09-19：「这种配方应该检测一下网络内是否有催化剂物品」——
          * 催化剂槽本来不参与提取（免得吞掉模具），于是"催化剂不在网也能白跑"，
          * 精华就等于白送。默认值取 {@code false}（**保守：宁可少给，不可白给**）。
          */
@@ -131,7 +131,7 @@ public final class QianJiByproducts {
         long batches = Math.max(1, ctx.batches());
         var random = ctx.random();
 
-        // ⚠ 大单性能（2026-09-18 sensei 反馈严重卡顿）：
+        // ⚠ 大单性能（2026-09-18 反馈严重卡顿）：
         // 这一段会在**一个 tick 内跑 batches 次**，所以循环体里只允许做：数组取值 + 一次
         // nextFloat + 一次 long 累加。集合遍历/装箱/字符串/构造对象全部提到循环外。
         // 概率产出打包成并列数组；无催化剂（倍率恒 1）时走"零额外记账"快路径。
@@ -158,7 +158,7 @@ public final class QianJiByproducts {
         boolean trackMult = ctx.multiplierRoll() != ONE;
 
         // ── 倍率与概率产出的掷骰：全部走 O(distinct) 抽样，不再逐份循环 ──
-        // ⚠ 2026-09-18 晚（sensei 44T 实测：N=10.7 亿/次、掷骰 42.8ms、单 tick 落后 25.9 秒）：
+        // ⚠ 2026-09-18 晚（44T 实测：N=10.7 亿/次、掷骰 42.8ms、单 tick 落后 25.9 秒）：
         // 「逐份掷骰」在 10^9~10^12 量级下物理上做不到（一次几十秒）。
         // 但**分布是可以精确算出来**的，不必真的一次次掷：
         //   · 主产物/命中的总量 = 单价 × 倍率和
@@ -185,7 +185,7 @@ public final class QianJiByproducts {
             long multSum = trackMult ? cMultSum[k] : cHits[k];
             log.put(cKeys[k], new ByproductLog(cKeys[k], cChance[k], cUnit[k], cHits[k], batches, multSum));
         }
-        // ── 无限精华（2026-09-19 sensei 定稿，见 docs/infinite-essence-cell.md）──
+        // ── 无限精华（2026-09-19 定稿，见 docs/infinite-essence-cell.md）──
         addEssences(data, acc, batches, ctx.catalystsPresent());
         return new Outcome(toStacks(acc), log);
     }
@@ -193,10 +193,10 @@ public final class QianJiByproducts {
     /**
      * 给「**输入全是催化剂（不消耗）**」的配方追加无限精华。
      * <p>
-     * sensei 的规则：这类配方什么都不消耗（千机可以无限白跑），所以在原有产物之外，
+     * 的规则：这类配方什么都不消耗（千机可以无限白跑），所以在原有产物之外，
      * 为**每个声明输出**（主产物 + 副产物）额外产出「无限 xxx 精华」。
      * <ul>
-     *   <li>数量 = **每执行一次 1 个** → 本批 {@code batches} 个（sensei 定：随批量 N 缩放）</li>
+     *   <li>数量 = **每执行一次 1 个** → 本批 {@code batches} 个（定：随批量 N 缩放）</li>
      *   <li>**不吃概率**：只要声明了就给，不随副产物是否命中而变（规则要可预测）</li>
      *   <li>**不吃催化剂倍数**：精华是解锁物，被倍率放大没有意义</li>
      *   <li>只对**物品/流体**输出发（元件的存储通道只有这两种；其它类型留待以后加外壳）</li>
@@ -213,7 +213,7 @@ public final class QianJiByproducts {
             if (!looksAllCatalyst(data)) {
                 return;
             }
-            // ⚠ 2026-09-19 sensei：**网络里必须真的存在这些催化剂物品**，否则精华就是白送
+            // ⚠ 2026-09-19：**网络里必须真的存在这些催化剂物品**，否则精华就是白送
             // （催化剂槽不参与提取，机器本来可以"没有催化剂也照跑"）
             if (!catalystsPresent) {
                 if (com.ae2addon.crafting.CraftingCompat.debugLogs) {
@@ -233,7 +233,7 @@ public final class QianJiByproducts {
         for (int i = 0; i < chanced.size(); i++) {
             addEssence(chanced.get(i).stack().what(), acc, batches);
         }
-        // 证据日志（sensei 验证 S3 靠它）：说清是"真判定"还是"调试强制"，
+        // 证据日志（验证 S3 靠它）：说清是"真判定"还是"调试强制"，
         // 并把输入槽的 catalyst 情况摊开，便于核对条件口径
         if (com.ae2addon.crafting.CraftingCompat.debugLogs) {
             var inputs = data.inputs();

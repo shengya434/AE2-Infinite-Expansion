@@ -181,7 +181,7 @@ public final class CraftingCompat {
             com.ae2addon.config.AE2AddonConfig.cheapOrderAmount();
 
     /**
-     * 集成CPU **急停开关**（2026-09-19 sensei：AE2-VM 遇到超 Long.MAX 的请求会直接报错，
+     * 集成CPU **急停开关**（2026-09-19：AE2-VM 遇到超 Long.MAX 的请求会直接报错，
      * 需要一个"强行停止所有线程工作"的按钮）。
      * <p>
      * 打开后：我们的**虚拟 lane 派发 + 批量通道 + 虚拟结算**全部立即停工
@@ -223,7 +223,7 @@ public final class CraftingCompat {
      * 当前正在执行 pushPattern 推送的 CPU 簇（CraftingCPUCluster，Object 引用避免
      * 耦合）。由 CraftingCpuLogicMixin.pushBatch 在调用 provider.pushPattern 前后置位/清空；
      * 无限接口（InfiniteInterfaceBE）的 pushPattern 据此记录「哪个簇推了什么」，
-     * 供任务取消时回退材料（2026-08-28 sensei 需求）。
+     * 供任务取消时回退材料（2026-08-28 需求）。
      * <p>
      * MC 服务端单线程，普通 static 即可；非本 mod CPU（如 AE2-VM）的推送不置位
      * → 不参与回退跟踪（可接受的边界）。

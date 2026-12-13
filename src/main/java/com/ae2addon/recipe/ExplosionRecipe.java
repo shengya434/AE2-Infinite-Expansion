@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * **爆炸配方**（2026-09-19 sensei 选定方案 A）：把东西扔在地上炸一下 → 变成产物。
+ * **爆炸配方**（2026-09-19 选定方案 A）：把东西扔在地上炸一下 → 变成产物。
  * <p>
  * 为什么不用 AE2 原生的 {@code ae2:transform}（就是 JEI 里 AE2「世界交互 · 爆炸」那一页）：
  * 它的 {@code ingredients} 是**原版 Ingredient**（序列化器只读 {@code ingredients}/{@code result}/{@code circumstance}，

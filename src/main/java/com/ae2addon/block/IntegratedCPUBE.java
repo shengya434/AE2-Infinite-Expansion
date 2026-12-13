@@ -67,7 +67,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 常驻空闲 lane 数（2026-08-22：1 → 16；2026-08-27：config idleLaneTarget 可配）。
      * 主簇忙时一个 tick 内 burst 建满，让巨型订单批次立即并行——原来 1 lane/tick
-     * 串行建立（每批占掉 lane 后下 tick 才补 1 个），sensei 实测「线程创建速度
+     * 串行建立（每批占掉 lane 后下 tick 才补 1 个），实测「线程创建速度
      * 1线程/t」批次推进极慢。主簇空闲时回收全部空闲 lane，不空转。
      */
     private static volatile int IDLE_LANE_TARGET = com.ae2addon.config.AE2AddonConfig.idleLaneTarget();
@@ -150,7 +150,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     private String lastThreadDiagKey;
 
     /**
-     * 线程为 0 时的决定性诊断（2026-09-24 sensei 报障「线程数一直是0」）。
+     * 线程为 0 时的决定性诊断（2026-09-24 报障「线程数一直是0」）。
      * <p>
      * AE2 的线程数走 {@code CraftingCPUCluster.addBlockEntity → getAcceleratorThreads()}，
      * **只有簇内成员才有线程**；而控制器能不能进簇，取决于 AE2 的 {@code CraftingCPUCalculator}
@@ -201,7 +201,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     }
 
     /**
-     * **重新判定结构**（2026-09-24 sensei：废弃木棍，改成控制器放下后 / 周边方块变动时自动判定）。
+     * **重新判定结构**（2026-09-24：废弃木棍，改成控制器放下后 / 周边方块变动时自动判定）。
      * <p>
      * 判定完全交给 {@code IntegratedCpuStructure.match}（4 个水平朝向都认，一格可接受多个方块）。
      * <ul>
@@ -237,7 +237,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
         structureCheckRunning = true;
         try {
             var problems = new ArrayList<com.ae2addon.block.multiblock.StructureMatcher.Problem>();
-            // 2026-09-25 sensei 选 2：两份结构都试（含拓展优先）—— 命中哪份就记哪份，
+            // 2026-09-25 选 2：两份结构都试（含拓展优先）—— 命中哪份就记哪份，
             // 后续"哪些格算结构的一部分"全部跟着它走（见 structurePattern 字段注释）。
             var patterns = new ArrayList<com.ae2addon.block.multiblock.IntegratedCpuStructure.Pattern>();
             patterns.add(com.ae2addon.block.multiblock.IntegratedCpuStructure.get());          // 含拓展（优先）
@@ -254,7 +254,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
                 var match = matched.match();
                 structureBody = match.body();     // 构建一键成型时沿用这个朝向
                 structurePattern = matched.pattern();   // 记住命中的是哪一份（后续格子判断都跟着走）
-                // ⚠ 诊断（2026-09-24 sensei：「线程数一直是0」）：线程来自 AE2 簇（getAcceleratorThreads
+                // ⚠ 诊断（2026-09-24：「线程数一直是0」）：线程来自 AE2 簇（getAcceleratorThreads
                 //   只对**簇内成员**生效），而控制器能不能进簇取决于「相邻有没有同类型的 crafting 方块」。
                 //   这行日志把判定当场的关键状态一次打全，避免靠猜。
                 logThreadDiagnostics();
@@ -283,7 +283,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
                     lastStructureProblems.add(p.pos().toShortString() + " 应为 " + p.expectedName()
                             + "，实际 " + p.found().getBlock().getName().getString());
                 }
-                // ⚠ 2026-09-24 sensei：创造模式「已成型」变体**不能被结构判定推翻** ——
+                // ⚠ 2026-09-24：创造模式「已成型」变体**不能被结构判定推翻** ——
                 //   它周围本来就没结构，判定必然失败；那种方块要永久保持成型。
                 if (formed && creativeFormed) {
                     return true;
@@ -346,7 +346,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     private Direction structureBody;
 
     /**
-     * 判定命中的**结构定义**（2026-09-25 sensei 选 2：无拓展单元结构也要能成型）。
+     * 判定命中的**结构定义**（2026-09-25 选 2：无拓展单元结构也要能成型）。
      * <p>
      * 集成 CPU 有两份结构：含拓展单元（31×53×41）与无拓展单元（27×44×42）。
      * 判定时两份都试（{@code IntegratedCpuStructure.matchAny}），命中哪份就记在这里 ——
@@ -365,7 +365,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
         return p != null ? p : com.ae2addon.block.multiblock.IntegratedCpuStructure.get();
     }
 
-    // ── 结构形态选择（2026-09-25 sensei 选 A1：界面加形态切换）──────────────
+    // ── 结构形态选择（2026-09-25 选 A1：界面加形态切换）──────────────
     // 「一键成型放哪一份」由玩家在界面选，默认含拓展。与 activePattern() 的区别：
     //   activePattern() = 判定**命中**的那份（用于"这格算不算结构的一部分"）
     //   buildPattern()  = 玩家**选定**的那份（用于一键成型放哪一份/回收按哪份范围）
@@ -493,7 +493,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
         return buildJob != null;
     }
 
-    // ── 一键回收（2026-09-25 sensei）────────────────────────────────────────
+    // ── 一键回收（2026-09-25）────────────────────────────────────────
     // 除控制器以外，把结构里所有方块拆掉并把物品还回去：**① AE 网络 → ② 玩家背包 → ③ 掉在原地**。
     // 分批（每 tick 一批 256 块）执行，避免 2200+ 次 setBlock 卡住服务端；
     // 批内再**按方块种类汇总**，每种只做一次网络 insert（大网里 insert = 全存储扫描，逐块 insert 会拖死服务端）。
@@ -630,7 +630,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 把若干块还回去：**① AE 网络 → ② 玩家背包 → ③ 掉在原地**（三级兜底，绝不吞东西）。
      * <p>
-     * 2026-10-11（sensei）：原来只进玩家背包、塞不下就掉在原地 —— 含拓展的 2247 块结构一回收，
+     * 2026-10-11：原来只进玩家背包、塞不下就掉在原地 —— 含拓展的 2247 块结构一回收，
      * 背包会瞬间爆掉、剩下的撒满整个结构范围。现在入网优先。
      * 前提是控制器不拆（{@code tickRecycle} 里跳过 {@code worldPosition}）⇒ 网格节点一直在，
      * 整个回收过程都能入网。
@@ -691,7 +691,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 曾经用红色 dust 粒子画方框的计时逻辑 —— **2026-09-24 弃用**。
      * <p>
-     * sensei 实测「红色方框无法穿墙显示」：粒子是普通渲染，会被方块挡住，
+     * 实测「红色方框无法穿墙显示」：粒子是普通渲染，会被方块挡住，
      * 而且每 tick 撒上百个粒子会撞粒子限流。现在改用**客户端描边渲染**
      * （{@code client.IntegratedCpuConflictRenderer}，关深度测试 = 穿墙），
      * 位置通过 {@code IntegratedCpuConflictPacket} 下发，这里不再需要每 tick 做事。
@@ -708,7 +708,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 给定世界坐标是否落在这个集成 CPU 的多方块结构里（含朝向变换）。**只判包围盒**。
      * <p>
-     * ⚠ 2026-09-24 重要更正（sensei：「其实这个日志是没有摆在结构内的装配处理器报的」）：
+     * ⚠ 2026-09-24 重要更正（反馈：「其实这个日志是没有摆在结构内的装配处理器报的」）：
      * 包围盒判定**太宽松**了 —— 结构是 31×53×41 的**空壳**，内部大片是空气，
      * 所以随便摆在结构范围内的装配处理器都会被判成"在结构内"。
      * **装配处理器的归属请用 {@link #isAssemblerPos(BlockPos)}**（要求落在模板指定的那一格）。
@@ -791,7 +791,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     }
 
     /**
-     * **一键成型**（sensei 第 3 阶段规格）。
+     * **一键成型**（第 3 阶段规格）。
      * <p>
      * 流程：已成型 → 直接提示"已成型，无需摆放"；否则
      * ① 确定结构朝向（已判定过就用记录的，否则 4 个朝向里找第一个"预检无冲突"的）；
@@ -990,7 +990,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 把网络侧展示数据推给附近客户端（限频 1 秒；AE2 自己的列表拿不到我们的数值）。
      * <p>
-     * ⚠ 2026-09-25（Codex 核对时发现）：初值**不能**用 {@code Long.MIN_VALUE} ——
+     * ⚠ 2026-09-25（实现方核对时发现）：初值**不能**用 {@code Long.MIN_VALUE} ——
      * {@code now - Long.MIN_VALUE} 会**溢出成负数**，而守卫写的是 {@code < 20}，
      * 负数成立 → 直接 return → **第一次推送总是被吞掉**（要等下一次 20 tick 后才开始工作）。
      * 初值改用 0（`now - 0` 正常为正数）。
@@ -1026,7 +1026,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
         }
         lastStatusPushTick = now;
         pushRingStateToClients();
-        // 稳态诊断（2026-09-24 sensei：重新成型后 AE2 列表里并行数又不显示）：
+        // 稳态诊断（2026-09-24：重新成型后 AE2 列表里并行数又不显示）：
         // 每 5 秒打一行"我现在对外报什么值"，用来确认数值到底有没有算出来。
         // ⚠ 2026-10-02：改成**只在内容变化时打**（原先每 5 秒一条，稳态常驻刷屏）。
         if (now - lastStatusLogTick >= 100) {
@@ -1188,7 +1188,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      * 结构成型时会由内部元件检测置位的并行处理器标志（{@link #setHasCoProcessing}）
      * 也一并置位，否则置了 formed 但 {@code getAcceleratorThreads()} 仍返回 0（没线程）。
      * <p>
-     * ⚠ 2026-09-24 sensei 实测报障：「失手把集成型CPU的已成型状态也改成必须结构存在才能成型了」。
+     * ⚠ 2026-09-24 实测报障：「失手把集成型CPU的已成型状态也改成必须结构存在才能成型了」。
      * 根因是结构复检改成 3 秒定时轮询后，这种方块周围**本来就没结构** → 必然判失败 → 被打回未成型。
      * 修法：置 {@code creativeFormed} 标志，结构判定**不得推翻**它（见 {@link #reevaluateStructure()}）。
      */
@@ -1265,7 +1265,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * **强制取消本机所有线程上的任务**（主簇 + 全部虚拟 lane），返回取消的数量。
      * <p>
-     * ⚠ 2026-09-19（sensei：「删除后订单没有全部取消完，仍然会有线程在工作」）：
+     * ⚠ 2026-09-19（反馈：「删除后订单没有全部取消完，仍然会有线程在工作」）：
      * 界面上的「删除」原来只 `core.getCluster().cancelJob()` —— **只取消主簇**，
      * 几十条量子分裂 lane 上的任务一个都没动，所以删完还有线程在跑。
      * 这里走 {@link #allCpus()}（主簇 + 虚拟 lane），逐簇取消；
@@ -1304,7 +1304,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      * 每 tick lane 维护（2026-08-22）：确保空闲 lane 存在并注册进 CraftingService。
      * 由 CraftingCpuLogicMixin.beginDispatchBudget（tickCraftingLogic HEAD，每 tick
      * 对每个已注册簇触发）调用——updateCPUClusters 是事件驱动（updateList 脏标记），
-     * 稳态运行时不触发，靠它建 lane 会饿死（sensei 实测：主簇忙时线程1不出现）。
+     * 稳态运行时不触发，靠它建 lane 会饿死（实测：主簇忙时线程1不出现）。
      * <p>
      * ⚠ 2026-09-24 修「线程数一直是0」：**不再要求主簇存在**。
      * <p>
@@ -1361,7 +1361,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
 
     /** 把虚拟 lane 维持到 IDLE_LANE_TARGET 个空闲，并回收超标的（主簇有无都能用） */
     private void ensureIdleLaneTarget() {
-        // ⚠ 2026-09-24 sensei：「始终空闲虚拟并行数为什么不按照 config 文件来」。
+        // ⚠ 2026-09-24：「始终空闲虚拟并行数为什么不按照 config 文件来」。
         //   config 项 idleLaneTarget 默认 16（本机配置成 2），语义 = **常驻多少个空闲 lane**。
         //   这里显式读 IDLE_LANE_TARGET（它由 AE2AddonConfig.applyConfig() 在配置变更时同步），
         //   并要求至少 1（否则 CPU 会没有可用 lane）。
@@ -1406,7 +1406,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /** 回收空闲虚拟 lane，保留前 keepIdle 个空闲（按列表顺序）。
      *  2026-08-27：增加对「isBusy 假阳性」lane 的强制回收——批次 link 取消后
      *  AE2 job 清理可能延迟/丢失，cluster.isBusy() 永久 true → lane 泄漏
-     *  （sensei 实测：恢复订单取消后 lane 累积到 64+ 个）。
+     *  （实测：恢复订单取消后 lane 累积到 64+ 个）。
      *  通过公开 API getLastLink().isCanceled() 判断任务已取消 → 强制 cancelJob 后回收。 */
     private void reapIdleLanes(int keepIdle) {
         var bridge = ae2addon$craftingBridge();
@@ -1535,7 +1535,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     // ── AE 网格控制：**始终联网**（2026-09-24 改）──
 
     /**
-     * ⚠ 2026-09-24 sensei：「保证从始至终控制器可以接入网络」。
+     * ⚠ 2026-09-24：「保证从始至终控制器可以接入网络」。
      * <p>
      * 旧实现是 {@code if (!formed) return null} —— 未成型就完全不联网。但**一键成型要从
      * 已连接的网络里取 2223 块材料**，未成型时若断网，控制器根本拿不到料，功能无法启动。
@@ -1588,7 +1588,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     }
 
     /**
-     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 sensei 陈年问题）。
+     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
      * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是
@@ -1602,7 +1602,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     }
 
     /**
-     * ⚠ 2026-09-24 sensei 实测：「线缆无法连接未成型的集成CPU」。
+     * ⚠ 2026-09-24 实测：「线缆无法连接未成型的集成CPU」。
      * <p>
      * 根因：AE2 的 {@code CraftingBlockEntity} **自己**在 {@code getGridConnectableSides} 里按
      * 「是否已成型 / 簇形态」决定暴露哪几面，未成型时返回空集 —— 于是电缆接不上去。

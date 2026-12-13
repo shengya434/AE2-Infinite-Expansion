@@ -21,7 +21,7 @@ public final class QianJiSearchResultPacket {
     /**
      * 单条命中：槽位号（0..1279，页 = slot / 54）+ 列表里的一行短标签 + **完整 tooltip 文本**。
      * <p>
-     * 为什么要带 tooltip：2026-09-21 sensei 反馈"只显示机器名和产物，区分效果不太强"——
+     * 为什么要带 tooltip：2026-09-21 反馈"只显示机器名和产物，区分效果不太强"——
      * 搜索结果里好几条看着一样，得能看到**输入有哪些、概率产出是什么**才能分辨。
      * tooltip 文本在**服务端**用 {@code QianJiPatternData#describe()} 拼好（与物品 tooltip 同源），
      * 客户端仍然拿不到样板数据本身（1296 槽不同步的铁律不破）。

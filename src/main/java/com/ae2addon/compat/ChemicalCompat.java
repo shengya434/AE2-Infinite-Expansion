@@ -14,7 +14,7 @@ import java.lang.reflect.Method;
 /**
  * 化学品（Applied-Mekanistics）**零硬依赖**兼容层。
  * <p>
- * 2026-09-19 sensei：无限 xxx 元件要支持化学品。做法与其它 compat 一致：
+ * 2026-09-19：无限 xxx 元件要支持化学品。做法与其它 compat 一致：
  * 只按**注册名**取，取不到就当这个扩展没装 —— 不 import 对方的类，
  * 对方缺席时我们照常启动（技能书里的既有规矩）。
  * <p>
@@ -90,7 +90,7 @@ public final class ChemicalCompat {
      * 这里走**键类型的通用 NBT 解析**（{@code AEKeyType.loadKeyFromTag}），
      * 不 import Mekanism 的类（可选依赖纪律）。
      * <p>
-     * ⚠ 2026-09-19 sensei 实测："我加 appmek 了，为啥自检说没加" —— 真相是
+     * ⚠ 2026-09-19 实测："我加 appmek 了，为啥自检说没加" —— 真相是
      * **键类型与外壳都探测到了**（启动日志 `appmek:chemical=ok`），
      * 挂在这一步：我原以为 NBT 是 {@code {id, amount}}，但 Mekanism 那边读不出来
      * （解析成 EMPTY → {@code MekanismKey.of(EMPTY)} → null）。
@@ -111,7 +111,7 @@ public final class ChemicalCompat {
      * 按注册名 + 数量造一个化学品键。
      * <p>
      * ⚠⚠ **2026-09-19 实锤：别猜 NBT**。我一开始用 {@code AEKeyType.loadKeyFromTag} 试了
-     * `id` / `gas` / `chemical` × 带不带 `t` 共 6 种写法，sensei 实测**全部返回空**
+     * `id` / `gas` / `chemical` × 带不带 `t` 共 6 种写法，实测**全部返回空**
      * （日志：`化学品键构造失败 mekanism:nuclear_waste×102400000（尝试：id→空 id+t→空 gas→空 …）`，
      * 于是万能无限元件配方里那两条化学品输入整条被丢掉、JEI 上根本看不见）。
      * 反编译 appmek 的 {@code MekanismKeyType.loadKeyFromTag} 才看清：它按 `t` 字节分支调用
@@ -185,7 +185,7 @@ public final class ChemicalCompat {
     };
 
     /**
-     * 枚举**全部**化学品键（mode3「全类型无限」用；2026-10-13 sensei：mode3 要覆盖附属存储）。
+     * 枚举**全部**化学品键（mode3「全类型无限」用；2026-10-13：mode3 要覆盖附属存储）。
      * <p>
      * 做法与 {@link #keyOf} 同一条链，只是把「按 id 查一个」换成「遍历注册表全部 id」：
      * {@code IForgeRegistry.getKeys()} → {@code getValue(id)} → {@code new XxxStack(chemical, 1)}

@@ -91,7 +91,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     private final CatalystHandler catalystHandler = new CatalystHandler();
     private final Set<AEKey> emitableItems = new HashSet<>();
 
-    // ── 推送账：CPU 把材料推给我们后、我们**还没合成**的部分（2026-09-15 sensei：取消后材料没返还）──
+    // ── 推送账：CPU 把材料推给我们后、我们**还没合成**的部分（2026-09-15：取消后材料没返还）──
     //
     // 千机不像无限接口那样有蓄水池（材料一到手就当成本吃掉）→ 只记「已推送、尚未合成」的账：
     //   合成成功 → 销账（材料确实变成了产物）
@@ -108,7 +108,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     /**
      * 本次推送是否已被取消（**按 tick 判**，不做长期标记）：
      * 只当「取消发生在本次 push 之后」才跳过 —— 否则一旦取消过，后续所有任务都会被误伤
-     * （2026-09-15 sensei 实测：「取消一次后所有千机合成任务都自动取消」，就是长期标记造成的）
+     * （2026-09-15 实测：「取消一次后所有千机合成任务都自动取消」，就是长期标记造成的）
      */
     private static boolean wasCancelled(@Nullable Object cluster, long pushTick) {
         if (cluster == null) return false;
@@ -198,7 +198,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     /**
      * 校验处理样板：返回 null = 通过，否则返回拒绝原因（便于聊天栏/日志定位）。
      * <p>
-     * 规则（2026-09-14 修订，修 sensei 实测的两个漏）：
+     * 规则（2026-09-14 修订，修实测的两个漏）：
      * 1. **主产物**：至少一个物品输出能被某条真实配方覆盖（样板输入 ⊇ 该配方输入）；
      *    一条都匹配不上时，看是否属于「自定义配方」输出（ProjectE/Mekanism 等输入未知类型）。
      * 2. **序列装配（Create）**：命中的若是序列装配配方，额外要求样板供齐「基础原料 + 各步原料」，
@@ -291,7 +291,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     /**
      * 配方的产出物品集合：标准 API + GT 多产出 + 兼容层（Thermal / Productive Bees）。
      * <p>
-     * ⚠ 2026-09-20 修本 bug（sensei 实机证据 16:18:31，v221）：
+     * ⚠ 2026-09-20 修本 bug（实机证据 16:18:31，v221）：
      * {@code [ae2addon][settle] 结算被拒: 经验蜜蜂蜜脾 ×36 (输出「蜜脾」既无匹配配方，也不是该配方的次级产出)}。
      * <p>
      * <b>为什么必须带上兼容层</b>：Thermal 与 PB 的配方把数据放在**自己的字段**里，标准 API 全是空的 ——
@@ -510,7 +510,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     /**
      * 样板输入物品集合（展开所有可能输入）。
      * <p>
-     * 2026-09-15 sensei 实测修复：**输入含「催化剂类（不消耗）」的千机自用配方，下单报
+     * 2026-09-15 实测修复：**输入含「催化剂类（不消耗）」的千机自用配方，下单报
      * 「输出「X」既无匹配配方，也不是该配方的次级产出」**。
      * <p>
      * 根因：自有样板里的非消耗输入（GT notConsumable / 模具 / AE2 压印模板）**刻意不向 AE2 声明**
@@ -605,7 +605,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
      * <p>
      * 为什么单独一条：序列装配配方的 {@code getIngredients()} **只报基础原料**，
      * 装配链上各步原料与装配次数（loops）都不在里面——“1 份原料 → 1 份成品”
-     * 就是靠这个漏洞被放行的（2026-09-15 sensei 实测）。
+     * 就是靠这个漏洞被放行的（2026-09-15 实测）。
      * 规则：① 样板输入供齐「基础 + 各步原料」；② 各步原料总量 ≥ loops
      * （真实机制里每推进一次装配消耗一份该步原料）。
      */
@@ -615,7 +615,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         if (requirement == null) return null;
 
         // ① 样板里带了「过渡物品」→ 这是序列中的**某一步**（机械手/压床那一刀），按步骤校验。
-        //    这正是 Create 自动化的正常用法：机器只负责一步一步推进（2026-09-15 sensei 指出）。
+        //    这正是 Create 自动化的正常用法：机器只负责一步一步推进（2026-09-15 指出）。
         if (requirement.transitionalItem() != null
                 && patternInputs.contains(requirement.transitionalItem())) {
             for (var stepIngredients : requirement.stepIngredients()) {
@@ -728,7 +728,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     /**
      * 多方块**朝向**（成型时由方向检测得出；创造变体按放置时玩家的水平朝向）。
      * <p>
-     * 2026-09-15 sensei「完善多方块方向检测」：结构四个水平朝向都认识，
+     * 2026-09-15 「完善多方块方向检测」：结构四个水平朝向都认识，
      * 识别出的朝向存在这里（供后续 IO/渲染/条件判断使用），并随 NBT 持久化。
      */
     public Direction getFacing() { return facing; }
@@ -824,7 +824,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         if (!formed) return Collections.emptyList();
         if (cachedPatterns == null) {
             cachedPatterns = decodePatterns();
-            // 2026-09-22 v286：原来这里往聊天栏广播"千机向网络暴露 N 个样板"（sensei：放/取样板时
+            // 2026-09-22 v286：原来这里往聊天栏广播"千机向网络暴露 N 个样板"（反馈：放/取样板时
             // 聊天栏会冒数字），每次样板槽变化都会触发 → 聊天栏消息整个去掉，日志收进 debugLogs。
             if (com.ae2addon.config.AE2AddonConfig.debugLogs()) {
                 AE2Addon.LOGGER.info("QianJi: Decoded {} patterns", cachedPatterns.size());
@@ -866,7 +866,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
             ChatLog.err(level, worldPosition, "任务被拒(" + source + "): " + rejectReason);
             return false;
         }
-        // ⚠ 2026-09-19（sensei：「网络内没有催化剂物品时无法合成」）：
+        // ⚠ 2026-09-19（反馈：「网络内没有催化剂物品时无法合成」）：
         // 「输入全是催化剂（不消耗）」的配方**必须确认网络里真有这些催化剂**才能合成。
         // 原因：催化剂槽刻意不参与提取（免得 CPU 吞掉模具）⇒ 本来"没有催化剂也能白跑"，
         // 这类配方就成了纯粹的白拿（精华更是白送）。这里直接拒绝并说明缺什么。
@@ -928,12 +928,12 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         return true;
     }
 
-    // ── 虚拟结算（2026-09-18 sensei 定：千机样板由**插了该样板的那台千机**结算）──
+    // ── 虚拟结算（2026-09-18 定：千机样板由**插了该样板的那台千机**结算）──
 
     /**
      * 这台千机自己插了该样板吗（按样板定义比对）。
      * <p>
-     * sensei 定稿：**只有插入了该千机样板的千机可以执行结算** —— 不允许"样板在 A 机、
+     * 定稿：**只有插入了该千机样板的千机可以执行结算** —— 不允许"样板在 A 机、
      * 借用 B 机身份结算"。
      */
     public boolean declaresPattern(IPatternDetails pattern) {
@@ -948,7 +948,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
      * <p>
      * ⚠ 2026-09-18：原来 {@code declaresPattern} 每次遍历 1296 个槽并逐个 {@code AEItemKey.of}，
      * 而归属查表（{@code settleOwner}）在网络里每台千机上都要调一次 ——
-     * 策划阶段对每个样板 × 每台千机各扫一遍槽位，直接把「计划合成」卡死（sensei 实测）。
+     * 策划阶段对每个样板 × 每台千机各扫一遍槽位，直接把「计划合成」卡死（实测）。
      * 现在只扫一次并缓存；样板装/卸时（{@code cachedPatterns} 置 null）跟着失效。
      */
     private final java.util.Set<AEItemKey> ownPatternKeyCache = new HashSet<>();
@@ -1017,14 +1017,14 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         if (!formed || level == null) return null;
         var reason = validatePattern(pattern);
         if (reason != null) {
-            // ⚠ 2026-09-19（sensei：化学品千机配方卡住）：把拒绝原因**无条件**打出来
+            // ⚠ 2026-09-19（反馈：化学品千机配方卡住）：把拒绝原因**无条件**打出来
             // （原来只在 craftDiagnostics() 下打，导致"卡住但日志无声"）
             AE2Addon.LOGGER.info("[ae2addon][settle] 结算被拒: {} ({})",
                     describeOutputs(pattern), reason);
             return null;
         }
         var ownData = pattern instanceof QianJiPatternDetails qp ? qp.data() : null;
-        // 「输入全是催化剂」的配方要额外确认**催化剂真的在网络里**（sensei 2026-09-19）。
+        // 「输入全是催化剂」的配方要额外确认**催化剂真的在网络里**（2026-09-19）。
         // 只在真判成这种配方时才查网络 —— 其它配方不必多花这次存储查询。
         boolean missingCatalysts = false;
         boolean catalystsPresent = false;
@@ -1033,7 +1033,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
             missingCatalysts = !catalystsPresent;
         }
         if (missingCatalysts) {
-            // ⚠ sensei：「网络内没有催化剂物品时无法合成」——虚拟结算这条路也拒绝
+            // ⚠ 反馈：「网络内没有催化剂物品时无法合成」——虚拟结算这条路也拒绝
             // （handlePush 那条路另有一道同样的门，两条路都堵上）
             warnMissingCatalysts(ownData, "虚拟结算");
             return null;
@@ -1046,7 +1046,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     }
 
     /**
-     * 「输入全是催化剂」的配方：**网络里必须真的有这些催化剂物品**（sensei 2026-09-19）。
+     * 「输入全是催化剂」的配方：**网络里必须真的有这些催化剂物品**（2026-09-19）。
      * <p>
      * 为什么需要：催化剂槽（GT notConsumable / 模具 / AE2 压印模板）**刻意不参与提取**
      * （{@code QianJiPatternDetails} 构造里跳过它们，免得 CPU 把模具吞掉），
@@ -1105,7 +1105,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     /**
      * 网络里有没有这个催化剂（**按数量**）。
      * <p>
-     * ⚠ 2026-09-19 sensei：「匹配是不是写得太死了？NBT 也要算吧」——
+     * ⚠ 2026-09-19：「匹配是不是写得太死了？NBT 也要算吧」——
      * 原来只做 `extract(精确 key, SIMULATE)`，而 AE2 的 key **把 NBT 算在内**：
      * 模具换过一次耐久、工具带点损伤、同名不同变体，就全被判成"网络里没有" ⇒ 误拒。
      * 现在两级判定：
@@ -1446,7 +1446,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
      * <p>
      * 2026-09-15 修：原来取「第一条输入覆盖的配方」——但 GT 一个产物常有多条配方
      * （不同机器/等级），取错那一条就会让该配方的概率副产读不出来，
-     * 样板声明的副产就被当成「必出」→ 100%（sensei 实测 15% 副产 5 中 5 的嫌犯之一）。
+     * 样板声明的副产就被当成「必出」→ 100%（实测 15% 副产 5 中 5 的嫌犯之一）。
      * 现在在候选里按**能解释样板声明产出的条数**打分，取最高分。
      */
     @Nullable
@@ -1506,7 +1506,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     }
 
     /**
-     * 样板管理终端适配（2026-09-15 sensei：千机样板槽并未向样板管理终端暴露）。
+     * 样板管理终端适配（2026-09-15：千机样板槽并未向样板管理终端暴露）。
      * <p>
      * 直接读写全部样板槽（与 GUI 同源），校验沿用 {@link PatternHandler#isItemValid}；
      * 终端分组用**我们自己的物品 + 名称**，不再让 AE2 根据方块反推（千机有两个共用方块 id 的物品，
@@ -1526,7 +1526,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
 
                 @Override
                 public void setItemDirect(int slot, ItemStack stack) {
-                    // ⚠ 2026-09-21 sensei 实测「别的样板也能塞进千机样板槽」：
+                    // ⚠ 2026-09-21 实测「别的样板也能塞进千机样板槽」：
                     // 这个方法以前**不做任何校验**直接把栈写进槽位，而 AE2 的样板管理终端
                     // 正是走 setItemDirect/直接写入那一条（不走 isItemValid）→ 漏洞就在这里。
                     // 现在与 GUI 槽位用同一条规则（PatternHandler#isItemValid）：只放行千机样板。
@@ -1557,9 +1557,9 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     }
 
     /**
-     * 网络里有没有「已成型」的集成型CPU（2026-09-17 sensei 门禁）。
+     * 网络里有没有「已成型」的集成型CPU（2026-09-17 门禁）。
      * <p>
-     * sensei 定调：**接入集成型CPU 后千机解除所有限制**；没接入时只允许插「原版合成 / 熔炼类 / 锻造台」样板、
+     * 定调：**接入集成型CPU 后千机解除所有限制**；没接入时只允许插「原版合成 / 熔炼类 / 锻造台」样板、
      * 并行数压到 1、催化剂不能插。判定走 AE2 的网格机器表（我们的 GridMixin 已保证自家 BE 能被查到）。
      * <p>
      * ⚠ 客户端一律返回 true：槽位校验在客户端也会被调用，而客户端拿不到网格；
@@ -1580,14 +1580,14 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         return false;
     }
 
-    /** 未接入集成型CPU 时允许插入的样板类型：原版合成 / 熔炼类 / 锻造台（2026-09-17 sensei 定） */
+    /** 未接入集成型CPU 时允许插入的样板类型：原版合成 / 熔炼类 / 锻造台（2026-09-17 定） */
     public static boolean isBasicPatternType(@org.jetbrains.annotations.Nullable String machine) {
         // 白名单只有一份，放在数据类里（编码匹配也要用同一份），这里直接转发
         return com.ae2addon.recipe.QianJiPatternData.isBasicType(machine);
     }
 
     /**
-     * 当前并行上限（2026-09-17 sensei 修正）：
+     * 当前并行上限（2026-09-17 修正）：
      * <ul>
      *   <li>接入集成型CPU → <b>0</b>（不限，界面显示 ∞）</li>
      *   <li>没接入 → <b>网络内并行数总和</b>（见 {@link #networkParallelSum}）</li>
@@ -1675,10 +1675,10 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
     public record PatternHit(int slot, QianJiPatternData data) {}
 
     /**
-     * 2026-09-20 sensei：**在千机里自写一套"专门对千机样板"的搜索**。
+     * 2026-09-20：**在千机里自写一套"专门对千机样板"的搜索**。
      * <p>
      * 为什么不是修 AE2 的搜索：样板管理终端的匹配只读样板 NBT 里的 {@code out} 列表
-     * （AE2 自己样板的产物格式），我们补写过也没用 —— 那条路已放弃（耗了 sensei 6+ 次重启）。
+     * （AE2 自己样板的产物格式），我们补写过也没用 —— 那条路已放弃（耗了 6+ 次重启）。
      * 千机的数据（机器/配方 id/输入/主产物/概率产出）全在我们手里，所以自己做更准。
      * <p>
      * **做法：服务端扫全部 1296 槽，只回"命中的槽位 + 数据"。** 客户端不参与、不整包同步 →
@@ -1826,10 +1826,10 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
             // 自有样板（2026-09-15）：我们的样板物品，或 AE2 样板 + 我们的元数据
             // （ME 样板编码器编码千机配方时会挂上元数据，见 ProcessingPatternEncodingMixin）
             var own = QianJiPatternData.of(stack);
-            // 2026-09-21 sensei 定调：**只认我们自己的样板物品**（ae2addon:qianji_pattern）。
+            // 2026-09-21 定调：**只认我们自己的样板物品**（ae2addon:qianji_pattern）。
             // 起因：AE2 处理样板外壳 + 我们元数据（ME 编码器产物）以前被当成"千机样板换了个壳"放行，
             // 从 GUI 看就是"处理样板也能塞进千机槽"。现在**外壳不对一律不收**（数据对不对都不看）。
-            // 代价（sensei 知情并同意）：ME 编码器那条编千机样板的路等于退役，改用我们自己的终端/JEI 编码。
+            // 代价（知情并同意）：ME 编码器那条编千机样板的路等于退役，改用我们自己的终端/JEI 编码。
             if (own != null && stack.getItem() != com.ae2addon.init.ModItems.QIAN_JI_PATTERN.get()) {
                 ChatLog.warn(level, worldPosition,
                         "千机只收千机样板物品（ae2addon:qianji_pattern）：AE2 样板外壳不再接收，"
@@ -1850,7 +1850,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
                     ChatLog.warn(level, worldPosition, "千机样板没有输入（无原料消耗），已拒收");
                     return false;
                 }
-                // 2026-09-17 sensei 门禁：未接入集成型CPU → 只允许合成 / 熔炼 / 锻造台三类样板
+                // 2026-09-17 门禁：未接入集成型CPU → 只允许合成 / 熔炼 / 锻造台三类样板
                 // （own.machine() 就是配方类型，如 minecraft:crafting_shaped / minecraft:smelting）
                 if (!isIntegratedCpuOnline() && !isBasicPatternType(own.machine())) {
                     ChatLog.warn(level, worldPosition, "未接入集成型CPU：只允许插入合成 / 熔炼 / 锻造台类样板"
@@ -1859,7 +1859,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
                 }
                 return true;
             }
-            // 2026-09-17 sensei 定调：**只收千机样板**（AE2 原生样板一律不收）。
+            // 2026-09-17 定调：**只收千机样板**（AE2 原生样板一律不收）。
             // 原因：原来这里还收 AE2 原生处理样板，于是「合成样板不支持」与「未接入集成型CPU 时
             // 只许插合成/熔炼类」两条规则互相掐架（合成样板本来就被拒，却又说合成类可插）。
             // 收敛后逻辑自洽：想要哪条配方，就去「千机·自用配方页」点「编码」或「+」生成千机样板。
@@ -1871,7 +1871,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         }
 
         /**
-         * 2026-09-21 **真正的最后一道闸**：sensei 实测"处理样板还能过"、而 `insertItem` 探针**没响**
+         * 2026-09-21 **真正的最后一道闸**：实测"处理样板还能过"、而 `insertItem` 探针**没响**
          * → 说明它根本没走 insertItem，而是**直接调 `setStackInSlot`**（Forge 这个方法不做任何校验，
          * 谁都能写）。所以校验必须放在这里 —— 非千机样板一律不写进槽。
          */
@@ -1885,7 +1885,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
             super.setStackInSlot(slot, stack);
         }
 
-        /** 2026-09-21 诊断探针（sensei：处理样板还是可以放过）；2026-09-22 v285 把取证日志清了，校验保留 */
+        /** 2026-09-21 诊断探针（反馈：处理样板还是可以放过）；2026-09-22 v285 把取证日志清了，校验保留 */
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             if (!stack.isEmpty() && !isItemValid(slot, stack)) {
@@ -1918,7 +1918,7 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             if (!(stack.getItem() instanceof CatalystItem)) return false;
-            // 2026-09-17 sensei 门禁：未接入集成型CPU 时不能插催化剂（接入后解除限制）
+            // 2026-09-17 门禁：未接入集成型CPU 时不能插催化剂（接入后解除限制）
             return isIntegratedCpuOnline();
         }
 
@@ -1931,11 +1931,11 @@ public class QianJiBE extends AENetworkBlockEntity implements MenuProvider, ICra
         }
     }
 
-    /** 副产几率 = **配方自带值**（催化剂不改几率，只倍增副产物数量 —— 2026-09-15 sensei 定稿） */
+    /** 副产几率 = **配方自带值**（催化剂不改几率，只倍增副产物数量 —— 2026-09-15 定稿） */
     // （保留备注，避免后人又把「基础 10%」的乘法模型或「+2% 加法」加回来）
 
     /**
-     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 sensei 陈年问题）。
+     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
      * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是

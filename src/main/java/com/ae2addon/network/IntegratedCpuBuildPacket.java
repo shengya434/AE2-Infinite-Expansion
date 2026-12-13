@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 /**
- * 「一键成型」请求（客户端 → 服务端，2026-09-24 sensei 第 3 阶段）。
+ * 「一键成型」请求（客户端 → 服务端，2026-09-24 第 3 阶段）。
  * <p>
  * 界面上的「一键成型」按钮按下时发本包；服务端按坐标找控制器 BE，
  * 让它跑 {@code IntegratedCPUBE#startBuild} —— 取料、预检冲突、从下往上快速放置都在那边。

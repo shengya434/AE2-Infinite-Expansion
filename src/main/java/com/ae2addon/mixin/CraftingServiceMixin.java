@@ -48,7 +48,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
     /**
      * 2026-08-27 重要修正：priority 语义 = 高者后应用、后执行。
      * 此前设 2500（> AE2-VM 的 2000）想让模拟拦截抢在 VM 前，实际相反：
-     * 我们后执行，VM 先 cancel → 我们让路 → 巨型订单绕过拆批（sensei 实测
+     * 我们后执行，VM 先 cancel → 我们让路 → 巨型订单绕过拆批（实测
      * 20:25：有 AE2-VM 时无「模拟拦截」日志、patternTimes=Long.MAX 的
      * oak_stairs/blackstone 订单未拆批）。改回 1200（< VM 2000）：
      * 我们先应用先执行 → 超限拦截 cancel → VM 后执行看到 isCancelled 尊重（
@@ -158,7 +158,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
         // 永远先接管（priority 2000 > 我们 1200，本类模拟期拦截实际轮不到，实锤：
         // v31 启动后模拟拦截日志 0 次）且把「产物=输入」的增殖配方算成 missing 自身
         // （CRAFT END missing={模板}）→ VM 生成的增殖计划残缺：网络只有 1 颗种子时
-        // UI 显示可用 1、提交后 CPU 卡进度 100%（sensei 10M 单实测）。
+        // UI 显示可用 1、提交后 CPU 卡进度 100%（10M 单实测）。
         // VM 不注入 submitJob，这里是我们独占拦截点：finalOutput 命中模块白名单
         // 自指增殖样板时，用 buildModuleSettlePlan 的正确计划（种子1+材料链展开+
         // 增殖样板 safeTimes 次）替换 VM 的坏计划再走原版提交。
@@ -324,7 +324,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
      * 小额订单免估算阈值（2026-08-22）：下单量 ≤ 10^6 的物品不可能达到溢出级
      * （除非每单位需求病态到 ≥2.3×10^12，那种放行原版也会快速报缺料）。
      * 跳过 analyze/首次配方树展开——首次展开在服务端线程上跑，复杂配方图
-     * 会让普通订单下单瞬间卡死游戏（sensei 实测 17:31）。大单才估算（缓存）。
+     * 会让普通订单下单瞬间卡死游戏（实测 17:31）。大单才估算（缓存）。
      */
     @Unique
     private long ae2addon$cheapOrderAmount() {
@@ -370,7 +370,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
         // 「产物=输入」增殖配方当递归判缺料/死循环（missing 自己），任务死在模拟期。
         // 无论金额大小都必须绕开 VM：小额(≤cheapOrderAmount)本是免估算路径，
         // 大额(>cheapOrderAmount)如 10M 增殖单会被 RC.analyze 判定不超限后放行
-        // 原版/VM 模拟 → 卡死在「正在计算」（sensei 实测 21:30）。因此先无条件
+        // 原版/VM 模拟 → 卡死在「正在计算」（实测 21:30）。因此先无条件
         // 尝试即时结算，仅当目标不是模块白名单样板（结算失败）才回落金额分流。
         if (ae2addon$tryModuleSettlePlan(what, amount, callback)) {
             return;
@@ -383,7 +383,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
         // 2026-08-27：拆批基准 = OVERFLOW_THRESHOLD (Long.MAX = 2^63-1，真溢出线)。
         // 需求 2^63 → 拆 (2^63-1)+1；2^64 → (2^63-1)×2+2。
         // 不用 SAFE_LIMIT (Long.MAX/4)——那是执行层保守余量，作拆批基准会
-        // 把 10^16~10^18 级合法订单误判超限、拆出天文数字批次（sensei 拍板）。
+        // 把 10^16~10^18 级合法订单误判超限、拆出天文数字批次（定案）。
         var analysis = RequirementCalculator.analyze(
                 grid, what, amount, BatchedCraftingOrder.OVERFLOW_THRESHOLD);
         // 2026-08-27：analyze 结果非 debug（VM 环境下曾判定未超限/异常，需无条件可见）
@@ -406,7 +406,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             // 2026-08-22：perBatch=1（单单位需求 ≥ PERF_LIMIT，通常被残留测试样板/
             // 异常配方撑爆）且非截断 → 无法安全拆批，放行原版模拟。其计划若 long 溢出
             // 会被 submitJob 拒绝（见 ae2addon$hasOverflow）；若有效则报缺料或正常执行
-            // ——都比误导性的「CPU 存储不足」好（sensei 实测 15:47：dark_oak_log 1kw
+            // ——都比误导性的「CPU 存储不足」好（实测 15:47：dark_oak_log 1kw
             // 单被测试样板撑爆，误报 CPU_TOO_SMALL）。
             if (CraftingCompat.debugLogs) {
                 com.ae2addon.AE2Addon.LOGGER.info(
@@ -415,7 +415,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             }
             return;
         }
-        // ⚠ 2026-09-26（sensei：拆批第 1 批提交被第三方 mod 判 INCOMPLETE_PLAN）：
+        // ⚠ 2026-09-26（反馈：拆批第 1 批提交被第三方 mod 判 INCOMPLETE_PLAN）：
         // 上面的 analysis 是用 OVERFLOW_THRESHOLD（Long.MAX）算的，它的 maxSafeBatch 会让
         // "最底层材料需求正好贴着 Long.MAX"（实测 perBatch=2.38e10，× 每单位 9^9 ≈ 9.22e18）。
         // 而 Applied Enhancements 的 CraftingServiceLongSafetyMixin 在 submitJob 里用
@@ -495,14 +495,14 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             if (plan == null) {
                 return false;
             }
-            // ⚠ 2026-09-26 修复（sensei：溢出对象本该由「巨型订单」自动拆批，而不是报缺料）：
+            // ⚠ 2026-09-26 修复（反馈：溢出对象本该由「巨型订单」自动拆批，而不是报缺料）：
             // 即时结算在这条路径上是**无条件优先**的（见 beginCraftingCalculation 里
             // 「先无条件尝试即时结算」那段注释），代价是它**绕过了紧随其后的
             // RequirementCalculator.analyze + 拆批判定**。
             // 于是当 buildModuleSettlePlan 里的 expandMaterial 递归展开把 needPer×times
             // 乘爆 long（兜底塞 Long.MAX_VALUE/2 ≈ 4.61e18，恰好等于 OVERFLOW_THRESHOLD），
             // 这个已损坏的计划会被直接提交给 CPU —— CPU 拿着 4.6e18 的假需求去网络提货，
-            // 必然失败，表现为 sensei 实测的「4.6E原石无法从网络取出」（伪装成缺料的算术溢出）。
+            // 必然失败，表现为实测的「4.6E原石无法从网络取出」（伪装成缺料的算术溢出）。
             // 现在：计划一旦超限就不接管，返回 false 让调用方自然回落到后面的拆批路径
             // （RequirementCalculator.analyze → BatchedCraftingOrder 自动分批）。
             // 不超限时行为完全不变，增殖单绕开 VM 卡死的那条老路照旧。
@@ -529,7 +529,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
      * 增殖配方当递归判缺料/死循环）直接构造正确计划。供两处使用：
      * ① 模拟期 beginCraftingCalculation（VM 先接管时实际轮不到，2026-09-09 实锤）；
      * ② submitJob 提交期（VM 不注入 submitJob，这里是我们独占拦截点——
-     *    sensei 10M 增殖单卡死方案：检测到 VM 生成的增殖坏计划时在此替换）。
+     *    10M 增殖单卡死方案：检测到 VM 生成的增殖坏计划时在此替换）。
      * 含自指种子 1 份起手 + 非自指材料递归展开（expandMaterial，库存不足自动
      * 走材料配方链）+ 增殖主样板 safeTimes 次。
      */
@@ -564,7 +564,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
         var used = new KeyCounter();
         // 2026-09-09：去掉 Integer.MAX 截断——TaskProgress.value 是 long（反编译
         // 字节码实证 getfield value:J），100 亿级增殖单（times=5e9）此前被砍到
-        // 21.4 亿次 → 任务值归零但产物不足 → 首次卡 100% 不完成（sensei 实测：
+        // 21.4 亿次 → 任务值归零但产物不足 → 首次卡 100% 不完成（实测：
         // 100 亿单要下两次才出 200 亿）。long 域完整执行；ScaledPattern 批量
         // N× 乘法溢出由 multiplyExact 异常自动回退 1×（已有保护）。
         long safeTimes = times;
@@ -601,7 +601,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
                 continue;
             }
             if (selfKeys.contains(gs.what())) {
-                // ⚠ 2026-09-26 修正（sensei：合成界面输入 100M，材料需求却显示 1）：
+                // ⚠ 2026-09-26 修正（反馈：合成界面输入 100M，材料需求却显示 1）：
                 // **顶层**自指种子登记在这里，界面显示的就是这一条（上一轮改的
                 // expandMaterial#subSelf 只管子输入递归，所以完全不生效）。
                 // 原来写死 1 份（"1 份起手，其余靠滚雪球"），副作用是材料需求与真实库存脱节。
@@ -640,7 +640,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             try {
                 needTotal = Math.multiplyExact(needPer, safeTimes);
             } catch (ArithmeticException overflow) {
-                // ⚠ 2026-09-26 修正（sensei：1e11 仍报「4.6E原石无法从网络取出」）：
+                // ⚠ 2026-09-26 修正（反馈：1e11 仍报「4.6E原石无法从网络取出」）：
                 // 这里原来塞 Long.MAX_VALUE/2（≈4.61e18），而 isOversized 的阈值
                 // OVERFLOW_THRESHOLD = Long.MAX_VALUE（BatchedCraftingOrder:54）——
                 // 哨兵**比阈值小一半**，于是 `value >= OVERFLOW_THRESHOLD` 判 false，
@@ -778,7 +778,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
                         }
                     }
                     if (subSelf) {
-                        // ⚠ 2026-09-26 修正（sensei：网络里有 100M 叶子材料，自指增殖的材料需求却写 1）：
+                        // ⚠ 2026-09-26 修正（反馈：网络里有 100M 叶子材料，自指增殖的材料需求却写 1）：
                         // 这里原来写死 `used.add(what, 1)`（"1 份起手，其余靠滚雪球"）。用意是避免
                         // "全量种子需求备不齐 → AE2 直接判缺料"，但副作用是**材料需求 / 可用判断与真实
                         // 库存完全脱节**（100M 库存也只显示 1）。
@@ -956,7 +956,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
      * <p>
      * 2026-08-27 修正：原用 SAFE_LIMIT (Long.MAX/4) 太保守，AE2-VM 精确计算
      * 的 10^16~10^18 级订单（远未到 2^63 溢出）会被误判超限强行拆批，
-     * 批数超上限反而拆批失败（sensei 实测「溢出拆批没成功」）。
+     * 批数超上限反而拆批失败（实测「溢出拆批没成功」）。
      */
     @Unique
     private static boolean ae2addon$isOversized(ICraftingPlan plan) {
@@ -965,7 +965,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
                 long value = entry.getLongValue();
                 // >= 而非 >：AE2-VM 把超限需求 cap 成 Long.MAX_VALUE 哨兵（正好等于阈值），
                 // 用 > 会漏判（Long.MAX > Long.MAX = false）→ 订单按 cap 值提交只发 Long.MAX 材料
-                // （sensei 实测 16:00：真实需求 2^64 只发出 9223372036854775807）。
+                // （实测 16:00：真实需求 2^64 只发出 9223372036854775807）。
                 if (value < 0 || value >= BatchedCraftingOrder.OVERFLOW_THRESHOLD) {
                     return true;
                 }
@@ -1048,7 +1048,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             }
             // 2026-08-27 修复：只注册本网格的 lane。此前遍历全局注册表，
             // 把其他网络的 lane 也注册进当前 CraftingService → AE2 终端可看到
-            // 其他网络的 CPU 并跨网络下单（sensei 实测 20:15：未连接其他网络
+            // 其他网络的 CPU 并跨网络下单（实测 20:15：未连接其他网络
             // 的 CPU，也能用本网络终端给别的网络 CPU 下单）。
             appeng.api.networking.IGrid beGrid = null;
             try {

@@ -16,7 +16,7 @@ import net.minecraft.client.gui.components.Button;
  * 里 **{@code true} = 倒着切（上一个）**，{@code false} = 顺着切（下一个）——
  * 字节码里 `if (flag) idx = indexOf(current) - 1 else idx = indexOf(current) + 1`。
  * v274 我发了 {@code true}，于是和 AE2WTLib 自己终端上的按钮**方向相反**，
- * 两个状态之间来回弹（sensei 实测：按一下切到上一个，再按又切回来 = "死循环"）。
+ * 两个状态之间来回弹（实测：按一下切到上一个，再按又切回来 = "死循环"）。
  * AE2WTLib 自己的按钮发的是 {@code IUniversalTerminalCapable#isHandlingRightClick()}
  * （普通情况就是 false），这里照它来。
  * <p>

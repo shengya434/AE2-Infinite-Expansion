@@ -54,7 +54,7 @@ public class AssemblerCoreBlock extends CraftingUnitBlock {
             return InteractionResult.FAIL;
         }
         if (!core.isFormed()) {
-            // ⚠ 2026-09-24 sensei：「没在结构里的也能用」—— 门禁已经补在
+            // ⚠ 2026-09-24：「没在结构里的也能用」—— 门禁已经补在
             //   ICraftingProvider 与终端库存上（都按 isFormed 过滤），这里只加一句人话提示，
             //   免得玩家点了半天不知道为什么没反应。
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 让 AE2 的样板槽**接受千机样板**（2026-09-20 sensei 实测需求②）。
+ * 让 AE2 的样板槽**接受千机样板**（2026-09-20 实测需求②）。
  * <p>
  * 症状：千机配方样板放不进**样板编码终端**的「编码样板槽」（也放不进其它样板槽）。
  * 原因：那些槽是 AE2 的 {@link RestrictedInputSlot}，自带物品过滤（`m_5857_` = mayPlace /

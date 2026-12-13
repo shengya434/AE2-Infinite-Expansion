@@ -38,7 +38,7 @@ public class QianJiTerminalScreen extends AbstractContainerScreen<QianJiTerminal
     private static final int H_EXTRA = 322;
     /**
      * 通用终端（AE2WTLib 的 WUT）形态的高度：在 H_EXTRA 之上再留一行放
-     * 「打开下一个终端」按钮（2026-09-21 v273 —— sensei：通用终端界面左下角那个按钮）。
+     * 「打开下一个终端」按钮（2026-09-21 v273 —— 反馈：通用终端界面左下角那个按钮）。
      */
     private static final int H_UNIVERSAL = 346;
 
@@ -223,7 +223,7 @@ public class QianJiTerminalScreen extends AbstractContainerScreen<QianJiTerminal
     /**
      * 重新拉取当前视图（关键词不变、从第 0 条起），并记住滚动位置。
      * <p>
-     * 2026-09-21 sensei：**存入/取出样板后列表没有实时变化** → 动作后立即调它；
+     * 2026-09-21：**存入/取出样板后列表没有实时变化** → 动作后立即调它；
      * 另外每 40 tick 也静默调一次，覆盖"编码槽自动推入千机""别的玩家改动"这类
      * 不是由本界面发起的变化。
      */
@@ -326,7 +326,7 @@ public class QianJiTerminalScreen extends AbstractContainerScreen<QianJiTerminal
             scrollFromThumb(my);
             return true;
         }
-        // 2026-09-21 v256 sensei：「列表没有取出和插入的方式」→
+        // 2026-09-21 v256 反馈：「列表没有取出和插入的方式」→
         // 左键点一行 = 从那一行的槽位取出到背包；右键点一行 = 把手上的千机样板放进那台千机
         int row = hoverRow(mx, my);
         if (row >= 0) {
@@ -371,7 +371,7 @@ public class QianJiTerminalScreen extends AbstractContainerScreen<QianJiTerminal
         }
         if (keyCode == 256) {
             // Esc：关键词非空 → 先清空（回到列表模式）；已空 → **关界面**。
-            // 2026-09-21 sensei 实测 bug：点过搜索栏之后 Esc 关不掉界面 ——
+            // 2026-09-21 实测 bug：点过搜索栏之后 Esc 关不掉界面 ——
             // 原来是这里无条件把按键交给 EditBox，Esc 就再也到不了 super 的关闭逻辑。
             if (searchBox != null && !searchBox.getValue().isEmpty()) {
                 searchBox.setValue("");
@@ -385,7 +385,7 @@ public class QianJiTerminalScreen extends AbstractContainerScreen<QianJiTerminal
         if (searchBox != null && searchBox.isFocused()) {
             // ⚠ 2026-09-22 v284：搜索框有焦点时**吃掉所有按键**（不再把 EditBox 的结果原样返回）。
             // 之前写的是 `return searchBox.keyPressed(...)`：EditBox 不认的键会返回 false，
-            // 那个键就继续往下走（原版/其它 mod 的界面快捷键）→ sensei 实测"搜索栏没有拦截
+            // 那个键就继续往下走（原版/其它 mod 的界面快捷键）→ 实测"搜索栏没有拦截
             // 其他 mod 的关 GUI 快捷键"，打字打到一半界面被别的 mod 关掉。
             // 这里把按键在界面这一层拦下（字符输入走 charTyped，不受影响）。
             searchBox.keyPressed(keyCode, scanCode, modifiers);
@@ -411,7 +411,7 @@ public class QianJiTerminalScreen extends AbstractContainerScreen<QianJiTerminal
     public void render(GuiGraphics g, int mx, int my, float partialTick) {
         super.render(g, mx, my, partialTick);
 
-        // 标题在**搜索栏上方**（sensei 2026-09-21 要求）
+        // 标题在**搜索栏上方**（2026-09-21 要求）
         Component title = Component.translatable("gui.ae2addon.qianji_terminal.title_plain");
         g.drawString(font, title,
                 leftPos + W / 2 - font.width(title) / 2, topPos + 4, 0xFFFFFF, false);
@@ -423,7 +423,7 @@ public class QianJiTerminalScreen extends AbstractContainerScreen<QianJiTerminal
                 leftPos + 100, topPos + 82, 0xAAAAAA, false);
         drawDownArrow(g, leftPos + 88, topPos + 58, 0xFF8A8A8A);
 
-        // 空白样板槽 = 网络里空白样板的"映射"（2026-09-22 v282，sensei 要求）：
+        // 空白样板槽 = 网络里空白样板的"映射"（2026-09-22 v282，要求）：
         // 槽里不放东西（放进去就送进网络），这里把**网络存量**画在那个槽位上 ——
         // 于是原来那行"网络空白样板：N"就不需要了。
         renderNetworkBlankSlot(g);
@@ -530,7 +530,7 @@ public class QianJiTerminalScreen extends AbstractContainerScreen<QianJiTerminal
                 appeng.core.definitions.AEItems.BLANK_PATTERN.asItem(), Math.max(1, shown));
         g.renderItem(icon, x, y);
         // ⚠ 数字必须抬到物品之上：槽位物品是 AbstractContainerScreen#renderSlot 在 z=100 画的，
-        // 自绘文字留在 z=0 就会被图标压住（sensei 实测"数字跑到图标下面"就是这个）。
+        // 自绘文字留在 z=0 就会被图标压住（实测"数字跑到图标下面"就是这个）。
         g.pose().pushPose();
         g.pose().translate(0.0F, 0.0F, 300.0F);
         if (blankCount > 64) {

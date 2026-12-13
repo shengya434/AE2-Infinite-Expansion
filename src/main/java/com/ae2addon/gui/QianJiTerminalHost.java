@@ -64,7 +64,7 @@ public interface QianJiTerminalHost {
      * <p>
      * 有它 + 量子桥卡，无线终端就能通过量子网络桥连到远处的网络
      * （AE2WTLib 的 {@code WTMenuHost#rangeCheck} = 普通无线范围 **或** 量子链接），
-     * 否则终端只能在无线访问点附近用 —— 这正是 sensei 说的"可访问范围非常有限"。
+     * 否则终端只能在无线访问点附近用 —— 这正是说的"可访问范围非常有限"。
      *
      * @return 奇点库存；没有就 null
      */

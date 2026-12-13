@@ -274,7 +274,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
 
     /**
      * 样板管理终端（Pattern Access Terminal）兼容适配器：终端通过 PatternContainer
-     * 发现本方块并远程读写样板槽（2026-08-28 sensei 反馈：此前不实现 PatternContainer
+     * 发现本方块并远程读写样板槽（2026-08-28 反馈：此前不实现 PatternContainer
      * → 终端看不到/管不了我们的样板）。
      * 写入走 patternInv.setItem → SimpleContainer.setChanged → onPatternsChanged →
      * requestUpdate，CPU 路由即时刷新。
@@ -479,7 +479,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     /** 主动喂出（蓄水池 → 正面机器）。 */
     public boolean activeFeed = true;
 
-    /** 标记喂出（标记补货缓存 → 机器；关闭时只喂样板推送材料，2026-08-30 sensei）。 */
+    /** 标记喂出（标记补货缓存 → 机器；关闭时只喂样板推送材料，2026-08-30）。 */
     public boolean activeMarkerFeed = true;
 
     /** 蓄水池中当前含样板推送材料的 key（标记喂出关闭时只喂这些）。 */
@@ -853,7 +853,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
         return false;
     }
 
-    /** 手动「退回网络」（2026-09-06 sensei）：蓄水池全部材料插回网络。 */
+    /** 手动「退回网络」（2026-09-06）：蓄水池全部材料插回网络。 */
     @Override
     public boolean returnAllToNetwork() {
         if (level == null || level.isClientSide) {
@@ -902,7 +902,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
         return upgrades;
     }
 
-    // ── 网络入口（2026-08-28 sensei：接口当然要有入口）──
+    // ── 网络入口（2026-08-28：接口当然要有入口）──
     // 非正面暴露物品/流体能力：外界（管道/漏斗/其他 mod）塞进来的东西直接进网络。
     // 正面保持喂机器。抽走暂不支持（虚拟槽不可见；要抽从网络其他口抽）。
 
@@ -1127,7 +1127,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
                 appeng.core.definitions.AEItems.CAPACITY_CARD.asItem());
     }
 
-    /** 速度卡/加速卡数量（感应卡供电倍率：1张×16，≥2张无上限；2026-09-08 sensei）。 */
+    /** 速度卡/加速卡数量（感应卡供电倍率：1张×16，≥2张无上限；2026-09-08）。 */
     public int speedCards() {
         return upgrades.getInstalledUpgrades(
                 appeng.core.definitions.AEItems.SPEED_CARD.asItem());
@@ -1311,7 +1311,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
 
     @Override
     public appeng.api.implementations.blockentities.PatternContainerGroup getTerminalGroup() {
-        // 优先显示正面贴着的机器（2026-08-28 sensei 要求）
+        // 优先显示正面贴着的机器（2026-08-28 要求）
         Direction front = getFront();
         if (front != null && level != null) {
             var machine = level.getBlockEntity(worldPosition.relative(front));
@@ -1341,7 +1341,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     /**
      * 2026-08-29 修复：删除了 getEmitableItems 重写——把样板输出声明为「可发射物品」
      * 会导致 CraftingTreeNode.canEmit=true，下单时节点直接发射成品而不走样板
-     * （计划 used[]/patternTimes[]/emitted[成品]，即 sensei 遇到的「用成品合成成品」）。
+     * （计划 used[]/patternTimes[]/emitted[成品]，即遇到的「用成品合成成品」）。
      * 原版 PatternProviderLogic 不重写此方法（默认空集），保持同行为。
      */
 
@@ -1370,7 +1370,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
         } else if ((lvl.getGameTime() & 0x3F) == 0
                 && com.ae2addon.config.AE2AddonConfig.debugLogs()
                 && totalAmount().signum() > 0) {
-            // 心跳仅蓄水池非空时打（2026-09-06 sensei：空池心跳刷屏干扰观察）
+            // 心跳仅蓄水池非空时打（2026-09-06：空池心跳刷屏干扰观察）
             logFeederStatus("心跳"); // 每 64 tick（约 3 秒）一条，仅 debugLogs 开且池非空
         }
         if ((lvl.getGameTime() % restockIntervalValue()) == 0) {
@@ -1379,7 +1379,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
         if ((lvl.getGameTime() % EXTRACT_INTERVAL) == 0) {
             extractFromMachine(); // 主动抽取：可配置方向/间隔（默认每 4 tick）
         }
-        // ⚠ 2026-09-27（sensei：蓄水池 1T 无法在 1 次内归网）：
+        // ⚠ 2026-09-27（反馈：蓄水池 1T 无法在 1 次内归网）：
         // 原来这里是 `if (gameTime % 10 == 0) pushPendingToNetwork();` —— 每 10 tick 才推一次，
         // 且单 key 单次封顶 21.5 亿 ⇒ 1e12 要 466 趟 ≈ 3.9 分钟。
         // 现在**每 tick 都推**（每次送剩余全量），限流改由 key 预算承担。
@@ -1807,7 +1807,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     }
 
     /**
-     * 主动抽取（2026-08-28 sensei）：每 RESTOCK_INTERVAL tick 从正面机器
+     * 主动抽取（2026-08-28）：每 RESTOCK_INTERVAL tick 从正面机器
      * 抽取物品/流体/气体 → 直接进网络。
      * 防回流：抽到的若是标记材料（蓄水池/标记列表中存在）则跳过——
      * 只抽机器里的「产物」，避免喂入材料被抽回的死循环。
@@ -1835,7 +1835,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
         Direction side = extractDir.getOpposite();
         try {
             // 物品：遍历所有槽找产物（标记材料跳过）；全部槽轮流抽
-            // （2026-08-30 sensei：多槽机器只抽 1 槽 → 去掉抽到即停）
+            // （2026-08-30：多槽机器只抽 1 槽 → 去掉抽到即停）
             var itemCap = target.getCapability(ForgeCapabilities.ITEM_HANDLER, side);
             if (itemCap.isPresent()) {
                 IItemHandler handler = itemCap.orElse(null);
@@ -1843,7 +1843,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
                     boolean found = false;
                     for (int slot = 0; slot < handler.getSlots(); slot++) {
                         // 防回流 probe：直接看槽内容（不触发 simulate——巨型容器的
-                        // simulate 会虚报可抽量，2026-09-06 sensei 实测：容器实际 1 个
+                        // simulate 会虚报可抽量，2026-09-06 实测：容器实际 1 个
                         // 却按 loopCap 虚报 → 先入网后真抽导致差额凭空复制）
                         var probe = handler.getStackInSlot(slot);
                         if (probe.isEmpty()) {
@@ -1961,7 +1961,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
                 }
             }
             // 化学物（气体/灌注/颜料/浆液）：遍历各类型 handler 所有罐
-            // （2026-08-30 sensei：原来只抽气体，浆液/颜料抽不出来）
+            // （2026-08-30：原来只抽气体，浆液/颜料抽不出来）
             if (com.ae2addon.compat.MekanismGasCompat.isLoaded()) {
                 extractChemicalsFrom(target, side, storage, mekanism.common.capabilities.Capabilities.GAS_HANDLER);
                 extractChemicalsFrom(target, side, storage, mekanism.common.capabilities.Capabilities.INFUSION_HANDLER);
@@ -1972,7 +1972,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
         }
     }
 
-    /** 化学物抽取（气体/灌注/颜料/浆液）：遍历指定类型 handler 的所有罐（2026-08-30 sensei）。 */
+    /** 化学物抽取（气体/灌注/颜料/浆液）：遍历指定类型 handler 的所有罐（2026-08-30）。 */
     @SuppressWarnings({ "unchecked", "rawtypes" })
     private void extractChemicalsFrom(BlockEntity target, Direction side, MEStorage storage,
             net.minecraftforge.common.capabilities.Capability<?> cap) {
@@ -2026,7 +2026,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
             return true;
         }
         // 待入网缓存（从容器抽出的产物，网络满暂存）不防回流：否则缓存未送完期间
-        // 容器里新产的同种产物会被误当「喂入材料」不再抽（2026-09-06 sensei 实测
+        // 容器里新产的同种产物会被误当「喂入材料」不再抽（2026-09-06 实测
         // 「同一容器缓存未输入网络时接口只主动抽取一次」）。
         if (pendingNetworkKeys.contains(key)) {
             return false;
@@ -2125,7 +2125,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     /**
      * 自动补送：把待入网缓存送进网络（网络有空间即出；每 tick 由 serverTick 调）。
      * <p>
-     * ⚠ 2026-09-27（sensei：蓄水池 1T 无法在 1 次内完成归网）。原来两处节流叠加：
+     * ⚠ 2026-09-27（反馈：蓄水池 1T 无法在 1 次内完成归网）。原来两处节流叠加：
      * <ul>
      *   <li>{@code gameTime % 10 == 0} —— 每 10 tick 才推一次</li>
      *   <li>{@code amt.min(Integer.MAX_VALUE)} —— 每个 key 单次最多 21.5 亿</li>
@@ -2227,7 +2227,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
 
     private void onMarkersChanged() {
         setChanged();
-        // 标记区不占真实存储：标记取消 → 对应蓄水池缓存退回网络（2026-08-28 sensei）
+        // 标记区不占真实存储：标记取消 → 对应蓄水池缓存退回网络（2026-08-28）
         java.util.Set<AEKey> now = wantedKeys();
         if (level == null || level.isClientSide || now.equals(lastMarkedKeys)) {
             lastMarkedKeys = now;
@@ -2268,7 +2268,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     }
 
     /**
-     * 右键标记槽：用手中物品直接标记流体/气体/物品（2026-08-28 sensei 要求，
+     * 右键标记槽：用手中物品直接标记流体/气体/物品（2026-08-28 要求，
      * 不放入槽、不消耗容器）。流体/气体包成 WrappedGenericStack 显示，
      * 普通物品放 1 个作视觉；空手右键 = 清空标记。
      */
@@ -2346,7 +2346,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     }
 
     /**
-     * 配置写入掉落方块 NBT（2026-08-28 sensei）：标记槽/缓存目标/开关/抽取方向
+     * 配置写入掉落方块 NBT（2026-08-28）：标记槽/缓存目标/开关/抽取方向
      * 随方块掉落，重新放置自动恢复（loadAdditional 同键读取）。
      * 蓄水池缓存不进 NBT（属于网络/CPU，防刷）。
      */
@@ -2409,7 +2409,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
                 IPatternDetails details = PatternDetailsHelper.decodePattern(stack, lvl);
                 // 2026-08-28 兼容：接口不接合成样板（AECraftingPattern）——合成需分子
                 // 装配室/样板供应器执行，接口只能喂处理机器；接了会导致 CPU 把合成任务
-                // 推给接口而机器无法执行（sensei 提醒）
+                // 推给接口而机器无法执行（提醒）
                 if (details != null && !details.getClass().getName().endsWith("AECraftingPattern")) {
                     list.add(details);
                 }
@@ -2953,7 +2953,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
 
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-        // 子网递归/跨网访问（2026-09-02 sensei）：存储总线贴上本接口 → 直接暴露主网存储。
+        // 子网递归/跨网访问（2026-09-02）：存储总线贴上本接口 → 直接暴露主网存储。
         // 同 AE2 标准 ME 接口机制（InterfaceLogic.getInventory() 无配置时返回 networkStorage）。
         if (cap == appeng.capabilities.Capabilities.STORAGE) {
             var grid = getMainNode().getGrid();
@@ -3009,7 +3009,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     /**
      * 正面虚拟单槽：slot 0 = 蓄水池中数量最多的物品。
      * extractItem 从蓄水池扣；insertItem 被动收下 → 直接进网络
-     * （2026-08-30 sensei：机器 IO 槽位难懂时留后路，机器/管道从正面塞的产物能接住）。
+     * （2026-08-30：机器 IO 槽位难懂时留后路，机器/管道从正面塞的产物能接住）。
      */
     private final class FrontItemHandler implements IItemHandler {
 
@@ -3333,7 +3333,7 @@ public class InfiniteInterfaceBE extends AENetworkBlockEntity
     }
 
     /**
-     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 sensei 陈年问题）。
+     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
      * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是

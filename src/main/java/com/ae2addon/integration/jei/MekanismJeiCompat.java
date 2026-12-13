@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * Mekanism 化学物 ↔ JEI ingredient 的桥（**反射**，Mekanism 自带 JEI 插件注册了化学物 ingredient 类型）。
  * <p>
- * 2026-09-15 sensei 纠正：「非物品全归类到流体槽位」是既定设计 —— 所以千机 JEI 页里的
+ * 2026-09-15 纠正：「非物品全归类到流体槽位」是既定设计 —— 所以千机 JEI 页里的
  * 气体/灌注/颜料/浆液要**照设计落进流体槽渲染**，不能只写一行文字。
  * <ul>
  *   <li>AE 侧：Applied-Mekanistics 的 {@code MekanismKey.withAmount(long)} → 带数量的 ChemicalStack</li>

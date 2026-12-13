@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Mekanism（通用机械）机器配方兼容层 —— **反射实现，零硬依赖**。
  * <p>
- * 2026-09-15 sensei：MEK 的机器配方此前整条没兼容。这里把 MEK 的配方 API 归一化：
+ * 2026-09-15：MEK 的机器配方此前整条没兼容。这里把 MEK 的配方 API 归一化：
  * <pre>
  * 输入：任何返回 {@code mekanism.api.recipes.ingredients.*Ingredient} 的 0 参方法
  *       （getInput / getItemInput / getChemicalInput / getMainInput / getExtraInput /
@@ -114,7 +114,7 @@ public final class MekanismCompat {
      *         单向取值（两个方向都在时先取气→液；要双向的话后续加“样板变体”）
      */
     /**
-     * 旋转机可用的方向列表（2026-09-15 sensei：旋转机要出**双向**样板）。
+     * 旋转机可用的方向列表（2026-09-15：旋转机要出**双向**样板）。
      *
      * @return 0=非旋转机（空列表）；1=气→液；2=液→气；两个方向都可用时返回 [1, 2]
      */

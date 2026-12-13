@@ -33,10 +33,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * **千机自用配方**（2026-09-19 sensei 定稿）：数据包定义、由千机自己执行的配方。
+ * **千机自用配方**（2026-09-19 定稿）：数据包定义、由千机自己执行的配方。
  * <p>
  * 为什么需要它：千机原本的自用配方来自"配方管理器里某条真实配方"（合成/熔炼/机器配方），
- * 而 sensei 这批配方带**流体**（熔岩/水/反物质气体）与**超大数量**（百万级物品、万桶流体），
+ * 而这批配方带**流体**（熔岩/水/反物质气体）与**超大数量**（百万级物品、万桶流体），
  * 原版 `crafting_shaped` 根本表达不了。于是给我们自己一个配方类型：
  * 输入（物品/流体/化学品，可标"不消耗"）+ 确定产出 + 概率产出，数量都是 long。
  * <p>
@@ -59,7 +59,7 @@ import java.util.List;
  * }
  * </pre>
  * ⚠ **流体单位**：`buckets` = 桶（自动 ×1000 转 mB）；`amount` = mB（AE2 内部单位）。
- * sensei 的清单里 B=桶、KB=千桶、MB=百万桶，建议直接写 `buckets`。
+ * 的清单里 B=桶、KB=千桶、MB=百万桶，建议直接写 `buckets`。
  */
 public class QianJiRecipe implements Recipe<Container> {
 
@@ -239,7 +239,7 @@ public class QianJiRecipe implements Recipe<Container> {
         for (JsonElement el : arr) {
             readSlot(el.getAsJsonObject(), "inputs", out);
         }
-        // modInputs：**装了对应模组才追加**的输入（2026-09-19 sensei：
+        // modInputs：**装了对应模组才追加**的输入（2026-09-19：
         // 「万能无限盘的配方应该只能存在一个配方，装了 EAEP/MEK 再在这条配方里加上对应的东西」）
         // 形态：[{ "modLoaded": "mekanism", "inputs": [ …同 inputs 格式… ] }, …]
         if (json.has("modInputs")) {

@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 千机**自有样板**的数据模型（2026-09-15 sensei 定稿：独立样板体系，不强兼原版 AE2 样板）。
+ * 千机**自有样板**的数据模型（2026-09-15 定稿：独立样板体系，不强兼原版 AE2 样板）。
  * <p>
  * 用 AE2 的 {@link GenericStack} 作为内容单位 —— 它**物品与流体通吃**
  * （2026-09-15 补：原先只存 Item，把 GT 矿石清洗机这类"要耗水/产流体"的配方整条漏掉了），
@@ -74,20 +74,20 @@ public final class QianJiPatternData {
     public boolean isEmpty() { return inputs.isEmpty() && primary.isEmpty() && chanced.isEmpty(); }
 
     /**
-     * 「基础配方类型」= 原版合成 / 熔炼类 / 锻造台（2026-09-17 sensei 定：未接入集成型CPU 时只允许插这类样板）。
+     * 「基础配方类型」= 原版合成 / 熔炼类 / 锻造台（2026-09-17 定：未接入集成型CPU 时只允许插这类样板）。
      * <p>
      * 放在数据类里而不是方块类里，是为了让「编码匹配」与「插入门禁」用**同一份白名单**
      * （见 {@code QianJiRecipeModel.match} 的基础类型优先）。
      */
     public static boolean isBasicType(@org.jetbrains.annotations.Nullable String machine) {
         if (machine == null || machine.isEmpty()) return false;
-        // ⚠ 2026-09-17 sensei 实测「本样板类型：crafting」——原版配方类型的 toString() **不带命名空间**：
+        // ⚠ 2026-09-17 实测「本样板类型：crafting」——原版配方类型的 toString() **不带命名空间**：
         //   RecipeType.register("crafting") → new ResourceLocation("crafting") + new RecipeType$1("crafting")
         //   → toString() == "crafting"（mod 自己 create(ns, path) 的才带命名空间，如 "botania:orechid"）
         // 所以两种形态都要认，先剥掉可能存在的 minecraft: 前缀再比短名。
         String m = machine.startsWith("minecraft:") ? machine.substring("minecraft:".length()) : machine;
         // 2026-09-19：**千机自用配方**（ae2addon:qianji_recipe）是千机自己执行的配方，
-        // 不依赖网络里存在某台真实机器 → 没接集成型CPU 时也必须能插进千机样板槽（sensei 的这批配方要用它）
+        // 不依赖网络里存在某台真实机器 → 没接集成型CPU 时也必须能插进千机样板槽（这批配方要用它）
         if (m.equals(QianJiRecipe.MACHINE_ID)) return true;
         if (m.startsWith("crafting")) return true;   // crafting / crafting_shaped / crafting_special_*
         return switch (m) {
@@ -190,7 +190,7 @@ public final class QianJiPatternData {
     }
 
     /**
-     * 2026-09-20 sensei：**样板管理终端里按产物搜不到千机样板**。
+     * 2026-09-20：**样板管理终端里按产物搜不到千机样板**。
      * <p>
      * 反汇编 AE2 的 {@code PatternAccessTermScreen#itemStackMatchesSearchTerm} 得到真因：
      * 它只读物品 NBT 里的 **{@code out}** 列表（AE2 自己样板的产物格式）——
@@ -258,7 +258,7 @@ public final class QianJiPatternData {
         return stack.amount() > 1 ? name + " ×" + stack.amount() : name;
     }
 
-    // ── 搜索文本（2026-09-20 sensei：千机 GUI 内的样板搜索） ──
+    // ── 搜索文本（2026-09-20：千机 GUI 内的样板搜索） ──
 
     /**
      * 检索文本：把一张样板里"人会想起来的字段"全拼成一串**小写纯文本**，供子串匹配。

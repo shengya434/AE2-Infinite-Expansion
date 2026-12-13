@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * NaturesAura（自然灵气）配方兼容（2026-09-17 sensei 全 mod 扫描暴露）。
+ * NaturesAura（自然灵气）配方兼容（2026-09-17 全 mod 扫描暴露）。
  * <p>
  * 三类配方的产物 {@code getResultItem()} 都读得到，问题全在**输入不走标准 API**：
  * <pre>

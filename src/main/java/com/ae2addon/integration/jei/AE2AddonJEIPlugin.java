@@ -38,14 +38,14 @@ public class AE2AddonJEIPlugin implements IModPlugin {
                 new QianJiRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 // 2026-09-19：无限精华 + 元件外壳 → 无限 xxx 元件（只做两张示意，不按 key 展开）
                 new EssenceToCellRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
-                // 2026-09-19 sensei：爆炸配方单开一个标签页
+                // 2026-09-19：爆炸配方单开一个标签页
                 new ExplosionRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 structures.get(0), structures.get(1), structures.get(2), structures.get(3)
         );
     }
 
     /**
-     * 爆炸配方页（2026-09-19 sensei：爆炸配方单开一个标签页）。
+     * 爆炸配方页（2026-09-19：爆炸配方单开一个标签页）。
      * <p>
      * 数据包里的 {@code ae2addon:explosion_recipe} 直接搬过来 —— 不需要像千机那样做匹配/变体展开。
      */
@@ -62,7 +62,7 @@ public class AE2AddonJEIPlugin implements IModPlugin {
         AE2Addon.LOGGER.info("[ae2addon] JEI 爆炸配方页：注册 {} 条", recipes.size());
     }
 
-    /** 千机 JEI 页：一次注册多少条（0 / 负数 = 不限量；2026-09-15 sensei：先完全放开） */
+    /** 千机 JEI 页：一次注册多少条（0 / 负数 = 不限量；2026-09-15：先完全放开） */
     private static final int MAX_QIANJI_RECIPES = Integer.MAX_VALUE;
 
     private void registerQianJiRecipes(IRecipeRegistration registration) {
@@ -195,7 +195,7 @@ public class AE2AddonJEIPlugin implements IModPlugin {
         // 千机就是这些配方的『工作台』
         registration.addRecipeCatalyst(new ItemStack(com.ae2addon.init.ModBlocks.QIAN_JI.get()),
                 QianJiRecipeCategory.TYPE);
-        // 2026-09-17 sensei：合成 / 熔炼 / 锻造台这三类配方也在千机页里浏览，
+        // 2026-09-17：合成 / 熔炼 / 锻造台这三类配方也在千机页里浏览，
         // 所以把对应的原版机器也注册成催化剂 —— 在 JEI 里点/右键它们就能直接筛出对应的千机配方。
         // （页面上那个「机器」栏显示的就是同一张图；暂时只覆盖这三类，效果好再扩到各 mod 机器）
         for (var machineItem : new net.minecraft.world.item.Item[]{
@@ -241,7 +241,7 @@ public class AE2AddonJEIPlugin implements IModPlugin {
         // 千机自用配方页（自有样板体系的浏览+编码入口）
         registerQianJiRecipes(registration);
 
-        // 爆炸配方页（2026-09-19 sensei：单开一个标签页）
+        // 爆炸配方页（2026-09-19：单开一个标签页）
         registerExplosionRecipes(registration);
 
         // 无限元件页（2026-09-19）：精华 + 外壳 → 元件（两张示意：物品 / 流体）

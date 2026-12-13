@@ -255,7 +255,7 @@ public final class IntegratedCpuRingRenderer {
         VertexConsumer sparks = buffers.getBuffer(ORB_SPARKS);
         for (OrbDot dot : INNER_DOTS) {
             double wave = 0.5 + 0.5 * Math.sin(2 * Math.PI * seconds / dot.period() + dot.phase());
-            // 2026-09-25 sensei：「内部彩光暗一点，就是要进入球体才能看到彩光的效果」。
+            // 2026-09-25：「内部彩光暗一点，就是要进入球体才能看到彩光的效果」。
             // 球面已经 0.97 近乎全黑，外面看不到彩光；这里刻意压低亮度，
             // 让它只在飞进球体内部（背面被 CULL 剔除）时才显出来。
             float bright = (float) (0.04 + 0.62 * wave);
@@ -281,7 +281,7 @@ public final class IntegratedCpuRingRenderer {
                         (float) (cx + horizontal * Math.cos(longitude)),
                         (float) (ORB_DY + ORB_RADIUS * Math.sin(latitude)),
                         (float) (cz + horizontal * Math.sin(longitude)))
-                          // 2026-09-25 sensei：「直接变成全黑吧，内部彩光暗一点，
+                          // 2026-09-25：「直接变成全黑吧，内部彩光暗一点，
                           // 就是要进入球体才能看到彩光的效果」→ 0.86 → 0.97（近乎完全不透）。
                           // 外面只看到黑球 + 表面白点；彩光要飞进球体内部才看得见。
                           .color(0.02f, 0.02f, 0.035f, 0.97f)

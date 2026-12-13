@@ -21,7 +21,7 @@ import java.util.Locale;
  * 顶部三行参数（补货目标/补货间隔/喂出预算，常驻输入框+保存），
  * 中部 3×3 样板槽 + 3×3 标记槽，下方状态行 + 背包。
  * <p>
- * 2026-08-28 10:32 sensei 要求：参数行放到 UI 上方。
+ * 2026-08-28 10:32 要求：参数行放到 UI 上方。
  */
 public class InfiniteInterfaceScreen extends AbstractContainerScreen<InfiniteInterfaceMenu> {
 
@@ -131,7 +131,7 @@ public class InfiniteInterfaceScreen extends AbstractContainerScreen<InfiniteInt
         addRenderableWidget(Button.builder(Component.literal("▶"),
                 b -> getMenu().flipPage(1)
         ).bounds(leftPos + 158, topPos + 4, 16, 12).build());
-        // 「退回网络」按钮（右侧竖排空档，2026-09-06 sensei）：
+        // 「退回网络」按钮（右侧竖排空档，2026-09-06）：
         // 把蓄水池全部材料（未喂出的推送料 + 待入网缓存）插回网络存储，
         // 适用样板发错/任务放弃后材料收不回的情况
         addRenderableWidget(Button.builder(
@@ -228,7 +228,7 @@ public class InfiniteInterfaceScreen extends AbstractContainerScreen<InfiniteInt
     }
 
     /** 客户端解析：MAX/INF → Long.MAX；支持表达式（+ - * / ^ 括号）、K/M/G/T/P 后缀、
-     *  万/亿、科学计数、全角归一（2026-08-30 sensei：10^10 / 10*2 要能用）。 */
+     *  万/亿、科学计数、全角归一（2026-08-30：10^10 / 10*2 要能用）。 */
     private long parseSetting(String text) throws NumberFormatException {
         String t = normalizeExpr(text);
         if (t.equals("MAX") || t.equals("INF") || t.equals("INFINITE")) {

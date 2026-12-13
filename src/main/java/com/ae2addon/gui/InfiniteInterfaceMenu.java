@@ -32,7 +32,7 @@ public class InfiniteInterfaceMenu extends AbstractContainerMenu {
     /** 打开菜单的玩家（服务端广播用；AbstractContainerMenu 无 getPlayer()）。 */
     private final Player opener;
 
-    /** 网络工具 3×3 卡槽栏位置（GUI 右下角，与右缘对齐；2026-08-30 sensei）。 */
+    /** 网络工具 3×3 卡槽栏位置（GUI 右下角，与右缘对齐；2026-08-30）。 */
     public static final int TOOLBOX_X = 157;
     public static final int TOOLBOX_Y = 101;
 
@@ -329,7 +329,7 @@ public class InfiniteInterfaceMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else if (slotIndex < invEnd) {
-            // 玩家主格 99..125 → 自动归类（2026-09-06 sensei 优化）：
+            // 玩家主格 99..125 → 自动归类（2026-09-06 优化）：
             // 已编码样板 → 样板槽；升级卡 → 升级槽。标记槽不收真实物品。
             boolean autoPlaced = autoClassify(stack, patternEnd, upgradeEnd);
             if (!autoPlaced && !stack.isEmpty()) {
@@ -367,7 +367,7 @@ public class InfiniteInterfaceMenu extends AbstractContainerMenu {
     }
 
     /**
-     * shift+点击自动归类（2026-09-06 sensei 优化）：
+     * shift+点击自动归类（2026-09-06 优化）：
      * 已编码样板 → 样板槽（0..patternEnd）；升级卡 → 升级槽。
      *
      * @return 是否至少移入一部分

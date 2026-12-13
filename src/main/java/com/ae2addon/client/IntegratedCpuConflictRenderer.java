@@ -17,7 +17,7 @@ import org.joml.Matrix4f;
 /**
  * 「放置被阻挡」**红色方框**的世界渲染（2026-09-24）。
  * <p>
- * sensei 实测：用红色 dust 粒子画的方框**会被方块挡住**，看不出是哪一格。
+ * 实测：用红色 dust 粒子画的方框**会被方块挡住**，看不出是哪一格。
  * 所以改成本渲染器：
  * <ul>
  *   <li>用 {@link RenderType#lines()} 画 12 条棱（细线框）；</li>
@@ -95,7 +95,7 @@ public final class IntegratedCpuConflictRenderer {
         float hi = 1.002f;
 
         // ⚠ 顺序很重要：先把线写进缓冲区、**endBatch 画出来**（此时才真正提交），
-        //   再关深度测试重画一遍 → 第二遍就会**穿墙可见**（sensei 要的"穿透显示"）。
+        //   再关深度测试重画一遍 → 第二遍就会**穿墙可见**（要的"穿透显示"）。
         //   反过来写（先关深度再 endBatch）会因为 RenderType 自己重设状态而失效。
         drawBox(buffers, pose, lo, hi);
 

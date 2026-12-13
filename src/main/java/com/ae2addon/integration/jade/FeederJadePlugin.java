@@ -26,7 +26,7 @@ import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
 
 /**
- * 玉（Jade）集成（2026-09-03 sensei）：显示供料站蓄水池全部条目
+ * 玉（Jade）集成（2026-09-03）：显示供料站蓄水池全部条目
  * （物品/流体/化学物每种都列，不截断）+ 面板 part 同样支持。
  * 服务端构造 translatable Component → JSON 序列化进 NBT → 客户端反序列化渲染，
  * 语言在客户端解析（中/英随游戏语言，2026-09-03 i18n）。

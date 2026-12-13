@@ -62,7 +62,7 @@ public class QianJiScreen extends AbstractContainerScreen<QianJiMenu> {
     /**
      * 覆盖层的 z 偏移。**这个值不是随便定的**：MC 渲染槽位里的物品时会把位姿上移
      * {@code translate(x, y, 100)}（见 {@code AbstractContainerScreen#renderSlot}），
-     * 所以任何画在 z=0 的文字/底板都会被**物品贴图压住**（2026-09-21 sensei 实测：
+     * 所以任何画在 z=0 的文字/底板都会被**物品贴图压住**（2026-09-21 实测：
      * "搜索列表的文字被样板贴图盖住"）。抬到 100 以上就能稳定盖住物品。
      */
     private static final float OVERLAY_Z = 300.0F;
@@ -509,7 +509,7 @@ public class QianJiScreen extends AbstractContainerScreen<QianJiMenu> {
      * <p>
      * 内容 = 服务端用 {@code QianJiPatternData#describe()} 拼好的那些行（**与样板物品本身的
      * tooltip 同源**：输入 / 主产物 / 概率产出+概率值 / 来源机器），第一行额外标注它落在哪一页哪一槽。
-     * 这样搜索结果里几条看着相似时，悬停就能分辨出差别（2026-09-21 sensei：
+     * 这样搜索结果里几条看着相似时，悬停就能分辨出差别（2026-09-21：
      * "只显示机器名和产物，区分效果不太强"）。
      *
      * @param g   绘制上下文

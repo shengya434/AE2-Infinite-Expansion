@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 元件隔离：**无限元件只能插在「驱动器（无限级）」里**（2026-09-14 sensei 定）。
+ * 元件隔离：**无限元件只能插在「驱动器（无限级）」里**（2026-09-14 定）。
  * <p>
  * 背景：我们的元件在 {@code UnlimitedCellHandler} 里对 AE2 全局注册（{@code StorageCells.addCellHandler}），
  * 所以原版 AE2 驱动器 / ME 箱都能识别并使用它 —— 与设计语义相反。

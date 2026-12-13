@@ -13,7 +13,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * AppFlux 可选集成（2026-08-28 sensei：感应卡 = AppFlux 对机器的供电卡）。
+ * AppFlux 可选集成（2026-08-28：感应卡 = AppFlux 对机器的供电卡）。
  * <p>
  * 感应卡（appflux:induction_card）插入接口后：每 tick 从网络 FE 存储
  * （NetworkFEPower）给正面机器的 IEnergyStorage 充能。

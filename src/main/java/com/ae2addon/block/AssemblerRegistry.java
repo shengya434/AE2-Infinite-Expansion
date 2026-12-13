@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 装配处理器模块注册表（v0.3 M3，2026-09-04 sensei 决策：不做独立合成单元，
+ * 装配处理器模块注册表（v0.3 M3，2026-09-04 决策：不做独立合成单元，
  * 作为集成 CPU 的拓展模块——贴入集成 CPU 簇即激活该簇的虚拟结算白名单）。
  */
 public final class AssemblerRegistry {

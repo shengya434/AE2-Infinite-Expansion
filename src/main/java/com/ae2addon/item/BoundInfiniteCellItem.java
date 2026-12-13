@@ -21,7 +21,7 @@ import java.util.List;
  * <ul>
  *   <li>只认**一种** key（NBT 绑定的那个），其它一律拒收/不报</li>
  *   <li>该 key **无限存取**：提取永远给得出，存入多少个都收下</li>
- *   <li>绑定**永久**（没有解绑入口，符合 sensei「单物品永久绑定」的口径）</li>
+ *   <li>绑定**永久**（没有解绑入口，符合「单物品永久绑定」的口径）</li>
  * </ul>
  * 存储实现见 {@code com.ae2addon.cell.BoundInfiniteCellInventory}。
  * 设计文档：{@code docs/infinite-essence-cell.md}

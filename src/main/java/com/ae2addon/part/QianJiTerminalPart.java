@@ -75,7 +75,7 @@ public class QianJiTerminalPart extends AEBasePart implements QianJiTerminalHost
     private final ItemStackHandler encodedPatterns =
             QianJiTerminalHandlers.encodedHandler(() -> {
                 savePart();
-                // sensei：**编码槽的样板自动推入千机** —— 编好的千机样板一落进这个槽就自动塞进
+                // 反馈：**编码槽的样板自动推入千机** —— 编好的千机样板一落进这个槽就自动塞进
                 // 一台有空位的千机（槽随即清空）；全网络都满了就留在槽里等玩家处理。
                 // ⚠ 这里必须写 this.encodedPatterns：字段初始化式里用**简单名**引用自己
                 // 是编译期错误（自引用），限定名才是合法的"稍后读取"。

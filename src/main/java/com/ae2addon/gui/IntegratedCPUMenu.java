@@ -61,7 +61,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     /** 客户端：订单 id 列表（与 fullOrders 同序同长；取消时回传 id 而不是行索引，见 2026-09-15 修复） */
     public volatile java.util.List<Integer> fullOrderIds = java.util.List.of();
 
-    // ── 一键成型（2026-09-24 sensei 第 3 阶段）────────────────────────────────
+    // ── 一键成型（2026-09-24 第 3 阶段）────────────────────────────────
     // 构建状态/进度同步给界面：按钮文案与「已放置 N/M」都用它们。
 
     @GuiSync(70)
@@ -88,7 +88,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
         broadcastChanges();
     }
 
-    // ── 一键回收（2026-09-25 sensei）──────────────────────────────────────────
+    // ── 一键回收（2026-09-25）──────────────────────────────────────────
     // 界面按一次 = 变成「确定回收」；3 秒内再按一次才真的拆。
     // 双击判定放在客户端（IntegratedCPUScreen$RecycleButton），这里只负责执行。
 
@@ -103,7 +103,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     @GuiSync(77)
     public boolean recycleFinished;
 
-    // ── 结构形态选择（2026-09-25 sensei 选 A1：界面加形态切换）──────────────
+    // ── 结构形态选择（2026-09-25 选 A1：界面加形态切换）──────────────
     // 决定「一键成型放哪一份结构」：false = 含拓展（31×53×41）、true = 无拓展（27×44×42）。
     // 结构**判定**两份都认（matchAny），这里只管"一键成型放哪份"。
 
@@ -184,7 +184,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
         registerClientAction(ACTION_BUILD_FACING, Integer.class, this::buildFacingServer);
     }
 
-    // ── 急停（2026-09-19 sensei：AE2-VM 超 Long.MAX 会报错，需要强行停工按钮）──
+    // ── 急停（2026-09-19：AE2-VM 超 Long.MAX 会报错，需要强行停工按钮）──
 
     private static final String ACTION_HALT = "halt";
 
@@ -205,10 +205,10 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     }
 
     /**
-     * **强制取消所有订单**（2026-09-19 sensei：急停后左按钮显示「删除」，点它就是强制取消订单）。
+     * **强制取消所有订单**（2026-09-19：急停后左按钮显示「删除」，点它就是强制取消订单）。
      * <p>
      * 做的事：取消我们自己的巨型订单队列 + 取消当前 CPU 簇的任务。
-     * **注意：不清除急停状态** —— 想恢复线程工作请点右侧「恢复」按钮（sensei 定义的两个按钮）。
+     * **注意：不清除急停状态** —— 想恢复线程工作请点右侧「恢复」按钮（既定的两个按钮）。
      */
     public void cancelAllOrders() {
         sendClientAction(ACTION_CANCEL_ALL, 1);
@@ -222,7 +222,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
             // ① 我们自己的巨型订单队列（一次性全下取消；会 cancel 各批次的 CraftingLink）
             cancelled += com.ae2addon.crafting.BatchedCraftingQueue.cancelAll();
             // ② 本机**所有线程**的任务：主簇 + 全部量子分裂 lane
-            //  ⚠ 2026-09-19（sensei：「删除后订单没有全部取消完，仍然会有线程在工作」）：
+            //  ⚠ 2026-09-19（反馈：「删除后订单没有全部取消完，仍然会有线程在工作」）：
             //  原来这里只 `core.getCluster().cancelJob()` —— 只取消主簇，
             //  几十条 lane 上的任务一个都没动。改用 IntegratedCPUBE.cancelAllLanes()。
             if (core != null) {
@@ -300,7 +300,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     /**
      * 服务端处理：setCPU 到目标 lane，原版状态同步机制会自动刷新任务列表。
      * <p>
-     * ⚠ 2026-09-24 sensei：「没办法在量子分裂线程列表内切换线程」—— 根因同 `broadcastChanges`：
+     * ⚠ 2026-09-24：「没办法在量子分裂线程列表内切换线程」—— 根因同 `broadcastChanges`：
      * 这里也是 {@code ownerOf(core.getCluster())}，而我们的结构建不出 AE2 主簇 →
      * `getCluster()` 恒 null → owner 恒 null → **直接 return，点了没反应**。
      * 现在同样回退成 core 自己。
@@ -416,7 +416,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
             setLaneField(6, lanes.size() > 6 ? lanes.get(6) : "");
             setLaneField(7, lanes.size() > 7 ? lanes.get(7) : "");
         } else {
-            // ⚠ 2026-09-24：菜单现在**未成型也能打开**（sensei：界面始终可打开、成型状态放进 GUI）。
+            // ⚠ 2026-09-24 反馈：菜单现在**未成型也能打开**（界面始终可打开、成型状态放进 GUI）。
             // 未成型时 core.getCluster() 为 null、owner 自然为 null —— 必须显式把状态同步成
             // 「未成型 + 0 线程」，否则界面会一直显示上一次的旧值（甚至以为已成型）。
             if (core != null) {

@@ -36,7 +36,7 @@ public class AssemblerMenu extends AbstractContainerMenu {
      *  （否则空窗口会把 core 里已有样板清掉——2026-09-04 吞样板真凶）。 */
     private boolean windowInitialized;
     /** 窗口内容所属页（写回仅限同页——翻页后窗口是旧页残留，写回会把旧页样板
-     *  复制进新页 = 每页样板同步，2026-09-04 23:05 sensei 反馈）。 */
+     *  复制进新页 = 每页样板同步，2026-09-04 23:05 反馈）。 */
     private int windowPage = -1;
 
     // 槽区几何

@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 /**
  * 「放置被阻挡」红色方框位置（服务端 → 客户端，2026-09-24）。
  * <p>
- * 粒子画的框会被方块挡住（sensei 实测：「红色方框无法穿墙显示」），
+ * 粒子画的框会被方块挡住（实测：「红色方框无法穿墙显示」），
  * 所以改成客户端渲染描边（{@code RenderType.lines()} + 关闭深度测试 = 穿墙可见）。
  * 本包只送冲突坐标，客户端在 {@code IntegratedCpuConflictRenderer} 里画。
  */

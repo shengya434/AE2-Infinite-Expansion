@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * AE2 附属模组提供的「额外键型」枚举（mode3「全类型无限」用；2026-10-13 sensei：
+ * AE2 附属模组提供的「额外键型」枚举（mode3「全类型无限」用；2026-10-13：
  * mode3 没覆盖附属存储）。
  * <p>
  * 为什么必须一家一家写：AE2 的 {@code AEKeyType} **没有**「列出本类型全部键」的接口
@@ -25,7 +25,7 @@ import java.util.List;
  *   <li>arseng 源质（Ars Nouveau Source）：{@code gripe._90.arseng.me.key.SourceKey.KEY}（单一键）</li>
  * </ul>
  * ⚠ BloodMagic 的「生命源质」是**流体**，已由 {@code BuiltInRegistries.FLUID} 扫描覆盖，
- * 不在这里重复（2026-10-13 sensei 指出）。
+ * 不在这里重复（2026-10-13 指出）。
  */
 public final class ExtraKeysCompat {
 

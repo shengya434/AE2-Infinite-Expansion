@@ -30,7 +30,7 @@ import net.minecraft.world.item.ItemStack;
  * 已经冻结 —— 实测日志：{@code java.lang.IllegalStateException: Hotkey registration already finalized!}，
  * 异常一抛，**整条登记（地图 put + 顺序表 add）全都没执行**。
  * 这里直接写那两个 public 表，语义与 addTerminal 的后半段一致，只是不注册那个热键
- * （热键只是"按键直接开这个终端"，与 sensei 要的循环切换无关）。
+ * （热键只是"按键直接开这个终端"，与要求的循环切换无关）。
  * <p>
  * ⚠ 这个类只会被 {@link AE2WTLibCompat#isLoaded()} 为真时调用，所以没装 AE2WTLib 不会缺类。
  */
@@ -78,7 +78,7 @@ public final class QianJiWUTRegistrar {
             WUTHandler.terminalNames.add(TERMINAL_NAME);
 
             // ── 升级卡登记（2026-09-22 v276）──────────────────────────────
-            // sensei 报"千机终端卡槽放不进升级卡"的真因：某张卡能不能装由
+            // 报"千机终端卡槽放不进升级卡"的真因：某张卡能不能装由
             // `Upgrades.getMaxInstallable(卡, 终端)` 决定（`UpgradeInventory.getMaxInstalled` 就是查它），
             // 而 AE2WTLib 是在**它自己初始化时**给"当时已知的终端"逐个登记的（UpgradeHelper.addUpgrades()）。
             // 我们的终端是之后才登记进 WUTHandler 的 → 我们这边的上限是默认 0 → 库存直接拒收。

@@ -86,7 +86,7 @@ public abstract class CraftingCpuLogicMixin {
     }
 
     /**
-     * 本网格的**并行上限**（2026-09-17 sensei）：接入集成型CPU → 0（不限）；
+     * 本网格的**并行上限**（2026-09-17）：接入集成型CPU → 0（不限）；
      * 否则 = 网络内并行数总和（{@code QianJiBE.networkParallelSum}）。0 表示不限。
      */
     @Unique
@@ -112,7 +112,7 @@ public abstract class CraftingCpuLogicMixin {
     }
 
     /**
-     * 批量 N 的**起步值**（2026-09-17 sensei：「智能翻倍到该并行能处理的最大量」）。
+     * 批量 N 的**起步值**（2026-09-17：「智能翻倍到该并行能处理的最大量」）。
      * <p>
      * 原来任何新样板都从 1× 起步，逐轮翻倍（1→2→4…）——八千多的并行也要爬十几轮，看着就是「慢」。
      * 现在离线时**直接以网络并行数总和起步**（能一次吃下多少就先试多少；吃不下会被拒收、自动减半收敛）；
@@ -127,7 +127,7 @@ public abstract class CraftingCpuLogicMixin {
     /**
      * 批量经验共享（2026-08-27）：按产物物品共享「同 pattern 已成功翻倍到的 N」。
      * 各 lane 独立 CPU、各自维护 batchNext，新 lane 从 1× 探测起步，翻倍到高 N
-     * 前速度远落后老 lane（sensei 实测 20:05「每个线程发送速度不一致」）。
+     * 前速度远落后老 lane（实测 20:05「每个线程发送速度不一致」）。
      * 新 lane 无本地经验时继承共享经验（clamp 到 65536 起步），随后本地翻倍
      * 继续增长——所有 lane 快速收敛到一致吞吐。key = 产物 AEKey。
      */
@@ -345,7 +345,7 @@ public abstract class CraftingCpuLogicMixin {
      * </pre>
      * 补法：任务值每 1 单位对应「声明产出」份产物（本配方 2 份），
      * 所以吃掉 {@code e} 份产物就少减 {@code e / 每合成产出} 的任务值 ——
-     * 等于让模组多生产 {@code e} 份，净交付回到订单量（sensei 已批准此口径）。
+     * 等于让模组多生产 {@code e} 份，净交付回到订单量（已批准此口径）。
      */
     @Unique
     private long ae2addon$seedEatenCompensation(IPatternDetails pattern) {
@@ -380,7 +380,7 @@ public abstract class CraftingCpuLogicMixin {
     // 批量状态（每个 pattern 的自适应 N）
     // ⚠ 2026-08-21 兼容性修复：原用 IdentityHashMap（对象身份比较），
     // gtlcore 等 mod 环境下 AE2 每次调用可能传入不同实例（equals 相等）→
-    // 查表永远 miss → 批量 N 永远 1（sensei 日志：批量成功0次/平均批量N=1）。
+    // 查表永远 miss → 批量 N 永远 1（日志：批量成功0次/平均批量N=1）。
     // 改 HashMap 按 equals 匹配（pattern 是值对象，equals 可靠）。
     @Unique
     private final Map<appeng.api.stacks.AEKey, Long> ae2addon$batchNext =
@@ -388,7 +388,7 @@ public abstract class CraftingCpuLogicMixin {
     /**
      * 「该样板暂时别翻倍」的**冷却锁**：值 = 锁定到期 tick（0/缺失 = 未锁）。
      * <p>
-     * ⚠ 2026-09-18 sensei 反馈「>4 万下单量卡在正在合成、还伴随轻微卡顿」的根因之一：
+     * ⚠ 2026-09-18 反馈「>4 万下单量卡在正在合成、还伴随轻微卡顿」的根因之一：
      * 原来是**永久布尔锁**（只在新任务开始时清），一次偶发的批量提取失败
      * （库存暂时不足 / crafting storage 一时凑不齐）就把该样板锁死成 1 份/tick，
      * 之后**再也不恢复** —— 4 万的单 = 4 万 tick ≈ 半小时，看起来就是卡住。
@@ -424,7 +424,7 @@ public abstract class CraftingCpuLogicMixin {
     }
 
     /**
-     * 2026-09-17 sensei「A 方案」：本次提取/推送是不是**千机样板**。
+     * 2026-09-17 「A 方案」：本次提取/推送是不是**千机样板**。
      * <p>
      * 批量通道原来只对「我们的集成型CPU」开放（{@code budgetActive}），于是用别的 CPU
      * （如 omni cells 的量子CPU）时，千机样板也只能 1× 走，吃不到并行。
@@ -452,7 +452,7 @@ public abstract class CraftingCpuLogicMixin {
      * ⚠ 2026-09-19：**账本 key 必须用"样板定义"（AEItemKey）而不是 pattern 对象** ——
      * 用对象做 key 时，AE2 每次计划/派发可能给出不同的 pattern 实例，
      * 于是 `delivered.get()` 拿不到旧账 → **每次都被当成首见、基准重置、自记剩余永远等于基准**，
-     * 表现就是 sensei 看到的「自记剩余=0 却还在每批 128 份」。
+     * 表现就是看到的「自记剩余=0 却还在每批 128 份」。
      */
     @Unique
     private final Map<appeng.api.stacks.AEKey, Long> ae2addon$delivered = new HashMap<>();
@@ -545,7 +545,7 @@ public abstract class CraftingCpuLogicMixin {
     /**
      * 任务身份变化检测（**取消订单 / 换单都会触发**）。
      * <p>
-     * ⚠ 2026-09-19（sensei：订单没合完就取消，账本不会重置）：
+     * ⚠ 2026-09-19（反馈：订单没合完就取消，账本不会重置）：
      * 原来只在"job 为 null"时清账，而**取消订单时 job 会换成一个新对象**（不是 null），
      * 于是旧账本被新单沿用。这里在每次提取时对比任务对象的 **identity**，
      * 一旦变了就立刻清账 —— 无论上一单是完成、取消还是被替换。
@@ -669,7 +669,7 @@ public abstract class CraftingCpuLogicMixin {
      * - 无集成型CPU → {@code round(网络并行数 / 20)}（8192 → 410）；至少 1 份
      * - 有集成型CPU → config {@code qianjiSettleCap}（默认 4096）
      * <p>
-     * ⚠ 2026-09-18 sensei 反馈「下大单严重卡顿、集成型CPU 在线时更明显」：
+     * ⚠ 2026-09-18 反馈「下大单严重卡顿、集成型CPU 在线时更明显」：
      * 原口径是「有集成型CPU 就不限」，于是一个 tick 要逐份掷骰结算整个任务量
      * （往往几十万~上千万份）→ 单 tick 卡死。现在**任何情况下都有上限**，
      * 靠分片把工作量摊到多个 tick。逐份掷骰是概率正确性要求，不能改成期望值取巧。
@@ -682,7 +682,7 @@ public abstract class CraftingCpuLogicMixin {
         var grid = cluster == null ? null : cluster.getGrid();
         long parallel = grid == null ? 0L : com.ae2addon.block.QianJiBE.networkParallelSum(grid);
         if (parallel <= 0) {
-            // ⚠ 2026-09-18 晚（sensei：无集成CPU 时合成太快）：原来这里返回 config 上限
+            // ⚠ 2026-09-18 晚（反馈：无集成CPU 时合成太快）：原来这里返回 config 上限
             // （默认 4096）—— 等于"算不出并行数就不限速"，节流会**静默失效**。
             // 改成保守小值（并行未知 = 按最小并行 1 处理），并打一次诊断便于定位。
             if (CraftingCompat.debugLogs && ae2addon$diagCapFallbackTick != ae2addon$flushAllowedTick) {
@@ -702,7 +702,7 @@ public abstract class CraftingCpuLogicMixin {
     private static final long AE2ADDON_CAP_UNKNOWN_PARALLEL = 1L;
 
     /**
-     * **虚拟结算单批**的份数上限（2026-09-19 sensei：「账本每批只能交付 4096」）。
+     * **虚拟结算单批**的份数上限（2026-09-19：「账本每批只能交付 4096」）。
      * <p>
      * 集成型 CPU 下**不再按份数夹批**，返回 {@link Long#MAX_VALUE}。
      * 理由：{@link #ae2addon$qianjiSettleCapPerTick()} 那个上限的注释写的是
@@ -712,12 +712,12 @@ public abstract class CraftingCpuLogicMixin {
      * <ul>
      *   <li>把「翻倍」学到的大 N 一刀砍回 4096（日志实证：`multiplier=4096 → batchNext=8192`
      *       但 `本批 4096 份`）→ 1562.5 万份的单被切成 3800+ 批、6.7 万次结算、20 万行日志；</li>
-     *   <li>与 sensei 早先定的口径冲突：**N 要涨到上限，不要夹**。</li>
+     *   <li>与早先定的口径冲突：**N 要涨到上限，不要夹**。</li>
      * </ul>
      * 真正防卡顿的是「每 tick 结算**调用次数**预算」({@code qianjiSettleCallsPerTick},
      * 默认 512) 与时间片预算：单次结算的成本只跟**物品种类数**有关，跟份数无关。
      * <p>
-     * ⚠ 非集成型 CPU 仍沿用 {@code round(并行/20)}（sensei 明确要求过的节流口径）。
+     * ⚠ 非集成型 CPU 仍沿用 {@code round(并行/20)}（明确要求过的节流口径）。
      * ⚠ 提取侧（{@code clampQianjiBatch}）**不受本方法影响**，仍走原上限 ——
      * 那是为"真实 provider 推送"设计的，不能顺手放开。
      */
@@ -752,7 +752,7 @@ public abstract class CraftingCpuLogicMixin {
 
     // 卡死退避（2026-08-22）：记录「本 tick 内被拒收的 pattern」，
     // 同一 tick 不再重试（机器拒收时每 tick 最多试 1 次，避免烧光时间片预算
-    // 空转——sensei 实测：合成机器缓冲满后 CPU 每 tick 空转 49 次）。
+    // 空转——实测：合成机器缓冲满后 CPU 每 tick 空转 49 次）。
     @Unique
     private IPatternDetails ae2addon$lastStuckPattern;
     @Unique
@@ -801,7 +801,7 @@ public abstract class CraftingCpuLogicMixin {
     // ── 时间片：每 tick 预算 ──
 
     /**
-     * 每 tick 收工前把待回收产物结清（2026-09-19 sensei 实测 bug 的修复）。
+     * 每 tick 收工前把待回收产物结清（2026-09-19 实测 bug 的修复）。
      * <p>
      * ⚠ 为什么不能只靠任务循环的 {@code hasNext} 钩子回收（原来就是这么干的）：
      * 千机虚拟结算会把任务**做到 0 并移除**，任务表一空，AE2 就不再调用
@@ -820,7 +820,7 @@ public abstract class CraftingCpuLogicMixin {
      * AE2 循环里的后续解引用炸掉（那是"结算内立刻回收"不能做的原因）。
      */
     /**
-     * ⚠ 2026-09-27（sensei：自指合成后钻石凭空多出 3.39T）：
+     * ⚠ 2026-09-27（反馈：自指合成后钻石凭空多出 3.39T）：
      * **本实例在提交任务时被 AE2「预提取」进 CPU 合成存储的材料**（key → 量）。
      * <p>
      * 因果链（v343/v344 诊断实测点名）：
@@ -911,7 +911,7 @@ public abstract class CraftingCpuLogicMixin {
                 if (delta > 0) {
                     ae2addon$preExtractedInputs.add(e.getKey(), delta);
                     if (CraftingCompat.debugLogs) {
-                        // ⚠ 2026-09-27 追加诊断（sensei：账对不上 —— 我方清了 3.5T，
+                        // ⚠ 2026-09-27 追加诊断（反馈：账对不上 —— 我方清了 3.5T，
                         // 而网络实际只少了 0.111T）：把「这次预提取**之后**网络里还剩多少」
                         // 也记下来。这一端 + 跑后数据一夹，就能分辨是
                         //   A) 预提取压根没从网络扣（网络余量不降）→ 查 tryExtractInitialItems
@@ -927,7 +927,7 @@ public abstract class CraftingCpuLogicMixin {
                         } catch (Throwable ignored) {
                             netLeft = -1L;
                         }
-                        // ⚠ 2026-09-27 追加（sensei：清了 3.5T 可存储里还剩 3.416T ⇒ 存疑"两份"）：
+                        // ⚠ 2026-09-27 追加（反馈：清了 3.5T 可存储里还剩 3.416T ⇒ 存疑"两份"）：
                         // 打印**实例身份 + 提取前后存储量**，用于分辨两种可能：
                         //   · 两个 lane（两个 CraftingCpuLogic 实例）各预提取了一份 ⇒ 实例哈希不同
                         //   · 同一次 tryExtractInitialItems 内部插了两次，而 before 拍晚了
@@ -1025,7 +1025,7 @@ public abstract class CraftingCpuLogicMixin {
         // 集合会 ConcurrentModificationException。已移到 CraftingServiceMixin 的
         // onServerEndTick HEAD（迭代前，安全）。
         ae2addon$budgetActive = integrated;
-        // ⚠ 2026-09-19（sensei：急停按钮）：打开后**立即停工** ——
+        // ⚠ 2026-09-19（反馈：急停按钮）：打开后**立即停工** ——
         // 把 budgetActive 压成 false，批量通道 / 虚拟结算 / 派发预算全部不再工作，
         // 但不动玩家已下的订单与已提取的材料（只是不再往网络里推/结算）。
         if (com.ae2addon.crafting.CraftingCompat.cpuHalted) {
@@ -1037,7 +1037,7 @@ public abstract class CraftingCpuLogicMixin {
                 // 新任务：重置批量自适应状态 + 清除无限接口的推送归属记录
                 // （材料保留在接口=正常交付；归属只服务于当前任务的取消回退）
                 ae2addon$diagLastJob = currentJob;
-                // ⚠ 2026-09-19（sensei：希望 9T 的单**直接**用 3.4e10 的 N，而不是从 2 爬）：
+                // ⚠ 2026-09-19（反馈：希望 9T 的单**直接**用 3.4e10 的 N，而不是从 2 爬）：
                 // 原来无条件 `batchNext.clear()` → **每单都从 1 重新爬坡**，
                 // 累积经验（sharedBatchExp）虽然记着，却因为 batchNext 被清空而不会被继承。
                 // 现在：清空**之前先把每个样板已爬到的 N 留作新任务的起步值**——
@@ -1181,7 +1181,7 @@ public abstract class CraftingCpuLogicMixin {
             ae2addon$settleStopIteration = false;
             return false;
         }
-        // ── 卡住诊断（2026-09-18，sensei 反馈「>512 的单只合成一部分就卡住」）──
+        // ── 卡住诊断（2026-09-18，反馈「>512 的单只合成一部分就卡住」）──
         // 每秒最多一条：把卡住那一刻的内部数字摊开，别再靠猜。
         ae2addon$diagnoseStuckTask();
         ae2addon$reportFlushCost();
@@ -1248,7 +1248,7 @@ public abstract class CraftingCpuLogicMixin {
             com.ae2addon.debug.TaskValueProbe.track(this);
         } catch (Throwable ignored) {
         }
-        // ⚠ 2026-09-19（sensei：急停按下后仍会推出物品）—— **急停必须是硬门禁**。
+        // ⚠ 2026-09-19（反馈：急停按下后仍会推出物品）—— **急停必须是硬门禁**。
         // 原来急停只把 `budgetActive` 压成 false，但千机样板会落进
         // `qianjiBatch = !budgetActive && isQianJiPattern` 这条分支
         // （第 980 行，本来是为"用别的 CPU 跑千机样板"开的 A 方案）→ **等于把急停绕过去了**，
@@ -1274,7 +1274,7 @@ public abstract class CraftingCpuLogicMixin {
         boolean sameTickSamePattern = ae2addon$lastExtractTick == currentTick
                 && ae2addon$lastExtractPattern != null
                 && ae2addon$lastExtractPattern.equals(patternDetails);
-        // ⚠ 2026-09-19（sensei：N 卡在同一值不翻倍——实测同一 tick 内推送多次）：
+        // ⚠ 2026-09-19（反馈：N 卡在同一值不翻倍——实测同一 tick 内推送多次）：
         // 同 tick 缓存命中的是"用旧 batchNext 提取的那批"。若此刻 batchNext 已经被
         // `onBatchAccepted` 翻倍，**继续用缓存就等于把翻倍吃掉**（N 永远不动）。
         // 判据：缓存的倍数 < 当前 batchNext ⇒ 作废缓存，按新倍数重新提取。
@@ -1307,13 +1307,13 @@ public abstract class CraftingCpuLogicMixin {
             ae2addon$cachedInputsHandedOut = ae2addon$batchCachedInputs;
             return ae2addon$batchCachedInputs;
         }
-        // ⚠ 2026-09-19（sensei：巨型订单还跑不了 / 需解耦虚拟结算的批量）：
+        // ⚠ 2026-09-19（反馈：巨型订单还跑不了 / 需解耦虚拟结算的批量）：
         // **千机样板走虚拟结算时，不再经过批量通道的提取**。
         // 原因：虚拟结算的份数一直被批量通道的 `batchMultiplier` 绑着，
         // 于是"退役批量通道"和"保住性能"互相打架；而且提取与结算是两步、可能错配。
         // 现在把「定批 + 提取」整体交给结算路径（见 ae2addon$virtualSettle）。
         //
-        // ⚠ 2026-09-19（sensei：「卡计划合成」）—— 这里**绝不能返回 null**！
+        // ⚠ 2026-09-19（反馈：「卡计划合成」）—— 这里**绝不能返回 null**！
         //
         // 字节码取证（AE2 15.4.10 `CraftingCpuLogic.executeCrafting`，javap 偏移）：
         //   125: extractPatternInputs(...) → astore 12
@@ -1359,7 +1359,7 @@ public abstract class CraftingCpuLogicMixin {
                     ae2addon$budgetActive);
         }
         // ⚠ 2026-09-18 晚：**本单第一次提取时的任务值**（这条挂在已证明会执行的路径上）。
-        // sensei 下单 40000（1粉→1锭）却产出 4195328，需要判定任务值本身是多少。
+        // 下单 40000（1粉→1锭）却产出 4195328，需要判定任务值本身是多少。
         // 每单只打一次：靠"上次记录的任务值"与"当前值"判断是否换了新单。
         if (patternDetails != null) {
             long seen = ae2addon$getTaskValue(patternDetails);
@@ -1382,7 +1382,7 @@ public abstract class CraftingCpuLogicMixin {
                 AE2Addon.LOGGER.info("{}", sb);
             }
         }
-        // ⚠ 2026-09-18 晚（sensei：插入量 = 期望 + 8194，正好多一批）：**残值必须夹住**。
+        // ⚠ 2026-09-18 晚（反馈：插入量 = 期望 + 8194，正好多一批）：**残值必须夹住**。
         // taskRemaining 是"本批还能做多少"，而 n = min(batchNext, taskRemaining) 本应天然夹住。
         // 为防任何路径（缓存命中/共享经验/限流）绕过这一步，这里统一再夹一次，并打权威日志。
         if (patternDetails != null) {
@@ -1395,7 +1395,7 @@ public abstract class CraftingCpuLogicMixin {
                         ae2addon$getBatchMultiplier(patternDetails), residual, beforeClamp);
             }
         }
-        // 2026-09-17 sensei「A 方案」：批量通道对「我们的集成CPU」或「千机样板」开放 ——
+        // 2026-09-17 「A 方案」：批量通道对「我们的集成CPU」或「千机样板」开放 ——
         // 用其它 CPU（如 omni cells 的量子CPU）跑千机样板时，也要能吃到网络并行数的批量。
         ae2addon$qianjiBatch = !ae2addon$budgetActive && ae2addon$isQianJiPattern(patternDetails);
         if ((!ae2addon$budgetActive && !ae2addon$qianjiBatch)
@@ -1410,7 +1410,7 @@ public abstract class CraftingCpuLogicMixin {
         if (taskRemaining <= 1) {
             ae2addon$diagTaskValueFallback++;
         }
-        // ⚠ 2026-09-18/19（sensei：40000 的单做出 40970，末批该 7224 却做 8194）：
+        // ⚠ 2026-09-18/19（反馈：40000 的单做出 40970，末批该 7224 却做 8194）：
         // **自记剩余是唯一权威**：
         //   · ≤ 0 → 本单已交付够，停止提取（否则会被 AE2 那个读不准的值带偏，无限多给）
         //   · > 0 → 直接夹住本批份数（末批自然只做残值）
@@ -1454,7 +1454,7 @@ public abstract class CraftingCpuLogicMixin {
         } else if (ae2addon$isCraftingPattern(patternDetails)) {
             // 2026-08-22：合成族样板（合成/切石/锻造，MA 执行族）强制 1× 推送。
             // 真实合成机器按单次配方执行，N× ScaledPattern 输入会导致拒收/错乱
-            // （sensei 实测：AECraftingPattern 单 tick 206 次拒收、任务卡 1、CPU
+            // （实测：AECraftingPattern 单 tick 206 次拒收、任务卡 1、CPU
             // 永久 busy）。处理样板（AEProcessingPattern）保留批量推送。
             if (ae2addon$virtualSettleActive(patternDetails)) {
                 ae2addon$diagBranchCraftVirtual++;   // ★ 分支取证：合成族 + 虚拟结算
@@ -1475,7 +1475,7 @@ public abstract class CraftingCpuLogicMixin {
                         // ⚠ 关键：本批实际提取的份数变了，批量上下文必须跟着变。
                         // 否则结算侧读到的是"想提取的"大 N（没被夹过的 batchNext），
                         // 就会结算出多于真实材料的产物 → waitingFor 永远差 N → 只合成一部分就卡死
-                        // （sensei 2026-09-18 实测：下单量越大越容易复现）。
+                        // （2026-09-18 实测：下单量越大越容易复现）。
                         ae2addon$batchMultiplier = n;
                         if (com.ae2addon.crafting.CraftingCompat.debugLogs && !ae2addon$settleLimitReached) {
                             com.ae2addon.AE2Addon.LOGGER.info(
@@ -1526,11 +1526,11 @@ public abstract class CraftingCpuLogicMixin {
             //   这就是"退役批量通道"要动的那一层；若这段计数在实机恒为 0，则它没被走。
             ae2addon$diagBranchRamp++;
         }
-        // ⚠ 2026-09-18 晚（sensei：产物比下单量多，且随下单量增大而增大）：
+        // ⚠ 2026-09-18 晚（反馈：产物比下单量多，且随下单量增大而增大）：
         // **把「本批实际提取份数」收敛成唯一权威来源**。结算侧只认 settleBatchN，
         // 不再读"想提取的" batchMultiplier —— 后者在限流/回退/缓存命中时会与真实提取量脱节。
         //
-        // ⚠ 末批（sensei：40970 = 5×8194）额外用**最新残值**夹死：
+        // ⚠ 末批（反馈：40970 = 5×8194）额外用**最新残值**夹死：
         // 末批特征是"残值 < batchNext"，任何"整批"口径都会多出 (batchNext − 残值)。
         long residualNow = ae2addon$getTaskValue(patternDetails);
         if (residualNow > 0 && n > residualNow) {
@@ -1541,7 +1541,7 @@ public abstract class CraftingCpuLogicMixin {
             n = residualNow;
         }
         ae2addon$settleBatchN = n;
-        // ⚠ 2026-09-19（sensei：N 应该逐轮翻倍，实测卡在同一值不动）：
+        // ⚠ 2026-09-19（反馈：N 应该逐轮翻倍，实测卡在同一值不动）：
         // 这里原来无条件 `batchMultiplier = n`，而 n 是**本批开始前读到的旧 batchNext**，
         // 于是把 `onBatchAccepted` 刚写好的翻倍值**当场踩掉** →
         // 下一批又读到旧的 n ⇒ 表现为"N 一直不动 / 只在换单时才涨"。
@@ -1567,7 +1567,7 @@ public abstract class CraftingCpuLogicMixin {
                     n, taskRemaining, ae2addon$getBatchMultiplier(patternDetails), residualNow,
                     ae2addon$selfRemaining(patternDetails, ae2addon$getTaskValue(patternDetails)));
         }
-        // ⚠ 2026-09-19（sensei：N 最大只到 128）：把"决定 N 上限的三个值"直接打出来，
+        // ⚠ 2026-09-19（反馈：N 最大只到 128）：把"决定 N 上限的三个值"直接打出来，
         // 不再靠推算 —— 并行上限 / config 上限 / 有效上限。
         if (ae2addon$diagCapLogged != ae2addon$flushAllowedTick) {
             ae2addon$diagCapLogged = ae2addon$flushAllowedTick;
@@ -1662,7 +1662,7 @@ public abstract class CraftingCpuLogicMixin {
     }
 
     /**
-     * ★ 2026-09-27 核心修复（sensei：自指单跑完钻石凭空多出 3.4669e12 ≈ 一整轮输入量）。
+     * ★ 2026-09-27 核心修复（反馈：自指单跑完钻石凭空多出 3.4669e12 ≈ 一整轮输入量）。
      * <p>
      * AE2 {@code CraftingCpuHelper.extractPatternInputs} 的契约（javap 实测）：
      * <pre>
@@ -1721,7 +1721,7 @@ public abstract class CraftingCpuLogicMixin {
      */
     @Unique
     private static boolean ae2addon$isCraftingPattern(IPatternDetails pattern) {
-        // 合成族（MA 可执行、可虚拟结算）：合成/切石机/锻造台样板（2026-09-04 sensei：
+        // 合成族（MA 可执行、可虚拟结算）：合成/切石机/锻造台样板（2026-09-04：
         // 切石/锻造的虚拟兼容也要做）；处理样板 AEProcessingPattern 不在族内。
         // 按类名判断（不引用具体类，兼容 AE2 民间重置版/gtlcore 改名）。
         if (pattern == null) {
@@ -1850,7 +1850,7 @@ public abstract class CraftingCpuLogicMixin {
 
     /**
      * 任务取消钩子（CraftingCPUCluster.cancelJob → CraftingCpuLogic.cancel）：
-     * 通知无限接口把该簇推送的未喂出材料回退网络（2026-08-28 sensei 需求）。
+     * 通知无限接口把该簇推送的未喂出材料回退网络（2026-08-28 需求）。
      */
     @Inject(method = "cancel", at = @At("HEAD"), require = 0)
     private void ae2addon$onCraftingCancelled(CallbackInfo callback) {
@@ -1886,7 +1886,7 @@ public abstract class CraftingCpuLogicMixin {
     private boolean ae2addon$pushBatch(ICraftingProvider provider,
             IPatternDetails patternDetails, KeyCounter[] inputs) {
         ae2addon$diagPushCalls++;
-        // ⚠ 2026-09-19（sensei：急停后仍会推出物品）：急停是**硬门禁** ——
+        // ⚠ 2026-09-19（反馈：急停后仍会推出物品）：急停是**硬门禁** ——
         // 既不许虚拟结算，也不许真实派发（返回 false = provider 拒收，AE2 正常退避，
         // 材料不会丢，恢复后照常）。
         if (com.ae2addon.crafting.CraftingCompat.cpuHalted) {
@@ -1903,7 +1903,7 @@ public abstract class CraftingCpuLogicMixin {
             // 现在：按"本批实际结算份数"记账 + 任务值补减（**所有虚拟结算，不只千机**）。
             long settledBatches = ae2addon$virtualSettle(patternDetails);
             if (settledBatches > 0 && patternDetails != null) {
-                // ⚠ 2026-09-26 修复（sensei：样板合成链中间产物在任务完成后莫名在网络中多出）：
+                // ⚠ 2026-09-26 修复（反馈：样板合成链中间产物在任务完成后莫名在网络中多出）：
                 // 下面这两句原来被 `isQianJiPattern` 挡着，**只对千机样板生效**，普通合成样板
                 // （装配处理器）完全不记账，于是：
                 //   · noteDelivered 不累加 → selfRemaining(= base - delivered) 恒等于首见任务值
@@ -1911,11 +1911,11 @@ public abstract class CraftingCpuLogicMixin {
                 //   · decrementTaskValue 不补减 → AE2 每 tick 只减 1，而本批实际交付了 settledN 份
                 //   ⇒ 每 tick 全量提取 + 全量结算，AE2 侧却只记 1 份 ⇒ 滚雪球。
                 //   实测轨迹：8.1e9 → 5.9e12 → … → 2.48e18 个圆石；多出的中间产物在任务结束时
-                //   被 finishJob → storeItems() 一股脑倒进网络 —— 就是 sensei 看到的「莫名多出」。
+                //   被 finishJob → storeItems() 一股脑倒进网络 —— 就是看到的「莫名多出」。
                 // 现在所有虚拟结算都记账 + 补减。decrementTaskValue 内部有
                 // `current > amount ? current - amount : 0` 保护，不会把任务值做成负数。
                 ae2addon$noteDelivered(patternDetails, settledBatches); // 自己记账已交付
-                // ★ 2026-09-27（sensei：净交付 = 订单量）：把「真实被合成吃掉的产物」
+                // ★ 2026-09-27（反馈：净交付 = 订单量）：把「真实被合成吃掉的产物」
                 //   折成任务值**少减**，模组就会多生产同样多 —— 否则自指配方里被自己吃掉
                 //   的那份（实测 2,145,384,446 / 1e12 单）会让净交付比订单少。
                 long eatenComp = ae2addon$seedEatenCompensation(patternDetails);
@@ -1925,7 +1925,7 @@ public abstract class CraftingCpuLogicMixin {
                     var scaleKey = ae2addon$batchKey(patternDetails);
                     if (scaleKey != null) {
                         // ⚠ 2026-09-19：爬坡上限改用"结算单批上限"（集成CPU = 不夹），
-                        // 否则 scale 会被 4096 钉死，永远学不到更大的批（sensei 报的问题）
+                        // 否则 scale 会被 4096 钉死，永远学不到更大的批（报的问题）
                         long cap = ae2addon$qianjiSettleBatchCeiling();
                         long cur = ae2addon$settleScale.getOrDefault(scaleKey, 1L);
                         long next = (cur > cap / 2) ? cap : cur * 2;
@@ -1968,7 +1968,7 @@ public abstract class CraftingCpuLogicMixin {
                 com.ae2addon.crafting.CraftingCompat.currentPushingCluster = null;
             }
             if (CraftingCompat.debugLogs) {
-                // 节流：push 高频，全量打印掉刻（sensei 实测 20:00）。每 200 次打一条。
+                // 节流：push 高频，全量打印掉刻（实测 20:00）。每 200 次打一条。
                 if ((++ae2addon$diagPushCalls & 0xFF) == 0) {
                     com.ae2addon.AE2Addon.LOGGER.info(
                             "[ae2addon][debug] pushBatch(1x): provider={} pattern={} 接受={} batchActive={} (节流)",
@@ -2007,7 +2007,7 @@ public abstract class CraftingCpuLogicMixin {
 
         if (CraftingCompat.debugLogs) {
             // 节流：push 高频（32 lane × 每 tick 多次），全量打印掉刻
-            //（sensei 实测 20:00：开 debug 日志游戏掉刻）。每 200 次打一条。
+            //（实测 20:00：开 debug 日志游戏掉刻）。每 200 次打一条。
             if ((++ae2addon$diagPushCalls & 0xFF) == 0) {
                 com.ae2addon.AE2Addon.LOGGER.info(
                         "[ae2addon][debug] pushBatch: provider={} pattern={} N={} 接受={} (节流)",
@@ -2072,12 +2072,12 @@ public abstract class CraftingCpuLogicMixin {
         if (patternDetails == null) {
             return false;
         }
-        // 2026-09-18（sensei）：**千机样板由插了该样板的那台千机结算**。
+        // 2026-09-18：**千机样板由插了该样板的那台千机结算**。
         // 注意这条要在「合成族」判定之前——千机样板不一定登记成 MA 可执行的合成族。
         if (ae2addon$isQianJiPattern(patternDetails)) {
             boolean hasOwner = com.ae2addon.block.QianJiBE.settleOwner(patternDetails) != null;
             if (CraftingCompat.debugLogs) {
-                // ⚠ 2026-09-19（sensei 两次反馈刷屏，分两步才治好）：
+                // ⚠ 2026-09-19（两次反馈刷屏，分两步才治好）：
                 //   ① 节流原来是**每实例一份** —— 集成 CPU 64 条量子分裂线程 = 64 个
                 //      CraftingCpuLogic 实例 → 64 × 20tps = **1280 行/秒**（实测 4 分钟 4 万行）。
                 //   ② 改成跨实例全局节流后降到 20 行/秒（每 tick 一行），照样是"一直打 log"。
@@ -2159,14 +2159,14 @@ public abstract class CraftingCpuLogicMixin {
      */
     @Unique
     private long ae2addon$virtualSettle(IPatternDetails patternDetails) {
-        // ⚠ 2026-09-19（sensei：急停后仍会推出物品）：急停是**硬门禁**。
+        // ⚠ 2026-09-19（反馈：急停后仍会推出物品）：急停是**硬门禁**。
         // 双保险：除了 extractBatch 顶部的拦截，这里再挡一次（结算才是真正产出产物的地方）。
         if (com.ae2addon.crafting.CraftingCompat.cpuHalted) {
             return 0L;
         }
         // 本批的记账台账清零：结算后要用它算 waitingFor 差额（副产物/精华/倍数放大的部分）
         ae2addon$creditedThisSettle = new KeyCounter();
-        // ⚠ 2026-09-18 修数字错配（sensei 反馈「CPU 内订单莫名变大 + 卡住不动」）：
+        // ⚠ 2026-09-18 修数字错配（反馈「CPU 内订单莫名变大 + 卡住不动」）：
         // **结算的份数必须等于提取的份数**。提取侧被限流夹过 N，如果这里还按
         // batchMultiplier（未夹的、会无限翻倍的值）结算，就会出现两种事故：
         //   ① 结算多了 → waitingFor 记账超过真实产物 → 任务永远差 N → 卡死
@@ -2183,7 +2183,7 @@ public abstract class CraftingCpuLogicMixin {
                         && ae2addon$batchMultiplier > 0
                         ? ae2addon$batchMultiplier
                         : 1L);
-        // ⚠ 2026-09-19 关键修复（sensei：同一 tick 交付 5 批、提取日志只 2 条）：
+        // ⚠ 2026-09-19 关键修复（反馈：同一 tick 交付 5 批、提取日志只 2 条）：
         // AE2 的循环会**在同一 tick 内重复推送**同一样板，而提取走"同 tick 缓存"提前返回，
         // 于是结算在后续几轮里读到的仍是**缓存批次**的份数（8194），自记剩余（7224）根本没参与
         // → 末批照样按整批给，多出 970。
@@ -2222,7 +2222,7 @@ public abstract class CraftingCpuLogicMixin {
             try {
                 scaled = new ScaledPattern(patternDetails, right);
             } catch (RuntimeException overflow) {
-                // ⚠ 2026-09-19（sensei：Long.MAX 下单量 × 64 产出的样板会不会溢出）：
+                // ⚠ 2026-09-19（反馈：Long.MAX 下单量 × 64 产出的样板会不会溢出）：
                 // `ScaledPattern` 用三处 `Math.multiplyExact`（输出量 / 输入乘数 / 输入量）
                 // 主动抛 ArithmeticException，**不会静默回绕**——这点它是可靠的。
                 // 但光"不结算"会变成每 tick 都失败、订单永久卡住 ⇒ **必须降级重试**：
@@ -2244,7 +2244,7 @@ public abstract class CraftingCpuLogicMixin {
                 // 材料不足 or 内部溢出：同样降级，避免死循环卡在同一档
                 long fallback = Math.max(1L, right / 2);
                 ae2addon$settleScale.put(ae2addon$batchKey(patternDetails), fallback);
-                // ⚠ 2026-09-19（sensei：化学品千机配方卡住）：这条以前是**静默**的，
+                // ⚠ 2026-09-19（反馈：化学品千机配方卡住）：这条以前是**静默**的，
                 // 而"提取失败"正是卡住的高频原因（材料/类型不支持/库存空）
                 if (CraftingCompat.debugLogs && ae2addon$logHot()) {
                     AE2Addon.LOGGER.info(
@@ -2305,7 +2305,7 @@ public abstract class CraftingCpuLogicMixin {
                     pending.add(stack.what(), stack.amount());
                     settledAny = true;
                 }
-                // ⚠ 2026-09-19 修两处记账 bug（sensei：无限精华那条线暴露出来的）：
+                // ⚠ 2026-09-19 修两处记账 bug（反馈：无限精华那条线暴露出来的）：
                 //
                 // ① **删掉原先"再遍历 byproductLog 加一遍"的循环**：
                 //    `outcome.stacks()` 里已经含概率产出（roll 把命中量 merge 进了 acc），
@@ -2340,7 +2340,7 @@ public abstract class CraftingCpuLogicMixin {
                 }
             }
             if (!settledAny) {
-                // ⚠ 2026-09-19（sensei：化学品千机配方卡住）：这条以前也是静默的
+                // ⚠ 2026-09-19（反馈：化学品千机配方卡住）：这条以前也是静默的
                 if (CraftingCompat.debugLogs && ae2addon$logHot()) {
                     AE2Addon.LOGGER.info(
                             "[ae2addon][结算] 结算无产物（qianjiOwner={} outputs={}）→ 本批不计账；pattern={}",
@@ -2387,7 +2387,7 @@ public abstract class CraftingCpuLogicMixin {
         for (var e : pending) {
             if (e != null && e.getLongValue() > 0) totalAmount += e.getLongValue();
         }
-        // ⚠ 2026-09-19 诊断（sensei 实测：「精华追加了、waitingFor 也补了，但回收实收 0」）：
+        // ⚠ 2026-09-19 诊断（实测：「精华追加了、waitingFor 也补了，但回收实收 0」）：
         // 把"回收前这一刻的真相"摊开 —— 任务身份（对象 hashCode，看是不是换了 job）、
         // waitingFor 的真实内容、待回收内容。三者一对就能判断是"记到别的 job 上了"
         // 还是"key 不相等"还是"根本没记进去"。
@@ -2403,7 +2403,7 @@ public abstract class CraftingCpuLogicMixin {
             var logic = cluster.craftingLogic;
             var grid = cluster.getGrid();
             var networkStorage = grid == null ? null : grid.getStorageService().getInventory();
-            // ⚠ 2026-09-19（sensei 实测「精华 期望1 实收0」的第二层原因）：**分发顺序**。
+            // ⚠ 2026-09-19（实测「精华期望1 实收0」的第二层原因）：**分发顺序**。
             // 根产物的 insert 会走 CraftingLink 交割 → remainingAmount 归零 → **finishJob → job 置 null**；
             // 同一批里排在它后面的非根产物再 insert 时，AE2 第一行就是
             // `if (job == null) return 0`（javap 偏移 4-12）⇒ **直接丢弃**。
@@ -2429,7 +2429,7 @@ public abstract class CraftingCpuLogicMixin {
                 // （此时网络还没产物 → requester 提取 0 → 拿不到）+ remainingAmount 归零 +
                 // finishJob。顺序关键（2026-09-04 修复：先入网再账务会让 requester 把
                 // 刚入网的 root 提走——终端请求塞玩家背包、巨型量无处放 → 产物消失网络归零；
-                // sensei 语义：产物注入网络，requester 只是发起方）
+                // 语义：产物注入网络，requester 只是发起方）
                 long creditedToCpu = logic.insert(key, amount, appeng.api.config.Actionable.MODULATE);
                 // ⚠ 2026-09-19 新增核对（今天栽在"静默丢弃"上太多次）：
                 // AE2 的 `insert` 语义是 `amount = min(amount, waitingFor 里的期待量)`，
@@ -2450,7 +2450,7 @@ public abstract class CraftingCpuLogicMixin {
                 //    - 普通任务：root 物理入网（账务后：link 已完成，产物留在网络）
                 if (isRoot && networkStorage != null) {
                     if (selfRef) {
-                        // ⚠ 2026-09-27 修复（sensei：自指下单数较大时，返回网络的数量不精确）：
+                        // ⚠ 2026-09-27 修复（反馈：自指下单数较大时，返回网络的数量不精确）：
                         // `logic.insert` 对根产物会走 CraftingLink 交割（→ BatchedRequester 真把产物
                         // 插进 ME 网络），而这里又**全额**回流 crafting storage 当种子
                         // ⇒ 同一份 root 被记两遍：种子虚多 → 滚雪球更快 → 大额单产出超过下单量。
@@ -2496,7 +2496,7 @@ public abstract class CraftingCpuLogicMixin {
                             }
                         }
                     } else {
-                        // ⚠ 2026-09-26 修复（sensei：下 2 次单，网络里出了 4 倍产物）：
+                        // ⚠ 2026-09-26 修复（反馈：下 2 次单，网络里出了 4 倍产物）：
                         // `CraftingCpuLogic.insert` 对**根产物**走的是
                         //   `job.link.insert(what, amount, mode)`  → CraftingLink 交割
                         //   → `requester.insertCraftedItems(...)`
@@ -2534,7 +2534,7 @@ public abstract class CraftingCpuLogicMixin {
                         }
                         // ⚠ 2026-09-19 注释保留：根产物的 `insert` 返回的是 **CraftingLink 收了多少**，
                         // 而这个设计里"产物物理入网、requester 再去网络里取"本来就是正常路径
-                        // （sensei 语义：产物注入网络）⇒ link 收 0 **不代表**出错（那种情况上面会全额兜底入网）。
+                        // （语义：产物注入网络）⇒ link 收 0 **不代表**出错（那种情况上面会全额兜底入网）。
                         // 只在**任务已经没了**（取消/结束）时才值得报警。
                         if (creditedToCpu <= 0 && ae2addon$getJob() == null && CraftingCompat.debugLogs) {
                             AE2Addon.LOGGER.warn(
@@ -2576,7 +2576,7 @@ public abstract class CraftingCpuLogicMixin {
 
     @Unique
     private boolean ae2addon$flushPendingSettleOncePerTick() {
-        // ⚠ 2026-09-19（sensei：急停后仍会推出物品）：**待回收产物也要按住**。
+        // ⚠ 2026-09-19（反馈：急停后仍会推出物品）：**待回收产物也要按住**。
         // 急停前已经结算出来、排在 pendingSettle 里的产物，原来下一 tick 就会被
         // `insert` 注入网络 —— 那正是"按了急停还在出物品"的另一条路。
         // 现在急停期间不回收（产物留在待回收表里，点「恢复」后立刻正常注入，不会丢）。
@@ -2762,7 +2762,7 @@ public abstract class CraftingCpuLogicMixin {
     private boolean ae2addon$taskSnapshotDone;
 
     /**
-     * 任务状态诊断（2026-09-18）：sensei 反馈「下单量 >512 时只合成一部分就卡住」。
+     * 任务状态诊断（2026-09-18）：反馈「下单量 >512 时只合成一部分就卡住」。
      * <p>
      * 把卡住那一刻的内部数字全部摊开：任务值、批量倍数、本批实际提取份数、
      * 待回收产物、以及 job 里登记的各产物期待量（waitingFor）。
@@ -2782,7 +2782,7 @@ public abstract class CraftingCpuLogicMixin {
         try {
             var job = ae2addon$getJob();
             // ⚠ 2026-09-18 晚：**任务值开始快照**。
-            // sensei 实测「下单 40000（1粉转1锭）→ 实际产出 4195328 = 512 × 8194」，
+            // 实测「下单 40000（1粉转1锭）→ 实际产出 4195328 = 512 × 8194」，
             // 说明 CPU 里登记的任务值本身就不是 40000。AE2 的任务循环是"该做多少就做多少"，
             // 所以产出偏多的**源头在任务值**，不在结算。这条日志用来抓"第一次看到任务值时它是多少"。
             if (job != null && !ae2addon$taskSnapshotDone) {
@@ -2862,7 +2862,7 @@ public abstract class CraftingCpuLogicMixin {
     /**
      * 把「本批实际要交付的量」补齐进 {@code job.waitingFor}。
      * <p>
-     * ⚠ 2026-09-19（sensei：无限精华 / 副产物）：AE2 的 `insert` 是
+     * ⚠ 2026-09-19（反馈：无限精华 / 副产物）：AE2 的 `insert` 是
      * {@code waiting = waitingFor.extract(key, amount, SIMULATE); if (waiting <= 0) return 0;}
      * —— 期待量不足时**多出来的部分被静默丢弃**（且我们的 flush 不看返回值）。
      * 而 `QianJiPatternDetails.getOutputs()` 只有主产物，副产物与精华都不在其中，
@@ -2943,7 +2943,7 @@ public abstract class CraftingCpuLogicMixin {
      * 取 {@code job.waitingFor}（{@code ExecutingCraftingJob} 的**包级私有**字段，
      * 真实类型是 {@code appeng.crafting.inv.ListCraftingInventory}）。
      * <p>
-     * ⚠ 2026-09-19 踩坑（sensei：「任务还挂着，产物就返回了」）：原来这里判的是
+     * ⚠ 2026-09-19 踩坑（反馈：「任务还挂着，产物就返回了」）：原来这里判的是
      * {@code instanceof KeyCounter} —— 但 {@code ListCraftingInventory} **不继承**
      * KeyCounter（它只是持有 `public final KeyCounter list`）→ instanceof 恒 false
      * → 记账静默失败 → 根产物入不了账 → AE2 的 {@code CraftingCpuLogic.insert}
@@ -3032,7 +3032,7 @@ public abstract class CraftingCpuLogicMixin {
         if (value != null) {
             return value;
         }
-        // ⚠ 2026-09-19（sensei：大订单应**直接**用已累积的大 N，而不是从 2 爬）：
+        // ⚠ 2026-09-19（反馈：大订单应**直接**用已累积的大 N，而不是从 2 爬）：
         // 新任务开始时把上一单爬到的 N 记进了 pendingSeed，这里**优先消费它**，
         // 让"学到的批量规模"跨订单生效。
         var seedKey = ae2addon$batchKey(pattern);
@@ -3063,14 +3063,14 @@ public abstract class CraftingCpuLogicMixin {
                 return Math.min(exp, ae2addon$sharedExpCap());
             }
         }
-        // 没有任何经验 → 以并行数起步（2026-09-17 sensei：别再慢慢爬了）
+        // 没有任何经验 → 以并行数起步（2026-09-17：别再慢慢爬了）
         return ae2addon$seedBatchMultiplier();
     }
 
     /**
      * 新任务开始：把"每个样板已爬到的 N"留作起步种子，再清空。
      * <p>
-     * ⚠ 2026-09-19（sensei：希望 9T 的单直接就用 3.4e10 的 N）：原来直接 `clear()`，
+     * ⚠ 2026-09-19（反馈：希望 9T 的单直接就用 3.4e10 的 N）：原来直接 `clear()`，
      * 于是每单都从 1 重爬。这里把旧值记进 {@code pendingSeed}，首个读取时作为起步值，
      * 让"已经学到的批量规模"跨订单保留。
      */
@@ -3131,7 +3131,7 @@ public abstract class CraftingCpuLogicMixin {
         // 正常翻倍（1→2→4…），配合种子回流翻倍实现指数滚雪球。共享经验对增殖
         // 也适用：新 lane 继承 N 后种子不足会自然回退收敛（提取失败减半）。
         long maxMult = ae2addon$effectiveBatchMax();
-        // ⚠ 2026-09-19 sensei 澄清：**N 涨到上限是预期行为，不要限住它**。
+        // ⚠ 2026-09-19 澄清：**N 涨到上限是预期行为，不要限住它**。
         // 集成CPU 在线时"并行不限"⇒ effectiveBatchMax = config(Long.MAX_VALUE)，
         // 于是 N 一路翻倍到极大值——这正是"无限接收方一次吃完"想要的效果；
         // 每 tick 的实际工作量由 `qianjiSettleCap`（份数）与
@@ -3140,7 +3140,7 @@ public abstract class CraftingCpuLogicMixin {
                 ? maxMult
                 : multiplier * 2;
         ae2addon$batchNext.put(ae2addon$batchKey(pattern), Math.max(1L, doubled));
-        // ⚠ 2026-09-19（sensei：集成CPU 下同一单内 N 不翻倍，只有"下一单"才变）：
+        // ⚠ 2026-09-19（反馈：集成CPU 下同一单内 N 不翻倍，只有"下一单"才变）：
         // 把翻倍前后的值与上限一起打出来，直接判定是"没翻倍"还是"被上限按住"。
         if (CraftingCompat.debugLogs && ae2addon$logHot()) {
             AE2Addon.LOGGER.info(

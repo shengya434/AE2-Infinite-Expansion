@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.fml.ModList;
 
 /**
- * Mekanism + Applied Mekanistics 可选集成门面（2026-08-28 sensei 需求：气体）。
+ * Mekanism + Applied Mekanistics 可选集成门面（2026-08-28 需求：气体）。
  * <p>
  * ⚠️ 本门面类被无 Mekanism 环境高频调用（每 tick isFeedable 判断），必须保证
  * **类可无依赖加载**：字段类型/方法签名/方法体一律不得引用 mekanism/appmek 类

@@ -14,9 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 「无用之物」（useless_mod）高级合金炉配方兼容（2026-09-17 sensei 清单）。
+ * 「无用之物」（useless_mod）高级合金炉配方兼容（2026-09-17 清单）。
  * <p>
- * sensei 的原话：「材料输入数量错误，全为 1，流体输入不检测」—— 读字节码后都对上了：
+ * 的原话：「材料输入数量错误，全为 1，流体输入不检测」—— 读字节码后都对上了：
  * <pre>
  *   inputItems      List&lt;Ingredient&gt;   ← 原料
  *   inputItemCounts List&lt;Long&gt;         ← **跟原料平行的数量表**（不读它当然全按 1 算）
@@ -90,7 +90,7 @@ public final class UselessModCompat {
     }
 
     /**
-     * 催化剂 + 模具（2026-09-17 sensei 定调：按锭的种类分三种处理）。
+     * 催化剂 + 模具（2026-09-17 定调：按锭的种类分三种处理）。
      * <p>
      * 背景：万象合金炉里催化剂的作用是**给机器加并行度**；而千机天生无限并行，
      * 玩家为它花掉的锭换不来任何提升 —— 体验上纯亏。所以：
@@ -174,7 +174,7 @@ public final class UselessModCompat {
 
     /**
      * 催化剂里的物品是否**也**是该配方的输入/输出物：
-     * 是的话它已经按物料记过，不再当催化剂重复记（对应 sensei 那句「除非其为输入或输出物」）。
+     * 是的话它已经按物料记过，不再当催化剂重复记（对应那句话「除非其为输入或输出物」）。
      */
     private static boolean isAlsoMaterial(Recipe<?> recipe, Ingredient catalyst) {
         var wanted = new java.util.HashSet<net.minecraft.world.item.Item>();

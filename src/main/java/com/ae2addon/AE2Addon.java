@@ -72,7 +72,7 @@ public class AE2Addon {
      * 而 AE2 只在 {@code InitGridLinkables} 里给 {@code ae2:wireless_terminal} 与
      * {@code ae2:wireless_crafting_terminal} 各注册了一份。
      * 我们的物品虽然**继承**了 {@code WirelessTerminalItem}，但**不会自动继承这份登记** →
-     * 表现就是 sensei 报的"放不进无线访问点的链接槽位"（顺带也永远绑不上访问点）。
+     * 表现就是反馈的"放不进无线访问点的链接槽位"（顺带也永远绑不上访问点）。
      * 这里补上登记，处理器直接用 AE2 自己那份（{@code canLink} 判 instanceof，
      * {@code link} 写 {@code accessPoint} NBT —— 与 AE2 无线终端完全一致）。
      */
@@ -349,7 +349,7 @@ public class AE2Addon {
         // 测试指令：/ae2essence 造「无限 xxx 精华 / 元件」（2026-09-19 无限元件体系）
         MinecraftForge.EVENT_BUS.register(com.ae2addon.command.EssenceCommand.class);
         MinecraftForge.EVENT_BUS.register(com.ae2addon.crafting.BatchedCraftingQueue.class);
-        // 爆炸配方：东西扔地上炸一下 → 产物（2026-09-19 sensei 方案 A；
+        // 爆炸配方：东西扔地上炸一下 → 产物（2026-09-19 方案 A；
         // AE2 原生 ae2:transform 不支持数量，见 ExplosionRecipe 类注释）
         MinecraftForge.EVENT_BUS.register(com.ae2addon.crafting.ExplosionRecipeHandler.class);
         // 任务值取证：不在这里注册 —— TaskValueProbe 由 BatchedCraftingQueue.onServerTick 直接调用

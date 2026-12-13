@@ -41,7 +41,7 @@ public class QianJiWirelessTerminalItem extends WirelessTerminalItem {
     }
 
     /**
-     * 能源上限（2026-09-22 v281，sensei 要求"把上限拉高一些"）。
+     * 能源上限（2026-09-22 v281，要求"把上限拉高一些"）。
      * <p>
      * AE2 的取值顺序是：**物品 NBT 里有 {@code internalMaxPower} 就用它**，否则用构造时传进来的容量。
      * 这里取 {@code max(AE2 的值, 我们 config 里的值)} —— 用 max 而不是覆盖，

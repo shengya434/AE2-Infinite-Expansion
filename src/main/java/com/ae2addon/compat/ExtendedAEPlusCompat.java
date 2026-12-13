@@ -6,7 +6,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * ExtendedAE+ 可选集成（2026-08-28 sensei）：
+ * ExtendedAE+ 可选集成（2026-08-28）：
  * - 频道卡（channel_card）：接口无线连网（无线收发器主端），无需接线
  * - 虚拟合成卡（virtual_crafting_card）：最后一次发配瞬间结束任务
  * <p>
@@ -48,7 +48,7 @@ public final class ExtendedAEPlusCompat {
 
     /**
      * 无线链路持有者：内部用 {@code Object} 惰性持有 WirelessSlaveLink。
-     * 2026-09-01 sensei 的实例缺 extendedae_plus 启动崩溃（ModBlockEntities 注册 lambda
+     * 2026-09-01 某个实例缺 extendedae_plus 启动崩溃（ModBlockEntities 注册 lambda
      * 加载 BE 类时字段类型直接解析 IWirelessEndpoint → NoClassDefFoundError）。
      * 字段类型改 Object 后，extendedae_plus 类只在方法体内引用 → 惰性加载，缺依赖不崩。
      */

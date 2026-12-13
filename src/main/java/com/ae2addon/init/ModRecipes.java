@@ -17,7 +17,7 @@ import net.minecraftforge.registries.RegistryObject;
  *   <li>{@code essence_to_cell}：无限精华 + ME 元件外壳 → 无限 xxx 元件（特殊配方）</li>
  *   <li>{@code qianji_recipe}：**千机自用配方**（2026-09-19）——数据包定义、千机自己执行，
  *       支持流体/化学品/NBT 与百万级数量，见 {@link QianJiRecipe}</li>
- *   <li>{@code explosion_recipe}：**爆炸配方**（2026-09-19 sensei 方案 A）——东西扔地上炸一下变产物，
+ *   <li>{@code explosion_recipe}：**爆炸配方**（2026-09-19 方案 A）——东西扔地上炸一下变产物，
  *       见 {@link ExplosionRecipe}（AE2 原生 {@code ae2:transform} 不支持数量，所以自研）</li>
  * </ul>
  */

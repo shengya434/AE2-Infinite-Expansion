@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ME接口（无限级）标记槽的 JEI 拖取处理器（2026-08-28 sensei 要求）：
+ * ME接口（无限级）标记槽的 JEI 拖取处理器（2026-08-28 要求）：
  * 从 JEI 拖取物品/流体/气体到标记槽 = 直接标记（不消耗、不放入）。
  * <p>
  * ghost accept 在客户端执行，通过 FeederMarkPacket 通知服务端。

@@ -202,7 +202,7 @@ public class InfiniteDriveBE extends DriveBlockEntity implements Formable, MenuP
     }
 
     /**
-     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 sensei 陈年问题）。
+     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
      * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是

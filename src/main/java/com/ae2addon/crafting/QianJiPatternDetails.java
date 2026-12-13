@@ -18,7 +18,7 @@ import java.util.ArrayList;
  * 概率产出不进 AE2 的期望表（于是永远不会出现"缺少副产 N"的等待），
  * 由千机在 {@code instantCraft} 里按我们样板里的几率掷骰后附带。
  * <p>
- * 2026-09-15 sensei 定稿：独立样板体系，不强兼原版样板。
+ * 2026-09-15 定稿：独立样板体系，不强兼原版样板。
  */
 public final class QianJiPatternDetails implements IPatternDetails {
 

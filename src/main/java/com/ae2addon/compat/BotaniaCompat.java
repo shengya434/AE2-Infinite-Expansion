@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Botania（植物魔法）配方兼容层 —— 反射实现，零硬依赖（跟 {@link CreateCompat} 一个风格）。
  * <p>
- * 2026-09-16/17 sensei 指派「魔源和魔力的输入检测 + 修一部分无法识别的配方」。Botania 这边标准 API
+ * 2026-09-16/17 指派「魔源和魔力的输入检测 + 修一部分无法识别的配方」。Botania 这边标准 API
  * 只能看到物品，几处**配方数据在标准 API 之外**：
  * <ol>
  *   <li><b>mana 消耗</b>：{@code mana_infusion}/{@code runic_altar}/{@code terra_plate} 的配方类都有
@@ -40,7 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *         <li>凝露雏菊 {@code pure_daisy} / {@code state_copying_pure_daisy}：1:1 恒定转换
  *             （输入 {@code getInput()}，产物是 {@code getOutputState()} 那个方块）</li>
  *       </ul>
- *       标准 API 完全看不到这些 → 就是 sensei 报的「无法识别」</li>
+ *       标准 API 完全看不到这些 → 就是反馈的「无法识别」</li>
  * </ol>
  */
 public final class BotaniaCompat {
@@ -62,7 +62,7 @@ public final class BotaniaCompat {
             ORECHID_IGNEM_RECIPE, "vazkii.botania.common.block.flower.functional.OrechidIgnemBlockEntity",
             MARIMORPHOSIS_RECIPE, "vazkii.botania.common.block.flower.functional.MarimorphosisBlockEntity");
 
-    /** 花药台每合成一次耗掉整整一桶水（2026-09-16 sensei 指出；Botania 内部就是「一桶」三态） */
+    /** 花药台每合成一次耗掉整整一桶水（2026-09-16 指出；Botania 内部就是「一桶」三态） */
     public static final long APOTHECARY_WATER = 1000L;
 
     /** 每个槽最多记多少候选（标签展开可能很长） */

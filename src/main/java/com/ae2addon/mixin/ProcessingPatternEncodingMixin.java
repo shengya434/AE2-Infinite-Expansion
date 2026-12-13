@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * ME 样板编码器接入千机配方（2026-09-15 sensei 的 B 方案）。
+ * ME 样板编码器接入千机配方（2026-09-15 的 B 方案）。
  * <p>
  * AE2 编码处理样板时会调 {@code ProcessingPatternEncoding.encodeProcessingPattern(tag, 输入, 输出)}
  * 把内容写进样板 NBT。我们在 TAIL 处补一刀：如果这条配方属于千机的归一化配方表，就把

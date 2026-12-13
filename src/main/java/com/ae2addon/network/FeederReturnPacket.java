@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 /**
- * 「退回网络」包（客户端 → 服务端，2026-09-06 sensei）：
+ * 「退回网络」包（客户端 → 服务端，2026-09-06）：
  * 把该接口蓄水池全部材料（未喂出的推送料 + 待入网缓存产物）插回网络存储。
  * 适用样板发错/任务放弃后材料收不回的清理。
  */

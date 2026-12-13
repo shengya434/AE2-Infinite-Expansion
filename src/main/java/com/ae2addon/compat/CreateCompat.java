@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Create（机械动力）加工配方兼容层 —— **反射实现，零硬依赖**。
  * <p>
- * 2026-09-15 sensei「继续做配方兼容」：Create 的**物品**侧本来就走标准路径
+ * 2026-09-15 「继续做配方兼容」：Create 的**物品**侧本来就走标准路径
  * （{@code getIngredients()} + {@code getResultItem()} + 概率产出探测），
  * 但**流体**另有出口，标准 API 完全看不到：
  * <pre>

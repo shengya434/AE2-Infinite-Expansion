@@ -30,7 +30,7 @@ public final class NumberExpr {
     }
 
     /**
-     * 数字解析（2026-08-27 21:56 sensei 要求支持表达式 + 22:00 单位后缀）：
+     * 数字解析（2026-08-27 21:56 要求支持表达式 + 22:00 单位后缀）：
      * 先试精确整数（Long.parseLong，Long.MAX 不失真）；失败则走表达式求值。
      * 支持 + - * / ^（幂）括号、科学计数 1e12、常量 MAX/INF（= Long.MAX_VALUE）、
      * 单位后缀 K/M/G/T/P/E（1K=1e3 … 1E=1e18，大小写通吃）。

@@ -53,7 +53,7 @@ public final class RecipeByproducts {
     /**
      * 配方**实例** → 探测结论缓存（避免每次都反射探测）。
      * <p>
-     * ❗2026-09-16 sensei 实测教训：**绝不能按「配方类」缓存**。同一类的不同配方实例，
+     * ❗2026-09-16 实测教训：**绝不能按「配方类」缓存**。同一类的不同配方实例，
      * 副产完全不同 —— Create 的 milling 共 231 条：绒球葱 → 紫染料 10% + 粉染料 10%；
      * 安山岩 → **一条副产都没有**（直接读 create-1.20.1-6.0.8.jar 的配方 JSON 核过）。
      * 按类缓存时，只要第一条被探测的同类配方恰好无副产，空结论就会被套给**全部同类配方**，
@@ -139,7 +139,7 @@ public final class RecipeByproducts {
     /**
      * Create 序列装配的结果池（resultPool）：字段里的值实际是**权重**，必须归一化。
      * <p>
-     * 2026-09-15 sensei 实测：「权重 8 被当成 800%」。判法：池里有任一项 >1 → 按总和归一；
+     * 2026-09-15 实测：「权重 8 被当成 800%」。判法：池里有任一项 >1 → 按总和归一；
      * 全 ≤1 → 已经是概率，原样用。（与 {@code getRollableResults()} 的 chance 语义不同，别合并）
      */
     private static void collectResultPool(Recipe<?> recipe, ItemStack primary, List<Chanced> out) {
@@ -157,7 +157,7 @@ public final class RecipeByproducts {
                 // ⚠ 2026-09-15 不再剔除「与 getResultItem 同物品」的条目：
                 // 序列装配的**结果池才是权威**（主产物本身就在池里，如精密构件 120/150）。
                 // 原来剔除它 → 池只剩副产（汇总 30）→ 归一化分母错、配平还会把“最大副产（金板 8/30）”
-                // 当成主产物（sensei 实测：输出金板 ×4、副产总和 74%）
+                // 当成主产物（实测：输出金板 ×4、副产总和 74%）
                 float weight = chanceOf(entry);
                 if (weight <= 0f) weight = 1f;
                 rawStacks.add(stack);
@@ -172,7 +172,7 @@ public final class RecipeByproducts {
                 float chance = weighted ? (total > 0f ? weight / total : 1f) : weight;
                 // ⚠ 传 EMPTY 当 primary：结果池里的「主产物」也只是池内一条，绝不能被
                 // 「同物品且几率≥1」规则剔掉 —— 否则单池配方（加固板/轨道那种池里只有一条）
-                // 会被整条丢掉，千机页里根本没这条配方（sensei 2026-09-15 实测：3 条序列装配只出了 1 条）
+                // 会被整条丢掉，千机页里根本没这条配方（2026-09-15 实测：3 条序列装配只出了 1 条）
                 add(out, rawStacks.get(i), chance, ItemStack.EMPTY);
             }
         } catch (Throwable ignored) {

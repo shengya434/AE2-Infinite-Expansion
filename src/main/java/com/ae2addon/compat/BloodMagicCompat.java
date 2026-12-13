@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Blood Magic（血魔法）配方兼容（2026-09-17 sensei 全 mod 扫描暴露，约 440 条问题配方里最大的一块）。
+ * Blood Magic（血魔法）配方兼容（2026-09-17 全 mod 扫描暴露，约 440 条问题配方里最大的一块）。
  * <p>
  * 三类能治（产物/输入都在字段里，标准 API 只给一半）：
  * <pre>

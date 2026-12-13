@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 原版**锻造台**（{@code net.minecraft.world.item.crafting.SmithingTransformRecipe}）兼容。
  * <p>
- * 2026-09-17 sensei 的清单里，smithing 有 41 条被判「无输入」（产物读得到，原料一个都没有）。
+ * 2026-09-17 的清单里，smithing 有 41 条被判「无输入」（产物读得到，原料一个都没有）。
  * 读字节码实证：这个类**没有覆写 {@code getIngredients()}**（父接口给了个空实现），
  * 真正的原料在三个字段里：
  * <pre>

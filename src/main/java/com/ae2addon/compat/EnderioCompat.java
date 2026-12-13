@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * EnderIO 配方兼容（2026-09-17 sensei 清单第二批里最大的一块）。
+ * EnderIO 配方兼容（2026-09-17 清单第二批里最大的一块）。
  * <p>
  * 这里五类机器的数据**全在字段里**，标准 API 只给一半（所以走独立分支，避免跟标准路径重复加输入）：
  * <pre>

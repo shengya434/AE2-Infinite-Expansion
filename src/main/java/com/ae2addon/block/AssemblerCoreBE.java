@@ -30,7 +30,7 @@ import java.util.Set;
 /**
  * 无限级装配处理器·模块（v0.3 M3，2026-09-04）。
  * <p>
- * sensei 决策：不做独立合成单元，作为<b>集成 CPU 的拓展模块</b>——
+ * 决策：不做独立合成单元，作为<b>集成 CPU 的拓展模块</b>——
  * crafting-unit 型方块贴入集成 CPU 簇（与 IntegratedCPUBE 同簇）即生效：
  * - 存储贡献 0（不干扰集成 CPU 的无限存储语义；同簇多块也不会溢出）
  * - 样板槽 5×9×200（9000 格）：声明「可虚拟结算的合成样板」白名单
@@ -42,7 +42,7 @@ import java.util.Set;
 public class AssemblerCoreBE extends CraftingBlockEntity
         implements ICraftingProvider, appeng.helpers.patternprovider.PatternContainer {
 
-    /** 样板槽规格（sensei 定稿）：5×9 每页 × 200 页。 */
+    /** 样板槽规格（定稿）：5×9 每页 × 200 页。 */
     public static final int SLOT_COLS = 5;
     public static final int SLOT_ROWS = 9;
     public static final int PAGES = 200;
@@ -68,10 +68,10 @@ public class AssemblerCoreBE extends CraftingBlockEntity
         super(ModBlockEntities.ASSEMBLER_CORE.get(), pos, state);
     }
 
-    // ── 激活判定：**不靠 AE2 簇**（2026-09-24 sensei：改机制，让它能当多方块的拓展单元）──
+    // ── 激活判定：**不靠 AE2 簇**（2026-09-24：改机制，让它能当多方块的拓展单元）──
 
     /**
-     * ⚠ 2026-09-24 机制改动（sensei：「不然没办法作为这个多方块的拓展单元使用」+「单独给一套多方块结构成型检测，
+     * ⚠ 2026-09-24 机制改动（反馈：「不然没办法作为这个多方块的拓展单元使用」+「单独给一套多方块结构成型检测，
      * 不然没装上集成 CPU 的多方块结构上也可以使用」）。
      * <p>
      * 原实现在服务端是 {@code cluster != null}（AE2 的 {@code CraftingBlockEntity.isFormed()}）——
@@ -84,7 +84,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
      * <ul>
      *   <li>装在结构里（且该 CPU 已成型）→ 激活：可被 {@code moduleFor} 找到、界面可开、白名单生效；</li>
      *   <li>散放（不在任何已成型的集成 CPU 结构里）→ **不激活**：和普通装饰方块一样不能用
-     *       （这正是 sensei 要的"没有装上集成 CPU 就不能使用"）。</li>
+     *       （这正是要求的"没有装上集成 CPU 就不能使用"）。</li>
      * </ul>
      */
     @Override
@@ -223,7 +223,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
     /**
      * 外部（AssemblerRegistry.moduleFor）触发的惰性刷新。
      * <p>
-     * ⚠ 2026-09-24 修死循环（sensei：「为啥成型后不能用，没成型能用」）：
+     * ⚠ 2026-09-24 修死循环（反馈：「为啥成型后不能用，没成型能用」）：
      * 原实现是 {@code if (ownerCPU == null && isFormed()) refreshOwner();} ——
      * 而 {@link #isFormed()} 又要求 {@code ownerCPU != null}，
      * **两者互相依赖 → 认领永远发生不了**（散放时 ownerCPU 一直是 null，
@@ -266,7 +266,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
     @Override
     public long getStorageBytes() {
         // 模块不贡献存储：存储由集成 CPU 提供（返回 0 避免多块累加溢出，
-        // 2026-09-04 sensei 实测「负数字节 CPU」）
+        // 2026-09-04 实测「负数字节 CPU」）
         return 0;
     }
 
@@ -277,7 +277,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
 
     @Override
     public AECableType getCableConnectionType(Direction dir) {
-        // 模块放置即接网：不依赖 crafting unit 成型（2026-09-04 sensei：贴其他
+        // 模块放置即接网：不依赖 crafting unit 成型（2026-09-04：贴其他
         // CPU/线缆也要能接入网络——作为集成 CPU 网络内的拓展模块）
         return super.getCableConnectionType(dir);
     }
@@ -304,7 +304,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
         return index >= 0 && index < patterns.size() ? patterns.get(index) : ItemStack.EMPTY;
     }
 
-    /** 槽位是否只接受合成族样板（合成/切石机/锻造台，2026-09-04 sensei 指正：
+    /** 槽位是否只接受合成族样板（合成/切石机/锻造台，2026-09-04 指正：
      *  矩阵不只放合成样板）；处理样板/普通物品/空气一律拒绝。 */
     public static boolean isCraftingPatternItem(ItemStack stack, Level level) {
         if (stack == null || stack.isEmpty() || level == null) {
@@ -388,7 +388,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
 
     // ── ICraftingProvider：报告样板槽内全部样板 ──
     //
-    // ⚠ 2026-09-24 sensei：「不过没在结构里的也能成型」—— 这就是漏洞所在。
+    // ⚠ 2026-09-24：「不过没在结构里的也能成型」—— 这就是漏洞所在。
     //   我只在「界面能不能开」上做了门禁（isFormed 要求装在已成型的集成 CPU 结构里），
     //   却忘了这三个方法是 AE2 的**功能入口**：只要网络拿到这个 ICraftingProvider，
     //   不管它在不在结构里都可能被用上。所以这里全部按 isFormed() 过滤：
@@ -461,11 +461,11 @@ public class AssemblerCoreBE extends CraftingBlockEntity
     private record Cache(List<appeng.api.crafting.IPatternDetails> details, Set<AEKey> declared) {
     }
 
-    // ── PatternContainer（样板管理终端兼容，2026-09-04 sensei：终端可访问样板槽）──
+    // ── PatternContainer（样板管理终端兼容，2026-09-04：终端可访问样板槽）──
     // 终端全量暴露 9000 格：AE2 PAT 按每行 9 格拆行 + 滚动渲染（反编译确认
     // SlotsRow(container, offset, min(9, ...)) 拆行逻辑）——大容器天然支持。
     //
-    // ⚠ 2026-09-24 sensei：「未成形的装配处理器还是可以通过样板管理终端插入样板」——
+    // ⚠ 2026-09-24：「未成形的装配处理器还是可以通过样板管理终端插入样板」——
     //   样板管理终端是**直接读写 getTerminalPatternInventory()** 的，所以门禁必须加在
     //   这个库存上（只拦 ICraftingProvider 与 GUI 都不够）：
     //   未装入结构时 size()=0、setItemDirect() 直接忽略、isItemValid()=false，
@@ -574,7 +574,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
     }
 
     /**
-     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 sensei 陈年问题）。
+     * 网络工具 / ME 控制器里机器的**图标与身份**（2026-09-15 陈年问题）。
      * <p>
      * AE2 的 `AENetworkBlockEntity`/`CraftingBlockEntity` 用本方法给网格节点设
      * `visualRepresentation`；默认实现取「方块对应的物品」——我们有几个方块是

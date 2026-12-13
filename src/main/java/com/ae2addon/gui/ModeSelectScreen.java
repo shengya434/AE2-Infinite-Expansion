@@ -201,7 +201,7 @@ public class ModeSelectScreen extends AbstractContainerScreen<ModeSelectMenu> {
             List<AEKey> entries = rejectEntries();
             if (row >= 0 && row < entries.size()) {
                 var tag = entries.get(row).toTagGeneric();
-                // 2026-10-13 sensei：Shift+左键 = 从拒收列表删除（type 22 = clearReject）；
+                // 2026-10-13：Shift+左键 = 从拒收列表删除（type 22 = clearReject）；
                 // 左键 = 照旧切换 拒收/允许（type 7）。加入走 JEI 拖入（ModeSelectGhostHandler）。
                 AE2Addon.NETWORK.sendToServer(hasShiftDown()
                         ? new Mode2ConfigPacket(22, tag) : new Mode2ConfigPacket(7, tag));

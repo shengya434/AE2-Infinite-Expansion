@@ -20,7 +20,7 @@ import java.util.List;
  * ⚠ 不注册成千上万种物品：**一个物品 + NBT 绑定目标 key**
  * （与物质球同思路），显示名按 NBT 动态拼成「无限石头精华」/「无限岩浆精华」。
  * <p>
- * 设计见 {@code docs/infinite-essence-cell.md}（2026-09-19 sensei 定稿）。
+ * 设计见 {@code docs/infinite-essence-cell.md}（2026-09-19 定稿）。
  */
 public class InfiniteEssenceItem extends Item {
 

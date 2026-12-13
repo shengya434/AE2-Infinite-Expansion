@@ -74,7 +74,7 @@ public class EssenceCommand {
      * 自检：把「精华 + 外壳 → 元件」的配方逻辑与「元件单 key 无限存储」的存储逻辑
      * **在运行中的游戏里真跑一遍**（不是读代码推断），逐条打印 ✓/✗。
      * <p>
-     * 为什么需要它：AI 看不到游戏画面，手工摆工作台又慢；这样 sensei 一条命令就能拿到
+     * 为什么需要它：AI 看不到游戏画面，手工摆工作台又慢；这样一条命令就能拿到
      * "①②③ 的代码路径到底通不通"的证据。
      */
     private static int selfTest(CommandSourceStack src) {

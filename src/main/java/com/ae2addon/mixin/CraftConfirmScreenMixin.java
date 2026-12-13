@@ -18,7 +18,7 @@ import java.lang.reflect.Method;
 /**
  * 合成确认界面（下单时的 CPU01/02 选择）显示：
  * 集成 CPU 的「无限存储 / 拉满并行」默认渲染 ∞；config cpuDisplayBytes /
- * cpuDisplayThreads 填了具体值则显示具体值（2026-09-03 sensei）。
+ * cpuDisplayThreads 填了具体值则显示具体值（2026-09-03）。
  * <p>
  * 双保险：
  * 1. @Redirect GuiText.ConfirmCraftCpuStatus.text(...) 调用（LocalizationEnum 接口方法），

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 编码终端的「+」（JEI 配方传输）收敛（2026-09-17 sensei 定）。
+ * 编码终端的「+」（JEI 配方传输）收敛（2026-09-17 定）。
  * <p>
  * AE2 的 {@code EncodePatternTransferHandler.transferRecipe} 会**当场编码**：
  * 合成配方 → AE2 合成样板；其它 → AE2 处理样板。以前我们的

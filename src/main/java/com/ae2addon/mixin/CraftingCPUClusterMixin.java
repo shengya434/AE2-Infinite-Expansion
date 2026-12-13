@@ -46,7 +46,7 @@ public class CraftingCPUClusterMixin {
     /**
      * ⚠️ 2026-08-22 移除（原 done() 自动隐藏虚拟 lane）：
      * 任务完成即 removeVirtualCpu 导致 lane 刚创建就被移除——单次订单瞬间完成，
-     * 界面永远看不到「线程 1」，量子分裂形同虚设（sensei 实测：主线程被占时
+     * 界面永远看不到「线程 1」，量子分裂形同虚设（实测：主线程被占时
      * 线程 1 不出现）。改为<b>常驻空闲 lane</b>：lane 完成后保留，由
      * IntegratedCPUBE.ensureOneIdleCpu 的回收逻辑在「主簇空闲」时才清理
      * （主簇忙 → 1 个空闲 lane 常驻可见，新订单直接量子分裂并行；

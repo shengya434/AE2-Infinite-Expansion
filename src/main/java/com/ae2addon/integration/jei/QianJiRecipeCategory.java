@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * JEI 页「千机·自用配方」（2026-09-15 sensei 定稿）。
+ * JEI 页「千机·自用配方」（2026-09-15 定稿）。
  * <p>
  * 版面（2026-09-15 二次优化）：
  * <ul>
@@ -182,7 +182,7 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
             var slot = itemIn.get(i);
             var slotBuilder = builder.addInputSlot(point[0], point[1]);
             addOptions(slotBuilder, slot.options());
-            addCatalystTooltip(slotBuilder, slot);   // 「不消耗」写进 tooltip（2026-09-17 sensei）
+            addCatalystTooltip(slotBuilder, slot);   // 「不消耗」写进 tooltip（2026-09-17）
         }
 
         // 流体（非物品）输入
@@ -195,7 +195,7 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
             addCatalystTooltip(slotBuilder, slot);   // 非物品的非消耗输入（如祭坛催化剂）同样注明
         }
 
-        // ── 「机器」栏（2026-09-17 sensei）：合成/熔炼/锻造台显示对应原版方块，其余类型显示千机本体 ──
+        // ── 「机器」栏（2026-09-17）：合成/熔炼/锻造台显示对应原版方块，其余类型显示千机本体 ──
         // 注册成 CATALYST 后，JEI 里点/右键这台机器就能筛出它的配方（见 AE2AddonJEIPlugin.registerRecipeCatalysts）
         builder.addSlot(mezz.jei.api.recipe.RecipeIngredientRole.CATALYST, MACHINE_X, MACHINE_Y)
                 .addItemStack(machineStack(data));
@@ -219,12 +219,12 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
 
     /**
      * 非消耗输入（催化剂 / 模具 / 工具类）→ 把「不消耗」写进**悬停 tooltip**
-     * （2026-09-17 sensei：不消耗的材料要在 tooltip 里指明）。
+     * （2026-09-17：不消耗的材料要在 tooltip 里指明）。
      * <p>
      * 这类槽在 JEI 里是有 ingredient 的（物品/流体），所以 tooltip 一定会显示 ✓。
      */
     /**
-     * 这条配方的「机器」图标（2026-09-17 sensei 要的机器栏）：
+     * 这条配方的「机器」图标（2026-09-17 要的机器栏）：
      * 合成 / 熔炼类 / 锻造台 → 对应原版方块；其余类型暂时显示千机本体（正是千机在代劳）。
      * <p>
      * ⚠ 类型字符串是**裸名**（原版 RecipeType.toString() 不带命名空间）：crafting / smelting / …
@@ -271,7 +271,7 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
         } else if (!MekanismJeiCompat.addChemical(slotBuilder, stack.what(), stack.amount())) {
             // 非物品非流体、MEK 也渲染不了（典型：桥 mod 的魔力/魔源）→ 图标由 drawKeyIcon 自己画，
             // 这里再挂一条 AE2 的 tooltip（名字 + 所属 mod）当兜底；槽里没有 ingredient 时
-            // JEI 未必会显示这条 tooltip，所以名字同时在 draw() 里写到格子右边（2026-09-16 sensei 反馈）
+            // JEI 未必会显示这条 tooltip，所以名字同时在 draw() 里写到格子右边（2026-09-16 反馈）
             addKeyTooltip(slotBuilder, stack.what());
         }
     }
@@ -289,7 +289,7 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
         for (var point : grid(layout.fluidInCells(), FLUIDS_PER_ROW, EDGE, Y_FLUID_IN)) {
             slotDrawable.draw(graphics, point[0] - 1, point[1] - 1);
         }
-        // 「机器」栏底板 + 标签（2026-09-17 sensei）
+        // 「机器」栏底板 + 标签（2026-09-17）
         slotDrawable.draw(graphics, MACHINE_X - 1, MACHINE_Y - 1);
         drawSmall(graphics, font, "§7机器", MACHINE_X - 30, MACHINE_Y + 5);
         for (var point : grid(layout.itemOutCells(), ITEMS_PER_ROW, EDGE, Y_ITEM_OUT)) {
@@ -302,7 +302,7 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
         // 分区标题（下行箭头标出输入→产出）
         graphics.drawString(font, "§7输入 §8(物品 9 · 流体 2，不足自动扩)", EDGE, 8, 0xFFFFFF, false);
         graphics.drawString(font, "§7产出 §8(输入 → 输出；绿=主产物 §d紫=概率产出)", EDGE, 104, 0xFFFFFF, false);
-        // 2026-09-17 sensei：大灰箭头**上移到「产出」文字上方**（原来画在 y=106 会跟文字挤在一起；
+        // 2026-09-17：大灰箭头**上移到「产出」文字上方**（原来画在 y=106 会跟文字挤在一起；
         // 现在 y=86，箭头高 16px → 占到 102，正好压在 104 那行文字上方）
         arrow.draw(graphics, EDGE + 4, 86);
 
@@ -324,7 +324,7 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
                     drawSmall(graphics, font, "§b" + trim(firstOption.what().getDisplayName().getString(), 3),
                             point[0] + 1, point[1] + 2);
                 }
-                // 2026-09-16 sensei：格子右边的青色小字**不要**了（图标 + 悬停 tooltip 就够）——
+                // 2026-09-16：格子右边的青色小字**不要**了（图标 + 悬停 tooltip 就够）——
                 // tooltip 见 setRecipe 里的 addKeyTooltip()。
             }
             if (slot.catalyst()) {
@@ -487,7 +487,7 @@ public class QianJiRecipeCategory implements IRecipeCategory<QianJiRecipeCategor
      *   gripe/_90/arseng/client/SourceRenderer（Ars Énergistique → 魔源）
      * </pre>
      * 两者都是通过 {@code AEKeyRendering.register(...)} 注册的，所以这里借 AE2 的公开入口
-     * {@code AEKeyRendering.get(type)} 拿渲染器直接画（2026-09-16 sensei 提醒）。
+     * {@code AEKeyRendering.get(type)} 拿渲染器直接画（2026-09-16 提醒）。
      *
      * @return false = 这个 key 类型没注册渲染器（调用方退回文字兜底）
      */

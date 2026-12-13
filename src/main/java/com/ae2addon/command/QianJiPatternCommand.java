@@ -75,7 +75,7 @@ public class QianJiPatternCommand {
 
     /**
      * 逐层诊断一条配方的提取情况（GT 反射到底读到什么、我们抽出了什么）——
-     * 2026-09-15 加：sensei 反馈「30 条配方没一条能用」，需要一眼看出断在哪一层。
+     * 2026-09-15 加：反馈「30 条配方没一条能用」，需要一眼看出断在哪一层。
      */
     private static int probe(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         String id = StringArgumentType.getString(ctx, "recipe");
@@ -147,7 +147,7 @@ public class QianJiPatternCommand {
         return 1;
     }
 
-    /** 小按钮：往剪贴板塞一段文本（2026-09-17 sensei：要能把失败配方类拉个清单带走） */
+    /** 小按钮：往剪贴板塞一段文本（2026-09-17：要能把失败配方类拉个清单带走） */
     private static Component copyButton(String label, String payload, String hover) {
         return Component.literal(label).withStyle(style -> style
                 .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, payload))
@@ -155,7 +155,7 @@ public class QianJiPatternCommand {
     }
 
     /**
-     * 可点击的配方 id（2026-09-17 sensei：扫描出来的 id 没法复制、手打太麻烦）：
+     * 可点击的配方 id（2026-09-17：扫描出来的 id 没法复制、手打太麻烦）：
      * <ul>
      *   <li>点 id 本身 → 把 {@code /qianji probe <id>} **填进**聊天输入框（不直接执行，安全）</li>
      *   <li>[复制] → id 进剪贴板</li>
@@ -191,7 +191,7 @@ public class QianJiPatternCommand {
     }
 
     /**
-     * 一条配方**为什么读不出来**（2026-09-17：sensei 的清单里 crafting 也有失败，得分清是
+     * 一条配方**为什么读不出来**（2026-09-17：清单里 crafting 也有失败，得分清是
      * 「产物读不出」还是「原料读不出」还是「产物被误判成概率产出」）。
      */
     private static String failReason(net.minecraft.world.item.crafting.Recipe<?> recipe,
@@ -233,7 +233,7 @@ public class QianJiPatternCommand {
     }
 
     /**
-     * 扫描某个 mod 的**全部**配方，把千机读不出来的挑出来（2026-09-17 sensei 要的诊断入口）。
+     * 扫描某个 mod 的**全部**配方，把千机读不出来的挑出来（2026-09-17 的诊断入口）。
      * <p>
      * 和 {@code /qianji list} 的区别：list 只看 {@code candidates()}（有产出的），
      * scan 直接遍历 RecipeManager 全量 —— 这样「连产出都没读出来」的配方才不会被漏掉。
@@ -254,7 +254,7 @@ public class QianJiPatternCommand {
         var rows = new java.util.LinkedHashMap<String, int[]>();   // 类型 → {总数, 提取失败, 无输入, 无主产物, OK}
         var classOf = new java.util.HashMap<String, String>();
         var badIds = new java.util.ArrayList<Component>();
-        /** 类型 → 失败原因 → 条数（2026-09-17：sensei 要「失败配方类清单」，光有类名不够定位） */
+        /** 类型 → 失败原因 → 条数（2026-09-17 要求「失败配方类清单」，光有类名不够定位） */
         var reasons = new java.util.LinkedHashMap<String, java.util.LinkedHashMap<String, Integer>>();
         /** 类型 → 样例（最多 3 条「id ← 原因」，我能直接去 jar 里查这些 id） */
         var samples = new java.util.HashMap<String, java.util.List<String>>();
@@ -341,7 +341,7 @@ public class QianJiPatternCommand {
             String type = e.getKey();
             String cls = classOf.get(type);
             String flag = (r[1] + r[2]) > 0 ? "§c" : (r[3] > 0 ? "§d" : "§a");
-            // 类型 id 与 Java 类名都给复制按钮：sensei 要拿「失败的配方类」清单来找我
+            // 类型 id 与 Java 类名都给复制按钮：要拿「失败的配方类」清单来找我
             var row = Component.literal(flag + String.format(java.util.Locale.ROOT,
                             "%4d 条 §c失%3d §e无入%3d §d无主%3d §aOK%4d  §8",
                             r[0], r[1], r[2], r[3], r[4]))
@@ -373,7 +373,7 @@ public class QianJiPatternCommand {
             int[] r = e.getValue();
             if (r[1] + r[2] + r[3] == 0) continue;
             badTypes++;
-            // 2026-09-17 sensei：清单要带 modid + 失败原因 + 样例 id，否则我看不出是哪种配方
+            // 2026-09-17：清单要带 modid + 失败原因 + 样例 id，否则我看不出是哪种配方
             listText.append('[').append(modid).append("] ").append(e.getKey())
                     .append("  ").append(classOf.getOrDefault(e.getKey(), "?"))
                     .append("  ").append(r[0]).append(" 条（提取失败 ").append(r[1])
@@ -400,7 +400,7 @@ public class QianJiPatternCommand {
             final int count = badTypes;
             source.sendSuccess(() -> Component.literal("§7── 有问题的配方类型 " + count + " 个 ")
                     .append(copyButton("§b[复制失败配方类清单]", payload,
-                            "§7把 " + count + " 个类型的「id + 类名 + 条数」整段复制（粘贴给爱丽丝即可）")), false);
+                            "§7把 " + count + " 个类型的「id + 类名 + 条数」整段复制（粘贴给开发组即可）")), false);
         }
 
         final int total = all;
@@ -414,7 +414,7 @@ public class QianJiPatternCommand {
                 + "§e —— 有问题的用 §f/qianji probe <配方id> §e看细节"), false);
 
         // 2026-09-20：报告同时写进 logs/ae2addon-qianji-scan-<modid>.txt
-        // —— 这样爱丽丝能自己读结果，不用 sensei 从聊天栏复制粘贴（聊天栏只截了 20 条，文件是完整的）
+        // —— 这样开发组能自己读结果，不用从聊天栏复制粘贴（聊天栏只截了 20 条，文件是完整的）
         writeScanReport(source, modid, rows, classOf, reasons, samples, all, duplicateCount);
 
         return 1;
@@ -521,7 +521,7 @@ public class QianJiPatternCommand {
             return 0;
         }
         // 2026-09-20：改用 fromRecipeAll（**与 JEI 千机页同一条路**）——
-        // 它会做 sensei 定的「无主产物配平」，而只用 fromRecipe 时：
+        // 它会做既定的「无主产物配平」，而只用 fromRecipe 时：
         //   ① 纯概率产出的配方（如 PB 的蜜蜂转换、蜂箱产物）会被下面那条"没提取出主产物"直接拒掉；
         //   ② 拿到的数据与 JEI 页里看到的可能不一致（页里是配平过的）。
         var variants = QianJiRecipeModel.fromRecipeAll(found.get(), level.registryAccess());

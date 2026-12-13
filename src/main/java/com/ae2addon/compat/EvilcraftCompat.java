@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * EvilCraft 配方兼容（2026-09-17 sensei 清单第二批）。
+ * EvilCraft 配方兼容（2026-09-17 清单第二批）。
  * <p>
  * 两类机器的数据都在字段里（标准 {@code getIngredients()} 没实现 → 「无输入」）：
  * <pre>

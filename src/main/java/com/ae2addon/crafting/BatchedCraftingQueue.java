@@ -183,7 +183,7 @@ public final class BatchedCraftingQueue {
     /**
      * 订单结束（完成/失败/取消/异常）后同步清存档：
      * saveAll 只写当前 orders 里存在的订单，若订单移除后不清理存档，
-     * 旧快照残留 → 退出重进后取消的订单复活（sensei 2026-08-21 实测）。
+     * 旧快照残留 → 退出重进后取消的订单复活（2026-08-21 实测）。
      */
     private static void purgeFromSave(BatchedCraftingOrder removed) {
         try {
@@ -279,7 +279,7 @@ public final class BatchedCraftingQueue {
     /**
      * 订单面板用：按网格过滤的巨型订单快照。
      * 2026-08-27 修复：此前返回全局全部订单，不同网络的集成 CPU 终端
-     * 都显示同一巨型订单（sensei 实测：下订单后所有集成 CPU 同步出现标识）。
+     * 都显示同一巨型订单（实测：下订单后所有集成 CPU 同步出现标识）。
      * 订单必须只显示在其所属网络的 CPU 终端上。
      */
     public static java.util.List<BatchedCraftingOrder> getOrders(appeng.api.networking.IGrid grid) {
@@ -326,7 +326,7 @@ public final class BatchedCraftingQueue {
     }
 
     /**
-     * 取消**全部**巨型订单（2026-09-19 sensei：急停按钮第二下「取消所有订单」）。
+     * 取消**全部**巨型订单（2026-09-19：急停按钮第二下「取消所有订单」）。
      *
      * @return 已下发的取消数量
      */

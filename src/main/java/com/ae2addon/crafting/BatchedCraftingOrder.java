@@ -46,7 +46,7 @@ public final class BatchedCraftingOrder {
     public static final long SAFE_LIMIT = Long.MAX_VALUE / 4;
 
     /**
-     * 超限判定/拆批基准（2026-08-27 sensei 拍板）：真溢出线 = 2^63-1 = Long.MAX。
+     * 超限判定/拆批基准（2026-08-27 定案）：真溢出线 = 2^63-1 = Long.MAX。
      * 需求 2^63 → 拆成 (2^63-1)+1；2^64 → (2^63-1)×2+2。
      * 不用 SAFE_LIMIT(Long.MAX/4) 或 Long.MAX/2——那些只是保守余量，
      * 会误伤 10^16~10^18 级合法订单（AE2-VM 精确计算不溢出）。
@@ -58,16 +58,16 @@ public final class BatchedCraftingOrder {
 
     /**
      * 并行度：同时执行的批次数（config maxConcurrent，0 = 无限制全发）。
-     * 2026-08-27 21:14 sensei 拍板无限制：lane 回收已修复（reapIdleLanes 对
+     * 2026-08-27 21:14 定案无限制：lane 回收已修复（reapIdleLanes 对
      * link canceled 的 lane 强制 cancelJob + 回收），全发不再泄漏；
      * 21:17 改为 config 可配（maxConcurrent=0 无限制）。接受主线程 tick 开销。
      */
     public static volatile int MAX_CONCURRENT = com.ae2addon.config.AE2AddonConfig.maxConcurrent();
 
     /**
-     * 本次订单的**实际**并行上限（2026-09-17 sensei 门禁）：
+     * 本次订单的**实际**并行上限（2026-09-17 门禁）：
      * 网格里有「已成型」的集成型CPU → 按 config（0 = 不限）；
-     * 没有 → **网络内并行数总和**（不是 1，sensei 当天修正过）。
+     * 没有 → **网络内并行数总和**（不是 1，当天修正过）。
      */
     private int effectiveConcurrency() {
         if (grid != null) {
@@ -153,14 +153,14 @@ public final class BatchedCraftingOrder {
      * CPU 持续忙计时起点（NO_SUITABLE_CPU_FOUND 连续重试的 tick 起点）。
      * 按 tick 判死（6000 tick ≈ 5 分钟）而非按重试次数——多批同时卡住时
      * 重试次数每 tick 暴涨（几十批 × 每 tick），按次数会在几秒内误取消
-     * （sensei 实测 16:44「取消的有点太快」）。任一批次提交成功即重置。
+     * （实测 16:44「取消的有点太快」）。任一批次提交成功即重置。
      */
     private long busySinceTick = Long.MIN_VALUE;
 
     /**
      * 批次 link 被取消后的重试记账（2026-09-15）。
      * <p>
-     * sensei 实测：「取消一次千机合成后，**所有**针对千机的合成任务都自动取消」——
+     * 实测：「取消一次千机合成后，**所有**针对千机的合成任务都自动取消」——
      * 根因就是这个分支原来无条件 `cancelAll()`：单个批次被取消（用户取消一次足够）连坐整单。
      * 现在只把**该批**重新排队；只有用户主动取消、或反复被取消超上限才终止。
      */
@@ -224,7 +224,7 @@ public final class BatchedCraftingOrder {
      * <b>断点回退（2026-08-21 修复）</b>：nextBatchIndex 语义是「已启动的批次指针」，
      * 全发模式下首个 tick 就推到总批数，而进行中的批次（AE2 任务）重启后必然丢失——
      * 若按保存的 nextBatchIndex 恢复，fillWindow 会判定「无新批次可启动」→ 订单死锁，
-     * 线程全空闲、永不完成（sensei 截图实锤：恢复后 0/434 进行中但 CPU 全空闲）。
+     * 线程全空闲、永不完成（截图实锤：恢复后 0/434 进行中但 CPU 全空闲）。
      * 修复：未完成批次（nextBatchIndex - completedCount 个）全部回退重跑。
      * 代价：重启前已提取材料的批次材料损失（材料滞留 CPU 库存），产物不翻倍。
      */
@@ -296,7 +296,7 @@ public final class BatchedCraftingOrder {
         }
 
         IGrid grid = node.getGrid();
-        // ⚠ 2026-09-26 修正（sensei：拆批后第 1 批提交被第三方 mod 判 INCOMPLETE_PLAN）：
+        // ⚠ 2026-09-26 修正（反馈：拆批后第 1 批提交被第三方 mod 判 INCOMPLETE_PLAN）：
         // 这里原来拿 OVERFLOW_THRESHOLD（Long.MAX_VALUE）当**拆批粒度**基准 —— 于是
         // maxSafeBatchOf 会算出"最底层材料需求正好贴着 Long.MAX"的批次量
         // （实测 perBatch=2.38e10，× 每单位 9^9 ≈ 9.22e18）。
@@ -344,7 +344,7 @@ public final class BatchedCraftingOrder {
     /**
      * requester 为 null 时（VM 提交路径）用 grid 直接构造分批订单。
      * 2026-08-27：VM 环境 submitJob 的 requester=null → create() 直接失败
-     * （sensei 实测 20:59「create: 参数为空 requester=null」）→ 订单放行原版不拆批。
+     * （实测 20:59「create: 参数为空 requester=null」）→ 订单放行原版不拆批。
      * level 从 grid 的 pivot 节点拿。
      */
     public static BatchedCraftingOrder createFromGrid(ICraftingPlan badPlan,
@@ -544,7 +544,7 @@ public final class BatchedCraftingOrder {
                                 if (busyTicks > 24000) {
                                     // 2026-09-15：阈值 5min→20min，且「有批完成」会重置计时（见下）。
                                     // 巨型订单 + 慢机器时 CPU 长时间忙导致提交拿不到 CPU 是正常的，
-                                    // 5 分钟就整单取消 = sensei 看到的「巨型订单没收到产物」。
+                                    // 5 分钟就整单取消 = 实测看到的「巨型订单没收到产物」。
                                     com.ae2addon.AE2Addon.LOGGER.warn(
                                             "[ae2addon] 批次提交 CPU 持续忙超过 20 分钟且零进展，订单取消 what={} 进度={}/{}",
                                             what, completedCount, batchAmounts.size());
@@ -556,7 +556,7 @@ public final class BatchedCraftingOrder {
                                 batch.pendingSimulation = CompletableFuture.completedFuture(plan);
                                 continue;
                             }
-                            // ⚠ 2026-09-26 诊断补强（sensei：v336 拆批后第 1 批报 INCOMPLETE_PLAN）：
+                            // ⚠ 2026-09-26 诊断补强（反馈：v336 拆批后第 1 批报 INCOMPLETE_PLAN）：
                             // INCOMPLETE_PLAN 在 AE2 里是"计划不完整"（missingItems 非空），
                             // 但我们 buildModuleSettlePlan 产出的计划 missingItems 传的是空 KeyCounter ——
                             // 两者矛盾，所以把 plan 的实际内容摊开，别猜。
@@ -598,7 +598,7 @@ public final class BatchedCraftingOrder {
                     }
                     if (batch.link.isCanceled()) {
                         // 用户主动取消才终止；否则**只把这一批重新排队**（不连坐整单）。
-                        // 2026-09-15 sensei：「取消一次千机合成 → 所有千机任务都被取消」就是这个分支。
+                        // 2026-09-15：「取消一次千机合成 → 所有千机任务都被取消」就是这个分支。
                         if (status == Status.CANCELLED) {
                             return false;
                         }
@@ -662,7 +662,7 @@ public final class BatchedCraftingOrder {
      * 补充批次窗口：保持 MAX_CONCURRENT 个进行中（含模拟中），一次性全发。
      * 2026-08-22 恢复全发：beginCraftingCalculation 是异步提交到 CRAFTING_POOL 的
      * （已反编译确认），全发不卡主线程；限流反而让批次建立变慢
-     * （sensei 实测 16:51「批次建立慢，一瞬间全部建立更好」）。
+     * （实测 16:51「批次建立慢，一瞬间全部建立更好」）。
      */
     private void fillWindow() {
         while (status == Status.RUNNING
@@ -680,7 +680,7 @@ public final class BatchedCraftingOrder {
 
     /** 恢复锚点绑定：锚点 CPU 方块优先，否则扫描已加载的集成 CPU（仅单网格场景）。
      *  2026-08-27：扫描兜底限定「全局只有一个集成 CPU」——多网络时扫描会绑到
-     *  错误网络的 BE（sensei 实测：另一个网络的 CPU 出现本网络订单的运行线程）。
+     *  错误网络的 BE（实测：另一个网络的 CPU 出现本网络订单的运行线程）。
      *  多网络且锚点未就绪时返回 false 等重试（下个 tick 锚点 BE 加载后再绑）。 */
     private boolean tryBindGrid() {
         if (anchorPos != null) {

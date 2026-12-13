@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 /**
  * 无限 xxx 元件的合成配方：**无限精华 + 对应 ME 元件外壳 → 元件**。
  * <p>
- * 2026-09-19 sensei 定稿，见 {@code docs/infinite-essence-cell.md}：
+ * 2026-09-19 定稿，见 {@code docs/infinite-essence-cell.md}：
  * <ul>
  *   <li>物品精华只能配 {@code ITEM_CELL_HOUSING}（→ 物品元件）</li>
  *   <li>流体精华只能配 {@code FLUID_CELL_HOUSING}（→ 流体元件）</li>

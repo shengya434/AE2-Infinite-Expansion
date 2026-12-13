@@ -31,7 +31,7 @@ public class AssemblerScreen extends AbstractContainerScreen<AssemblerMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        // 简洁暗色背景（2026-09-04 sensei：背景图删掉）
+        // 简洁暗色背景（2026-09-04：背景图删掉）
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF2A2A2A);
 
         // 样板槽格底色（9×5，起于 (8,30)）

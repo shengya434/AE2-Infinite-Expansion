@@ -9,7 +9,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 千机样板与 AE2 样板之间的桥（2026-09-15，sensei 的 B 方案）。
+ * 千机样板与 AE2 样板之间的桥（2026-09-15，采用 B 方案）。
  * <p>
  * ME 样板编码器（AE2 的 Pattern Encoding Terminal）编码时，若这条配方属于千机可处理的归一化配方，
  * 我们就把「主产物 + 概率产出元数据」写进那张 AE2 处理样板的 NBT：

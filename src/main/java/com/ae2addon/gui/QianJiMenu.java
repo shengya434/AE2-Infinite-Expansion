@@ -69,7 +69,7 @@ public class QianJiMenu extends AbstractContainerMenu {
         this.pagedHandler = new PagedPatternHandler(qianjiBE.getPatternHandler());
         this.catalystHandler = qianjiBE.getCatalystHandler();
         // 3 条同步数据：0 = 当前页，1 = 集成型CPU 是否在线，2 = 当前并行上限（0 = 不限/∞）
-        // 2026-09-17 sensei 要求千机界面显示这两个状态
+        // 2026-09-17 要求千机界面显示这两个状态
         this.pageData = new ContainerData() {
             private int page = 0;
             /** 客户端专用：服务端同步过来的值（**不能**在客户端重算，见 serverSide() 注释） */
@@ -77,7 +77,7 @@ public class QianJiMenu extends AbstractContainerMenu {
             private int syncedParallel = 1;
 
             /**
-             * ⚠ 2026-09-17 sensei 实测 bug：「世界里没有集成型CPU 也显示在线」。
+             * ⚠ 2026-09-17 实测 bug：「世界里没有集成型CPU 也显示在线」。
              * 原因：客户端也会调 get()，而 {@code isIntegratedCpuOnline()} 在客户端**一律返回 true**
              * （为了不让本地槽位校验误拒）→ 显示就成了恒「在线」。
              * 修法：**服务端实时算**（同步给别人），客户端只读同步值。

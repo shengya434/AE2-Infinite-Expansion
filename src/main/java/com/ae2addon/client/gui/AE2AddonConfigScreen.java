@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 游戏内配置界面（mod 列表 → 配置按钮，2026-08-27 21:46 sensei 要求）。
+ * 游戏内配置界面（mod 列表 → 配置按钮，2026-08-27 21:46 要求）。
  * <p>
  * Forge 1.20.1 不自带通用配置 GUI，这里手写轻量版：
  * <ul>
@@ -24,7 +24,7 @@ import java.util.List;
  *   <li>保存按钮 / 关闭界面 → 写盘（spec.save）+ 热加载（AE2AddonConfig.apply）</li>
  * </ul>
  * <p>
- * ⚠⚠ 2026-09-27 sensei 明确交代（**务必记住**）：
+ * ⚠⚠ 2026-09-27 明确交代（**务必记住**）：
  * <b>本界面的配置项是「自记添加」，不会根据 config 文件（ForgeConfigSpec）自动生成。</b>
  * 也就是说 —— 在 {@link AE2AddonConfig} 里新增一个配置项之后，
  * **必须手写到下面 {@code add(...)} 那一串里，它才会出现在游戏内界面**。
@@ -189,7 +189,7 @@ public class AE2AddonConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        // 顶部搜索栏（2026-09-27 sensei：配置项太多，要能搜）
+        // 顶部搜索栏（2026-09-27：配置项太多，要能搜）
         searchBox = new EditBox(font, 10, 32, width - 20, 16,
                 Component.translatable("gui.ae2addon.config.search_placeholder"));
         searchBox.setHint(Component.translatable("gui.ae2addon.config.search_hint"));
@@ -432,7 +432,7 @@ public class AE2AddonConfigScreen extends Screen {
                 return;
             }
             long raw = NumberExpr.parse(text);
-            // 超限自动回退（2026-08-27 22:00 sensei 要求）
+            // 超限自动回退（2026-08-27 22:00 要求）
             long clamped = Math.max(entry.min(), Math.min(entry.max(), raw));
             if (current instanceof Integer) {
                 parsed = (int) clamped;

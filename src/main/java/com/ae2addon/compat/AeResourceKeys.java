@@ -12,11 +12,11 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 桥 mod 的「非物品资源」AEKey 单例：**魔力**（Applied Botanics）与**魔源**（Ars Énergistique）。
  * <p>
- * 2026-09-16 sensei 指派：千机要能从 ME 网络抽取魔力/魔源。这两样都不是物品，但桥 mod 把它们注册成了
+ * 2026-09-16 指派：千机要能从 ME 网络抽取魔力/魔源。这两样都不是物品，但桥 mod 把它们注册成了
  * AE2 的 {@link AEKey}，所以直接塞进现有的 {@link GenericStack} 样板模型即可 —— **不用改数据结构**；
  * 抽取由 AE2 合成 CPU 负责，执行层也不用动。
  * <p>
- * <b>sensei 定调：只在加载了对应 AE 附属时才产生这些槽</b> —— 类找不到就返回 {@code null}，
+ * <b>定调：只在加载了对应 AE 附属时才产生这些槽</b> —— 类找不到就返回 {@code null}，
  * 配方自然不加这一项。全部反射，零硬依赖（跟 {@link CreateCompat} 一个风格）。
  * <p>
  * 取证（读 jar 字节码，2026-09-16）：

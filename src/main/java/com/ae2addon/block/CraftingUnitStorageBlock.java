@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 /**
  * 自建合成方块：**巨型存储合成单元** / **空白存储合成单元**。
  * <p>
- * ⚠ 2026-09-25 sensei：「我不是说不要特殊属性嘛？很容易出问题的吧」——
+ * ⚠ 2026-09-25：「我不是说不要特殊属性嘛？很容易出问题的吧」——
  * 之前的实现继承 {@code CraftingUnitBlock}（带 STORAGE_256K 存储、formed/powered 属性、
  * 自己的 CraftingBlockEntity），确实会牵扯 AE2 的分簇/存储累加逻辑。
  * 现已**改成彻底普通的方块**：没有方块实体、没有 blockstate 属性、不进任何 AE2 系统，

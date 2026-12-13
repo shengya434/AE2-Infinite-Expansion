@@ -71,7 +71,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.network.chat.Component;
 
 /**
- * ME 接口（无限级）· 线缆面板 part（2026-09-02 sensei：面板应能装进机器与线缆之间）。
+ * ME 接口（无限级）· 线缆面板 part（2026-09-02：面板应能装进机器与线缆之间）。
  * <p>
  * 挂在 AE2 线缆上的部件形态：右键装到线缆上，面板朝 {@link #getSide()} 方向伸出喂机器——
  * 机器贴着线缆即可供料，不额外占格子。核心供料逻辑与方块版 {@link InfiniteInterfaceBE} 对齐
@@ -249,7 +249,7 @@ public class InfiniteInterfacePart extends AEBasePart
         }
     }
 
-    /** 手动「退回网络」（2026-09-06 sensei）：蓄水池全部材料插回网络（同方块版）。 */
+    /** 手动「退回网络」（2026-09-06）：蓄水池全部材料插回网络（同方块版）。 */
     @Override
     public boolean returnAllToNetwork() {
         IGrid grid = getMainNode().getGrid();
@@ -494,7 +494,7 @@ public class InfiniteInterfacePart extends AEBasePart
         if ((t % InfiniteInterfaceBE.EXTRACT_INTERVAL) == 0) {
             extractFromMachine();
         }
-        // ⚠ 2026-09-27（sensei：「线缆面板同步了嘛？」）：与方块版保持一致 ——
+        // ⚠ 2026-09-27（反馈：「线缆面板同步了嘛？」）：与方块版保持一致 ——
         // 原来是 `if ((t % 10) == 0) pushPendingToNetwork();`，每 10 tick 才推一次、
         // 且单 key 封顶 21.5 亿 ⇒ 1e12 要 466 趟 ≈ 3.9 分钟。
         // 现在**每 tick 都推**（每次送剩余全量），限流改由 key 预算承担。
@@ -817,7 +817,7 @@ public class InfiniteInterfacePart extends AEBasePart
                         // ⚠️ 部分机器 IItemHandler 把单次 extractItem 钳制在最大堆叠
                         // （Mekanism 箱柜 = min(槽内数量, maxStackSize)），配置的大抽取量一次
                         // 拿不完 → 循环试探凑满（对齐方块版 2026-08-29 修复）。
-                        // 循环累计上限 EXTRACT_LOOP_CAP 可配置（0=关循环，仅单次钳制量；2026-09-03 sensei）。
+                        // 循环累计上限 EXTRACT_LOOP_CAP 可配置（0=关循环，仅单次钳制量；2026-09-03）。
                         int remaining = InfiniteInterfaceBE.EXTRACT_STACK;
                         long available = 0;
                         int loopCap = InfiniteInterfaceBE.EXTRACT_LOOP_CAP;
@@ -1048,7 +1048,7 @@ public class InfiniteInterfacePart extends AEBasePart
     /**
      * 自动补送：把待入网缓存送进网络（网络有空间即出；每 tick 由 serverTick 调）。
      * <p>
-     * ⚠ 2026-09-27（sensei：「线缆面板同步了嘛？」）：方块版 {@code InfiniteInterfaceBE}
+     * ⚠ 2026-09-27（反馈：「线缆面板同步了嘛？」）：方块版 {@code InfiniteInterfaceBE}
      * 已改为「单次送剩余全量 + 每 tick 推 + 每 tick 限 key 数」，**面板 part 是另一套独立实现，
      * 必须同步改**，否则面板形态的蓄水池照样要 466 趟 ≈ 3.9 分钟才归完网。
      * 预算共用 {@code InfiniteInterfaceBE.NETWORK_PUSH_KEYS}（一个配置管两种形态）。
@@ -1771,7 +1771,7 @@ public class InfiniteInterfacePart extends AEBasePart
     public boolean onPartActivate(Player p, InteractionHand hand, Vec3 pos) {
         ItemStack held = p.getItemInHand(hand);
         if (!p.getCommandSenderWorld().isClientSide()) {
-            // 手持升级卡右键 = 直接插入（AE2 玩法；2026-09-03 sensei）
+            // 手持升级卡右键 = 直接插入（AE2 玩法；2026-09-03）
             if (insertUpgradeCard(held)) {
                 return true;
             }

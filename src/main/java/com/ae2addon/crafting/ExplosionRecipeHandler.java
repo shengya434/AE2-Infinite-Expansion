@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 爆炸配方处理器（2026-09-19 sensei 方案 A）。
+ * 爆炸配方处理器（2026-09-19 方案 A）。
  * <p>
  * 挂在 {@link ExplosionEvent.Detonate}（爆炸**即将**破坏方块/实体之前触发）：
  * 把爆炸范围内的 {@link ItemEntity} 收集起来，按**物品个数跨堆叠统计**，

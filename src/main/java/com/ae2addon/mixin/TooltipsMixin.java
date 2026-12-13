@@ -32,13 +32,13 @@ public abstract class TooltipsMixin {
      * 注入 getByteAmount：在原方法返回前，用正确的 6 级二进制单位覆盖返回值。
      * 原版 BYTE_NUMS 数组只有 4 个元素，TB/PB/EB 缺失导致 ≥1TB 时数组越界。
      * 无限存储哨兵（Long.MAX_VALUE）：config cpuDisplayBytes 填具体值时按显示值格式化
-     * （默认 MAX 仍显示 ∞；2026-09-03 sensei）。
+     * （默认 MAX 仍显示 ∞；2026-09-03）。
      */
     @Inject(method = "getByteAmount", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private static void onGetByteAmount(long value, CallbackInfoReturnable<Tooltips.Amount> cir) {
         long v = value;
         if (v == Long.MAX_VALUE) {
-            // 文本覆盖优先（config cpuStorageText，2026-09-03 sensei）
+            // 文本覆盖优先（config cpuStorageText，2026-09-03）
             String text = com.ae2addon.config.AE2AddonConfig.cpuStorageText();
             if (!text.isEmpty()) {
                 cir.setReturnValue(new Tooltips.Amount(text, ""));

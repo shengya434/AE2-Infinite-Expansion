@@ -57,7 +57,7 @@ public class IntegratedCPUBlock extends CraftingUnitBlock {
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof IntegratedCPUBE cpuBE)) return InteractionResult.FAIL;
 
-        // 2026-09-24 sensei：木棍成型**废弃**，改成放下后自动判定结构。
+        // 2026-09-24：木棍成型**废弃**，改成放下后自动判定结构。
         // 界面**始终可打开**（未成型也能开 —— 界面里有"成型/未成型"字条，
         // 一键成型按钮以后也挂在这个界面里）。旧实现未成型只发提示、不开界面，是错的。
         MenuOpener.open(ModMenuTypes.INTEGRATED_CPU.get(), player,
@@ -66,7 +66,7 @@ public class IntegratedCPUBlock extends CraftingUnitBlock {
     }
 
     /**
-     * 放下控制器后立即判定一次结构（sensei：控制器放下即开始判定）。
+     * 放下控制器后立即判定一次结构（反馈：控制器放下即开始判定）。
      */
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
@@ -77,14 +77,14 @@ public class IntegratedCPUBlock extends CraftingUnitBlock {
         }
     }
 
-    /** 结构复检间隔（tick）：3 秒。sensei 2026-09-24：「放下控制器后每 3 秒检测一次，不依赖周围方块更新」 */
+    /** 结构复检间隔（tick）：3 秒。2026-09-24 反馈：「放下控制器后每 3 秒检测一次，不依赖周围方块更新」 */
     private static final int CHECK_INTERVAL_TICKS = 60;
 
     private static final java.util.concurrent.atomic.AtomicLong TICKER_ENTRY_CALLS =
             new java.util.concurrent.atomic.AtomicLong();
 
     /**
-     * 周期性结构复检（2026-09-24 sensei 指定）。
+     * 周期性结构复检（2026-09-24 指定）。
      * <p>
      * **不再依赖方块更新事件** —— 之前靠 {@code neighborChanged} 那套有两个毛病：
      * ① Minecraft 只给相邻方块发更新，结构有 2000+ 格、控制器只在侧面，
@@ -128,11 +128,11 @@ public class IntegratedCPUBlock extends CraftingUnitBlock {
             // 冲突位置红色方框（有时限，自己会结束）
             cpu.tickConflictHighlight();
             // 网络侧展示信息：**每 tick 走一次入口、内部按 1 秒限频**
-            // （2026-09-24 sensei：「网络内集成型CPU线程信息会在重新成型后重新无法显示」——
+            // （2026-09-24：「网络内集成型CPU线程信息会在重新成型后重新无法显示」——
             //   原先把推送挂在 refreshLanes 里，而 lane 数不变时那条链可能不跑 → 数值停更。
             //   这里挂在**一定会被调用的 ticker** 上，并在结构复检时强制推一次。）
             cpu.pushStatusToClients(false);
-            // 结构复检：每 3 秒一次（sensei 指定）
+            // 结构复检：每 3 秒一次（指定）
             if (lvl.getGameTime() % CHECK_INTERVAL_TICKS == 0) {
                 cpu.reevaluateStructure();
             }

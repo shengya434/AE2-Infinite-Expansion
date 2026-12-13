@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
  *       好让通用终端（WUT）能把它当成"一种状态"来切换；</li>
  *   <li>把宿主换成 {@link QianJiWTStandaloneHost}（{@code WTMenuHost}），
  *       于是自家无线终端也支持**量子网络桥**（量子缠绕奇点槽 + 量子桥卡）——
- *       这是 v274 按 sensei 反馈补的：原来只有无线访问点范围，"可访问范围非常有限"。</li>
+ *       这是 v274 按反馈补的：原来只有无线访问点范围，"可访问范围非常有限"。</li>
  * </ol>
  * 接口里两个抽象方法：
  * <ul>

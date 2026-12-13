@@ -27,7 +27,7 @@ public class ClientSetup {
         // 真正的注册在 AE2Addon 的构造期（日志里的「part 模型已注册: 1」），早于 AE2 的
         // PartModels.freeze()（ModelEvent.RegisterAdditional）；而 enqueueWork 的活儿要等所有 mod
         // 的 client setup 都跑完才执行，那时模型表早冻结了 → 必然抛「Cannot register models after
-        // the pre-initialization phase!」。实测（sensei 2026-09-17）：面板形态游戏内一切正常，
+        // the pre-initialization phase!」。实测（2026-09-17）：面板形态游戏内一切正常，
         // 说明这条重复注册纯属噪声，删掉即可。
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenuTypes.MODE_SELECT.get(), ModeSelectScreen::new);

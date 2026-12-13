@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Thermal（热力系列：thermal_foundation / thermal_expansion + cofh_core）配方兼容层
  * —— <b>纯类名反射，零硬依赖</b>。
  * <p>
- * 2026-09-20 sensei：Thermal 的 30 个配方类型一条都读不出来。真因是它们的配方类
+ * 2026-09-20：Thermal 的 30 个配方类型一条都读不出来。真因是它们的配方类
  * （{@code cofh.thermal.core.util.recipes.machine.*} / {@code ...recipes.device.*}，
  * 物理位置在 thermal_foundation 的嵌套 jar {@code META-INF/jarjar/thermal_core-*.jar} 里）
  * 把数据放在**自己的字段**里，标准 {@link Recipe} API 是空的

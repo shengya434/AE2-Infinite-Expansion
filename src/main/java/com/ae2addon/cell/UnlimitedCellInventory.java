@@ -58,7 +58,7 @@ public class UnlimitedCellInventory implements StorageCell {
     /**
      * 承诺额度：升级为无限时记录的真实数量。
      * <p>
-     * ⚠ 2026-09-19（sensei：「Mode 2 取消无限排出数量也是 9.2E，即使真实存储量大得多」）：
+     * ⚠ 2026-09-19（反馈：「Mode 2 取消无限排出数量也是 9.2E，即使真实存储量大得多」）：
      * 原来这里是 {@code Map<AEKey, Long>} 且写入时 `clampToLong` → **第一刀就把真实数量
      * 截成 Long.MAX（9.22e18）**，面板显示与物质球打包都只是照抄这个假数字。
      * 现在改成 BigInteger：与 s1/s2 同一精度，取消无限时排出的是**真实数量**。
@@ -89,7 +89,7 @@ public class UnlimitedCellInventory implements StorageCell {
     private static boolean ALL_KEYS_INIT = false;
 
     /**
-     * 额外通道键缓存（2026-10-13 sensei：mode3 没覆盖 AE2 附属存储）。
+     * 额外通道键缓存（2026-10-13：mode3 没覆盖 AE2 附属存储）。
      * <p>
      * 物品/流体之外，附属模组还贡献了自己的键型（Mekanism 化学物、AppFlux 能量、
      * applied-botanics 魔力、arseng 源质…）。这些键**只能**回到各附属自己的注册表/单例去拿
@@ -376,7 +376,7 @@ public class UnlimitedCellInventory implements StorageCell {
     public long insert(AEKey what, long amount, Actionable act, IActionSource src) {
         if (isRejecting(what)) return 0;
         if (amount <= 0) return 0;
-        // 锁定条目：收下但不上账（2026-09-27 sensei）—— 来源侧正常扣除，本条目数量被钉死不变。
+        // 锁定条目：收下但不上账（2026-09-27）—— 来源侧正常扣除，本条目数量被钉死不变。
         if (mode == 2 && qtyLocked.contains(what)) return amount;
         return insert(what, amount, act, src, 0);
     }
@@ -385,7 +385,7 @@ public class UnlimitedCellInventory implements StorageCell {
     private long insert(AEKey what, long amount, Actionable act, IActionSource src, int depth) {
         if (isRejecting(what)) return 0;
         if (amount <= 0) return 0;
-        // 锁定条目：收下但不上账（2026-09-27 sensei）—— 来源侧正常扣除，本条目数量被钉死不变。
+        // 锁定条目：收下但不上账（2026-09-27）—— 来源侧正常扣除，本条目数量被钉死不变。
         if (mode == 2 && qtyLocked.contains(what)) return amount;
         return insertBI(what, BigInteger.valueOf(amount), act, src, depth) ? amount : 0;
     }
@@ -402,10 +402,10 @@ public class UnlimitedCellInventory implements StorageCell {
     private boolean insertBI(AEKey what, BigInteger amount, Actionable act, IActionSource src, int depth) {
         if (isRejecting(what)) return false;
         if (what == null || amount == null || amount.signum() <= 0) return false;
-        // 锁定条目：收下但不上账（2026-09-27 sensei）—— 来源侧正常扣除，本条目数量被钉死不变。
+        // 锁定条目：收下但不上账（2026-09-27）—— 来源侧正常扣除，本条目数量被钉死不变。
         if (mode == 2 && qtyLocked.contains(what)) return true;
 
-        // ── 物质球特例（2026-08-27 22:16 sensei 要求）：存入物质球 → 自动解包入库 ──
+        // ── 物质球特例（2026-08-27 22:16 要求）：存入物质球 → 自动解包入库 ──
         // 物质球是取消无限时打包的临时容器（NBT 存 innerKey+amount），
         // 存入元件时直接解包，球本身不入库。
         if (depth < 2 && what instanceof AEItemKey ballKey
@@ -454,9 +454,9 @@ public class UnlimitedCellInventory implements StorageCell {
                 return true;
             }
         }
-        // 黑名单：无法无限（2026-09-27 sensei：阈值/存入无限模式也要拦）
+        // 黑名单：无法无限（2026-09-27：阈值/存入无限模式也要拦）
         if (mode == 2 && workMode == 2 && !blacklist.contains(what)) {
-            // ⚠ 2026-09-27 修复（sensei：面板取消无限时取不出东西）：原来只 ul.add、不记 ca，
+            // ⚠ 2026-09-27 修复（反馈：面板取消无限时取不出东西）：原来只 ul.add、不记 ca，
             //   togglePanelInfinite 算出 committed=0 就什么都不吐。确实存进来的量应计入承诺额度。
             ca.merge(what, amount, BigInteger::add);
             if (!ul.contains(what)) ul.add(what);
@@ -476,7 +476,7 @@ public class UnlimitedCellInventory implements StorageCell {
         if (mode == 2 && workMode == 1) {
             // 检查是否要升级为无限
             BigInteger total = map.get(what);
-            // 黑名单：无法无限（2026-09-27 sensei：阈值/存入无限模式也要拦）
+            // 黑名单：无法无限（2026-09-27：阈值/存入无限模式也要拦）
             if (!blacklist.contains(what) && total != null
                     && total.compareTo(BigInteger.valueOf(thresholdFor(what))) >= 0) {
                 ca.put(what, total);   // ⚠ 2026-09-19：不再 clampToLong（真实数量要留住）
@@ -1088,7 +1088,7 @@ public class UnlimitedCellInventory implements StorageCell {
         if (key instanceof AEItemKey itemKey) {
             // 2026-08-27 修复：带 NBT 的变体不参与 tag/mod 无限规则。
             // 否则存入带 NBT 物品会被无限路径吞掉（return amount 不存内部）→
-            // 原始带 NBT 物品消失，只剩虚拟无限（sensei 实测 22:14：
+            // 原始带 NBT 物品消失，只剩虚拟无限（实测 22:14：
             // Mode2 tags/mods 规则下带 NBT 物品存入后消失）。
             // 带 NBT 物品走正常存储（s2 累加），NBT 完整保留。
             if (itemKey.hasTag()) return false;
@@ -1245,7 +1245,7 @@ public class UnlimitedCellInventory implements StorageCell {
     /**
      * 承诺额度（真实数量，可远超 Long.MAX）。
      * <p>
-     * ⚠ 2026-09-19（sensei）：原返回 long（且写入时已被 clampToLong）→ 取消无限只排出 9.2E。
+     * ⚠ 2026-09-19：原返回 long（且写入时已被 clampToLong）→ 取消无限只排出 9.2E。
      * 现在返回 BigInteger。取不到时回落该物品的生效阈值。
      */
     public BigInteger getCommitedAmount(AEKey key) {
@@ -1302,7 +1302,7 @@ public class UnlimitedCellInventory implements StorageCell {
         /**
          * 数量。⚠ 2026-09-19：从 long 改成 **BigInteger** —— Mode 2 的存储本来就是
          * BigInteger（可超 Long.MAX），沿用 long 会让面板把真实数量显示成 9.2E
-         * （sensei 实测："最大显示数量为 9.2E，即使真实存储量大得多"）。
+         * （实测："最大显示数量为 9.2E，即使真实存储量大得多"）。
          */
         public final BigInteger amount;
         public final boolean isInfinite;

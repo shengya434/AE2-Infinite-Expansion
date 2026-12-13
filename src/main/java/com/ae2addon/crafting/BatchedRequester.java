@@ -16,7 +16,7 @@ import java.util.List;
  * 时，用它充当提交方，让原版 trySubmitJob 创建真实的 requester link——
  * 否则原版返回 successful(null)，队列无法跟踪批次完成/取消。
  * <p>
- * ❗2026-09-15 修正（sensei：“巨型订单没收到产物”）：“CPU 会自动把成品入网”是**错的** ——
+ * ❗2026-09-15 修正（反馈：“巨型订单没收到产物”）：“CPU 会自动把成品入网”是**错的** ——
  * AE2 的成品最终通过 `CraftingLink.insert()` → `requester.insertCraftedItems()` **交给请求方**，
  * 请求方负责把东西放下。原来这里直接 `return amount`（假装收下），等于把**整单最终产物扔掉了**
  * （巨型订单必定走本类，普通小订单走 AE2 自己的请求方 → 所以只有巨型订单丢产物，

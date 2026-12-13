@@ -75,9 +75,9 @@ public class QianJiPatternPacket {
 
                 // 成本：与 AE2 编码样板一致（创造免费，否则消耗 1 个空白样板）
                 if (!player.isCreative()) {
-                    // 2026-09-20 sensei：**样板编码终端的空白样板槽里的空白样板也算**
+                    // 2026-09-20：**样板编码终端的空白样板槽里的空白样板也算**
                     //（原来只扫玩家背包 → 把空白样板放在终端槽里就编不了，得先拿回背包，反直觉）
-                    // 2026-09-21 sensei：空白样板还可以**直接从网络取用** ——
+                    // 2026-09-21：空白样板还可以**直接从网络取用** ——
                     // 是"访问并使用"（从 ME 存储直接扣掉 1 个，不落到任何槽里），
                     // 不是"抽取并使用"（不先抽进容器再消耗）。优先级：界面槽 → 网络 → 背包。
                     if (!tryConsumeFromMenu(player) && !consumeFromNetwork(player)) {
@@ -93,7 +93,7 @@ public class QianJiPatternPacket {
 
                 ItemStack pattern = new ItemStack(ModItems.QIAN_JI_PATTERN.get());
                 data.writeTo(pattern);
-                // 2026-09-20 sensei 要求②：编好的样板**优先进终端自己的「编码样板槽」**
+                // 2026-09-20 要求②：编好的样板**优先进终端自己的「编码样板槽」**
                 // （跟 AE2 自己编码的体验一致），进不去再走原来的背包/掉落逻辑。
                 // 该槽的过滤由 PatternSlotQianJiMixin 放宽，所以 mayPlace 会通过。
                 if (!tryPutIntoEncodedSlot(player, pattern)) {
@@ -110,7 +110,7 @@ public class QianJiPatternPacket {
     }
 
     /**
-     * 在玩家**当前打开的容器菜单**里找空白样板并消耗 1 个（2026-09-20 sensei 实测需求）。
+     * 在玩家**当前打开的容器菜单**里找空白样板并消耗 1 个（2026-09-20 实测需求）。
      * <p>
      * 优先按 AE2 的槽语义找（样板编码终端的 {@code BLANK_PATTERN} 槽），找不到再扫菜单里的所有槽 ——
      * 这样"把空白样板放进终端槽里编样板"就跟 AE2 自己的编码体验一致了。
@@ -159,7 +159,7 @@ public class QianJiPatternPacket {
     }
 
     /**
-     * 把编好的千机样板放进终端自己的「编码样板槽」（2026-09-20 sensei 要求②）。
+     * 把编好的千机样板放进终端自己的「编码样板槽」（2026-09-20 要求②）。
      * <p>
      * 该槽是 AE2 的 {@code RestrictedInputSlot}（过滤只认 AE2 样板），
      * 由 {@code PatternSlotQianJiMixin} 放宽后才放得进去 —— 所以这里正常走
@@ -196,7 +196,7 @@ public class QianJiPatternPacket {
     }
 
     /**
-     * 从 **ME 网络**直接取用 1 个空白样板 —— sensei 2026-09-21：「空白样板可以直接通过网络拉取的方式提供，
+     * 从 **ME 网络**直接取用 1 个空白样板 —— 2026-09-21 反馈：「空白样板可以直接通过网络拉取的方式提供，
      * 是**访问并使用**，而不是抽取并使用」。
      * <p>
      * 实现要点：直接在 ME 存储上做 {@code extract(..., Actionable.MODULATE, ...)} ——

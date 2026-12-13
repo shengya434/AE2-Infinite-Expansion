@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * JEI 页：**无限精华 + ME 元件外壳 → 无限 xxx 元件**。
  * <p>
- * 2026-09-19（sensei 定稿的功能，见 {@code docs/infinite-essence-cell.md}）。
+ * 2026-09-19（定稿的功能，见 {@code docs/infinite-essence-cell.md}）。
  * <p>
  * ⚠ 只做**两张示意**（物品一张、流体一张），**不按 key 展开**：
  * 精华/元件是"一个物品 + NBT 绑定"，可能的 key 有上万种，

@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * AE2 附属的机器配方兼容（2026-09-17 sensei 全 mod 扫描暴露的一批）。
+ * AE2 附属的机器配方兼容（2026-09-17 全 mod 扫描暴露的一批）。
  * <p>
  * 共同点：配方**都用 AE2 自己的 {@link GenericStack}（AEKey + 数量）存输入/产出**，
  * 但 {@code getIngredients()} 要么没实现、要么给的是空表 → 千机只看到产物、看不到原料。

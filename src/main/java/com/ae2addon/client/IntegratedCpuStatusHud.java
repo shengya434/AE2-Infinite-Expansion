@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 集成 CPU 在**网络侧界面**上的信息叠加（2026-09-24）。
  * <p>
- * sensei 实测：AE2 自己的合成 CPU 列表里，集成 CPU 只有图标、**线程数/存储都没有**
+ * 实测：AE2 自己的合成 CPU 列表里，集成 CPU 只有图标、**线程数/存储都没有**
  * （它没有 AE2 主簇，AE2 的列表拿不到数字）。服务端由
  * {@code IntegratedCpuStatusPacket} 把数值推过来，这里在合成状态界面上叠一行文字。
  * <p>

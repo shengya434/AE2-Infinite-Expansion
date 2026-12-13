@@ -24,7 +24,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
 
     private int panelX;
     private int panelY;
-    /** 面板位置是否已初始化（drawFG 每帧重算会重置拖动——2026-09-04 sensei：
+    /** 面板位置是否已初始化（drawFG 每帧重算会重置拖动——2026-09-04：
      *  面板做成可拖动，位置只在首帧初始化）。 */
     private boolean panelPosInitialized;
     /** 巨型订单面板独立位置（2026-09-04：两面板各自拖动，互不跳变） */
@@ -61,7 +61,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
     private static final int RESTORE_BTN_WIDTH = 40;
     private static final int BTN_HEIGHT = 16;
 
-    // ── 一键成型 / 一键回收 / 结构形态（2026-09-25 sensei）──
+    // ── 一键成型 / 一键回收 / 结构形态（2026-09-25）──
     // 形态 / 朝向同排，成型与回收各一排；急停 / 恢复保留最下排。
     // 整行统一左移 4px（BUILD_BTN_LEAD），x 与 y 全部跟随面板移动。
     private static final int BUILD_BTN_WIDTH = 146;
@@ -74,14 +74,14 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
     @Override
     protected void init() {
         super.init();
-        // ── 两个按钮（2026-09-19 sensei 定稿）──
+        // ── 两个按钮（2026-09-19 定稿）──
         // 左：急停/删除 —— 未急停显示「急停所有线程」，按下后变红显示「删除」；
         // 右：恢复 —— **独立按钮**，点它把左边切回「急停所有线程」并恢复线程工作。
         //
         // ⚠ 2026-09-19 教训：这里**必须把 addRenderableWidget 的返回值存回字段**。
         //   上一版写成 `ae2addon$actionButton = null;` 然后 `addRenderableWidget(new …)`，
         //   字段永远为 null → drawFG 里的位置同步被 null 判断挡掉 → 两个按钮停在创建时的
-        //   (0,0)（屏幕左上角）并互相重叠（sensei 报「按钮叠在一起，还挤在左上角」）。
+        //   (0,0)（屏幕左上角）并互相重叠（报「按钮叠在一起，还挤在左上角」）。
         ensurePanelPos();
         ae2addon$actionButton = addRenderableWidget(
                 new ActionButton(ae2addon$btnX(), ae2addon$btnY(),
@@ -111,7 +111,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
     private net.minecraft.client.gui.components.AbstractWidget ae2addon$restoreButton;
     private net.minecraft.client.gui.components.AbstractWidget ae2addon$buildButton;
     private net.minecraft.client.gui.components.AbstractWidget ae2addon$recycleButton;
-    /** 结构形态切换按钮（2026-09-25 sensei A1：含拓展 / 无拓展） */
+    /** 结构形态切换按钮（2026-09-25 A1：含拓展 / 无拓展） */
     private net.minecraft.client.gui.components.AbstractWidget ae2addon$formButton;
     private net.minecraft.client.gui.components.AbstractWidget ae2addon$facingButton;
 
@@ -205,7 +205,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
     }
 
     /**
-     * 「结构形态」切换按钮（2026-09-25 sensei 选 A1）。
+     * 「结构形态」切换按钮（2026-09-25 选 A1）。
      * <p>
      * 决定**一键成型放哪一份结构**：
      * <ul>
@@ -362,7 +362,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
     }
 
     /**
-     * 「一键成型」按钮（2026-09-24 sensei 第 3 阶段）。
+     * 「一键成型」按钮（2026-09-24 第 3 阶段）。
      * <p>
      * 文案随状态变：
      * <ul>
@@ -419,7 +419,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
     }
 
     /**
-     * 「一键回收」按钮（2026-09-25 sensei）。
+     * 「一键回收」按钮（2026-09-25）。
      * <p>
      * 交互：**按一次变成「确定回收」，3 秒内再按一次才真的拆** ——
      * 第一次点击只进入待确认状态（不会误拆），超过 3 秒自动回到「一键回收」。

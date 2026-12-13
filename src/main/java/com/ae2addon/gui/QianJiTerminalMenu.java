@@ -205,7 +205,7 @@ public class QianJiTerminalMenu extends AEBaseMenu implements QianJiEncodedSlotH
             }
         });
 
-        // 编码样板槽（下）：**只收千机样板**（其他样板一律拒绝 —— sensei 2026-09-21 要求）
+        // 编码样板槽（下）：**只收千机样板**（其他样板一律拒绝 —— 2026-09-21 要求）
         encodedSlot = addSlot(new SlotItemHandler(encodedInv, 0, 80, 78) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
@@ -254,7 +254,7 @@ public class QianJiTerminalMenu extends AEBaseMenu implements QianJiEncodedSlotH
             addSlot(new SlotItemHandler(new ItemStackHandler(1), 0, x, EXTRA_SLOT_Y));
         }
 
-        // 玩家背包 3×9（2026-09-21 v255：按 sensei 要求与列表换位 → 挪到界面最下方）
+        // 玩家背包 3×9（2026-09-21 v255：按要求与列表换位 → 挪到界面最下方）
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 200 + row * 18));
@@ -354,7 +354,7 @@ public class QianJiTerminalMenu extends AEBaseMenu implements QianJiEncodedSlotH
      * </ul>
      * ⚠ v284 为什么把两件事都搬到 {@code clicked} 里：**原版对空槽根本不会走到
      * {@code quickMoveStack}**（QUICK_MOVE 分支前面有 {@code slot.mayPickup(player)} 之类的门槛）
-     * —— 上次只写 {@code quickMoveStack} 里，所以 Shift+左键压根没被调用（sensei 实测没生效）。
+     * —— 上次只写 {@code quickMoveStack} 里，所以 Shift+左键压根没被调用（实测没生效）。
      * {@code clicked} 对**所有点击类型**都会先到我们这里，最稳。
      */
     @Override
@@ -436,7 +436,7 @@ public class QianJiTerminalMenu extends AEBaseMenu implements QianJiEncodedSlotH
      * <p>
      * 为什么必须在这里做：升级卡槽 / 量子缠绕奇点槽的库存是 AE2WTLib/AE2 的**内存对象**
      * （宿主每次开界面都新建、从物品 NBT 读出来），不显式写回物品 NBT 就会随宿主一起丢 ——
-     * sensei 实测"奇点放进槽里，重开终端就不见了"就是这个。
+     * 实测"奇点放进槽里，重开终端就不见了"就是这个。
      */
     @Override
     public void removed(Player player) {

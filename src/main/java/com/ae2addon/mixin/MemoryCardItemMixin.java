@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * AE2 内存卡对 ME接口（无限级）的配置复制支持（2026-08-28 sensei）：
+ * AE2 内存卡对 ME接口（无限级）的配置复制支持（2026-08-28）：
  * 手持内存卡右键接口 = 导出（升级卡+每接口参数+标记+开关+方向），
  * 再右键另一接口 = 导入。Alt+右键仍为原版清卡。
  */

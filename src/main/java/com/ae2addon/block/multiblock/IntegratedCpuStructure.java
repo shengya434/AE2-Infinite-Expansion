@@ -25,7 +25,7 @@ import java.util.Map;
  * <p>
  * 结构不再写死在 Java 里，而是放在资源文件
  * {@code data/ae2addon/integrated_cpu_structure.txt}（由 {@code tools/gen_structure_def.py}
- * 从 Building Gadgets 2 模板生成）——以后 sensei 改结构，只要重新导一份模板、重跑生成器，
+ * 从 Building Gadgets 2 模板生成）——以后改结构，只要重新导一份模板、重跑生成器，
  * 不用碰 Java 代码。
  * <p>
  * 文件格式：
@@ -40,7 +40,7 @@ import java.util.Map;
  * 局部坐标 → 世界坐标由 {@link StructureMatcher} 负责（4 个水平朝向都认）。
  * <p>
  * 判定只比较**方块**、不比较方块状态：`ae2:dense_energy_cell` 的 fullness、
- * `quartz_fixture` 的 facing 之类全都不参与（2026-09-24 sensei：状态是填充时 NBT 没弄好）。
+ * `quartz_fixture` 的 facing 之类全都不参与（2026-09-24：状态是填充时 NBT 没弄好）。
  */
 public final class IntegratedCpuStructure {
 
@@ -317,13 +317,13 @@ public final class IntegratedCpuStructure {
     // ── 判定辅助 ──────────────────────────────────────────────────────────────
 
     /**
-     * **可替换组**（2026-09-24 sensei，Java 侧声明 —— 资源文件保持"忠实还原模板"）：
+     * **可替换组**（2026-09-24，Java 侧声明 —— 资源文件保持"忠实还原模板"）：
      * <pre>
      *   模板里该位置是「键」这个方块时，实际放「值」里任意一个都算通过。
      *   assembler_core ← 可以换成 smooth_sky_stone_block（功能扩展位）
      * </pre>
      * <p>
-     * ⚠ 2026-09-24 sensei：「先取消原本的空白单元与 256k 作为多方块结构方块」——
+     * ⚠ 2026-09-24：「先取消原本的空白单元与 256k 作为多方块结构方块」——
      * 原来这里还有一条 {@code 256k_crafting_storage ← crafting_unit}（两个**原版**方块互相顶替），
      * 现在**取消**：结构里该用哪个方块就用哪个，原版合成单元不再能顶替 256k 存储。
      * 自建方块（{@code ae2addon:dense_storage_unit} / {@code ae2addon:blank_storage_unit}）
@@ -443,7 +443,7 @@ public final class IntegratedCpuStructure {
     /**
      * 4 个水平朝向都试一遍，返回第一个完全匹配的结果；全不中返回 null。
      * <p>
-     * ⚠ 2026-09-24 sensei：「结构模版就不要记入空气了，不然把结构范围外的东西也会检测进去」。
+     * ⚠ 2026-09-24：「结构模版就不要记入空气了，不然把结构范围外的东西也会检测进去」。
      * <p>
      * 所以这里**只遍历模板里真实存在的方块格**（{@code rows} 里的符号格），
      * **不检查空气格**。理由：结构 31×53×41 = 68,863 格里只有 2248 格是实体，
@@ -505,7 +505,7 @@ public final class IntegratedCpuStructure {
     public record Matched(Pattern pattern, StructureMatcher.Match match) {}
 
     /**
-     * **依次尝试多份结构定义**，第一份匹配上就返回（2026-09-25 sensei 选 2）。
+     * **依次尝试多份结构定义**，第一份匹配上就返回（2026-09-25 选 2）。
      * <p>
      * 背景：集成 CPU 有「含拓展单元」（31×53×41）和「无拓展单元」（27×44×42）两种搭法。
      * 原来判定只认含拓展那份 —— 按无拓展搭的结构**永远不会成型**。
@@ -542,7 +542,7 @@ public final class IntegratedCpuStructure {
     /**
      * **结构覆盖到的世界坐标集合**（四种朝向都试，取并集）。
      * <p>
-     * 用途：一键回收（2026-09-25 sensei）——把所有属于本结构的位置找出来，逐个拆掉。
+     * 用途：一键回收（2026-09-25）——把所有属于本结构的位置找出来，逐个拆掉。
      * 不要求"完全匹配"（结构可能已经缺块/被别的东西顶了），所以这里是**并集**：
      * 只要某个朝向下这一格落在模板的非空格上，就算结构的一格。
      * <p>

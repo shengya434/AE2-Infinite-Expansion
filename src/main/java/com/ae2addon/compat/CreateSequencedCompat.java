@@ -17,7 +17,7 @@ import java.util.Set;
  * 为什么需要：{@code SequencedAssemblyRecipe#getIngredients()} 只报**基础原料**，
  * 装配链上每一步的原料（以及装配次数 {@code loops}）都不在里面。千机只按
  * getIngredients() 校验的话，「1 份原料 → 1 份成品」的样板会被放行——等于跳过
- * 整个装配流程白拿成品（2026-09-14 sensei 实测）。
+ * 整个装配流程白拿成品（2026-09-14 实测）。
  * <p>
  * 取法（Create 6.0.8 实机核验）：
  * <ul>
@@ -53,7 +53,7 @@ public final class CreateSequencedCompat {
     }
 
     /**
-     * 序列装配的「全链」归一化输入（2026-09-15 sensei：序列装配未适配）。
+     * 序列装配的「全链」归一化输入（2026-09-15：序列装配未适配）。
      *
      * @param baseIngredients 基础原料（{@code getIngredients()}）
      * @param stepIngredients 各步的完整原料（每步一组 Ingredient）
@@ -73,7 +73,7 @@ public final class CreateSequencedCompat {
      * 语义：千机是「无视流程的瞬间机」→ 把整条装配链的**全部材料**当输入、
      * 结果池（{@code resultPool}，带权重几率）当概率产出，一次搞定（不用逐步走）。
      * <p>
-     * ⚠ 2026-09-15 sensei：「不管中间步骤，只在意**装配次数**与**装配原料（机械手上的）**」——
+     * ⚠ 2026-09-15：「不管中间步骤，只在意**装配次数**与**装配原料（机械手上的）**」——
      * 所以各步原料里要**剔除过渡物品**（{@code incomplete_*} 那类半成品）：它是流程中间产物、
      * 且实例带 NBT，当样板输入既无意义又匹配不上。
      */
@@ -92,7 +92,7 @@ public final class CreateSequencedCompat {
         try {
             // ⚠ 基础原料取**字段 ingredient**，不能用 getIngredients() ——
             // Create 的 getIngredients() = 基础 + addAdditionalIngredientsAndMachines(各步原料)，
-            // 用它会把各步原料算两遍（2026-09-15 sensei 实测：金板/齿轮数量对不上）
+            // 用它会把各步原料算两遍（2026-09-15 实测：金板/齿轮数量对不上）
             var base = new ArrayList<Ingredient>();
             Object baseIngredient = readField(recipe, "ingredient");
             if (baseIngredient instanceof Ingredient ing) {
@@ -160,7 +160,7 @@ public final class CreateSequencedCompat {
     }
 
     /**
-     * 步骤样板素材（2026-09-15 sensei 选：序列装配要出手「步骤样板」）。
+     * 步骤样板素材（2026-09-15 选：序列装配要出手「步骤样板」）。
      *
      * @param transitionalItem 过渡物品（未完成品）
      * @param stepIngredients  各步原料
@@ -296,7 +296,7 @@ public final class CreateSequencedCompat {
     }
 
     /**
-     * 序列装配各步要耗的**流体**（2026-09-15 sensei：步骤流体还没提取，如加固板的 filling 步要液体）。
+     * 序列装配各步要耗的**流体**（2026-09-15：步骤流体还没提取，如加固板的 filling 步要液体）。
      * <p>
      * 来源：{@code addAdditionalFluidIngredients(List<FluidIngredient>)}（公开方法，往传入列表里补）。
      * 每个 FluidIngredient → 候选流体（{@code getMatchingFluidStacks()}）+ 数量（{@code getRequiredAmount()}）。

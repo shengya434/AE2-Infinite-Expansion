@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * - 并行：{@code AE2AddonConfig.SAFE_DISPLAY_THREADS}（= (MAX-1)/16，
  *   见那里的注释：AE2 侧是 int 累加，必须留出多条 lane 的余量，否则溢出成负数 → 整项不显示）
  * <p>
- * 2026-09-03 sensei：∞ 处读 config cpuDisplayBytes/cpuDisplayThreads——
+ * 2026-09-03：∞ 处读 config cpuDisplayBytes/cpuDisplayThreads——
  * 填了具体值就显示具体值（默认 MAX / 0 保持 ∞）。
  * 思路来自 OmniSequence-Transfinite 的 CPUSelectionListMixin。
  */

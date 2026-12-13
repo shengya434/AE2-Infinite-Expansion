@@ -74,7 +74,7 @@ public class QianJiBlock extends BaseEntityBlock {
     }
 
     /**
-     * 检测并成型 3×3×3 多方块（**四个水平朝向都认** —— 2026-09-15 sensei：完善方向检测）
+     * 检测并成型 3×3×3 多方块（**四个水平朝向都认** —— 2026-09-15：完善方向检测）
      */
     private boolean tryForm(ServerLevel level, BlockPos corePos, QianJiBE be, Player player) {
         var match = checkStructure(level, corePos, player);

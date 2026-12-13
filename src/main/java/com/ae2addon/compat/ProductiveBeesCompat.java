@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Productive Bees 配方兼容层 —— <b>纯类名反射，零硬依赖</b>。
  * <p>
- * 2026-09-20 sensei：PB 的 13 个配方类型约 530 条一条都读不出来。真因和 Thermal 同款 ——
+ * 2026-09-20：PB 的 13 个配方类型约 530 条一条都读不出来。真因和 Thermal 同款 ——
  * 配方数据放在 {@code cy.jdkdigital.productivebees.common.recipe.*} 自己的字段里，
  * 标准 {@link Recipe} API（{@code getIngredients()} / {@code getResultItem()}）是空的
  * → {@code QianJiRecipeModel.fromRecipe} 两头读不到 → 整类丢。
@@ -703,7 +703,7 @@ public final class ProductiveBeesCompat {
      * <p>
      * 拿到蜂种 id 后：先试**独立刷怪蛋** {@code productivebees:spawn_egg_<蜂种path>}，
      * 没有再退到**可配置刷怪蛋** + NBT（{@code EntityTag.type} = 蜂种 id）——
-     * 和 sensei 定的策略一致；哪条成功打一次日志（照 ChemicalCompat.keyOf 的纪律，留证据不猜）。
+     * 和既定的策略一致；哪条成功打一次日志（照 ChemicalCompat.keyOf 的纪律，留证据不猜）。
      * <p>
      * <b>2026-09-20 反射名 铁律</b>：{@code Lazy}（Forge）与注册表查询是**直接调用**，不走反射 ——
      * 反射只保留给 PB 自己的方法（{@code getBeeType} / {@code getBeeEntity} 在 {@code cy.jdkdigital.*}，
@@ -909,7 +909,7 @@ public final class ProductiveBeesCompat {
         }
     }
 
-    /** 只打一次：确认蜜蜂映射实际走了哪条路（对照 sensei 的"两种形态都试 + 留日志"要求） */
+    /** 只打一次：确认蜜蜂映射实际走了哪条路（对照"两种形态都试 + 留日志"的要求） */
     private static void logSpawnEggShapeOnce(String what) {
         if (spawnEggShapeLogged) return;
         spawnEggShapeLogged = true;

@@ -18,7 +18,7 @@ import java.util.function.BiConsumer;
 /**
  * 千机终端在 **AE2WTLib 的 WTMenuHost** 上的公共宿主（2026-09-21 v274）。
  * <p>
- * AE2WTLib 的终端宿主比 AE2 的多三样东西，正好都是 sensei 要的：
+ * AE2WTLib 的终端宿主比 AE2 的多三样东西，正好都是要求的：
  * <ul>
  *   <li>**量子桥**：{@code rangeCheck()} = 普通无线范围 **或** 量子链接；
  *       量子链接时 {@code getActionableNode()} 直接返回量子桥的节点 → 网络 = 远端网络，
@@ -40,7 +40,7 @@ public abstract class QianJiWTMenuHost extends WTMenuHost implements QianJiTermi
     protected QianJiWTMenuHost(Player player, Integer slot, ItemStack stack,
             BiConsumer<Player, ISubMenu> returnToMainMenu) {
         super(player, slot, stack, returnToMainMenu);
-        // ⚠⚠ 2026-09-22 v276（sensei 报"奇点放进槽里、重开就不见了"的真因）：
+        // ⚠⚠ 2026-09-22 v276（报"奇点放进槽里、重开就不见了"的真因）：
         // **必须在构造里自己调 readFromNbt()** —— WTMenuHost 的构造器**不读**物品 NBT：
         // readFromNbt() 是 protected，AE2WTLib 自己的子类（WETMenuHost 等）都是在构造里自己调。
         // 不调的话 singularity / viewcells 这两份库存**永远是空的** ——
@@ -78,7 +78,7 @@ public abstract class QianJiWTMenuHost extends WTMenuHost implements QianJiTermi
     /**
      * 落盘（2026-09-22 v275 加强）。
      * <p>
-     * v274 只写了我们自己的两个样板槽，结果 sensei 实测：**升级卡槽/量子缠绕奇点槽的内容在重开界面后不见了**
+     * v274 只写了我们自己的两个样板槽，结果实测：**升级卡槽/量子缠绕奇点槽的内容在重开界面后不见了**
      * —— 因为那两个槽的库存是 AE2WTLib/AE2 的**内存对象**（宿主每次开界面都新建、从物品 NBT 读），
      * 不显式写回物品 NBT 就随宿主一起丢了。
      * 这里把三样都写回去：

@@ -30,9 +30,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 集成 CPU 多方块**一键成型**构建器（2026-09-24 sensei 第 3 阶段）。
+ * 集成 CPU 多方块**一键成型**构建器（2026-09-24 第 3 阶段）。
  * <p>
- * 规则（全部由 sensei 指定）：
+ * 规则（全部由指定）：
  * <ul>
  *   <li><b>快速放置、从下往上</b>：按局部 y 升序排队，每 tick 放一批（{@link #BLOCKS_PER_TICK}）；</li>
  *   <li><b>取料</b>：从控制器所在 ME 网络取（{@code IStorageService.extract}）。
@@ -208,7 +208,7 @@ public final class StructureBuilder {
         return out;
     }
 
-    // ── 结构材料的「同物品多形态」容忍（2026-10-02 sensei 报的 bug）────────────
+    // ── 结构材料的「同物品多形态」容忍（2026-10-02 报的 bug）────────────
     //
     // 症状：一网络满满的致密能源元件，一键成型却报**缺料**；只有"放在世界上过"的那种才认。
     //
@@ -428,7 +428,7 @@ public final class StructureBuilder {
     /**
      * 把缺口清单写成一句人话（聊天栏提示用，最多列 6 种）。
      * <p>
-     * 2026-10-11（sensei）：文案里**点明是"网络里"缺** —— 料源只有控制器的 ME 网络、
+     * 2026-10-11：文案里**点明是"网络里"缺** —— 料源只有控制器的 ME 网络、
      * **不看玩家背包**（见 {@link #plan} 的 storage 参数与 {@link #extractOne}），
      * 不写清的话，背包里明明有货的玩家会以为算错了。
      */

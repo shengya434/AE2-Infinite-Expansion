@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Ars Nouveau（新生魔艺）配方兼容层 —— 反射实现，零硬依赖。
  * <p>
- * 2026-09-16 sensei 报「灌注室与附魔装置无法识别」；2026-09-17 全 mod 扫描又暴露四类：
+ * 2026-09-16 报「灌注室与附魔装置无法识别」；2026-09-17 全 mod 扫描又暴露四类：
  * <ul>
  *   <li><b>灌注室 / 附魔装置</b>（{@code ImbuementRecipe} / {@code EnchantingApparatusRecipe}）：
  *       标准 API 全空（{@code getResultItem} 恒为 {@code ItemStack.EMPTY}、{@code getIngredients} 没实现）

@@ -7,7 +7,7 @@ import net.minecraftforge.fml.config.ModConfig;
 /**
  * AE2Addon 配置文件（config/ae2addon-common.toml）。
  * <p>
- * 2026-08-27 21:17 sensei 要求：并行上限可配（0=无限制），顺带把其他
+ * 2026-08-27 21:17 要求：并行上限可配（0=无限制），顺带把其他
  * 调参点全部暴露。所有配置项在游戏内改完后需重启生效（静态缓存）。
  */
 public final class AE2AddonConfig {
@@ -69,7 +69,7 @@ public final class AE2AddonConfig {
     /**
      * 千机虚拟结算的每 tick 份数硬上限（**集成型CPU 在线时**生效）。
      * <p>
-     * ⚠ 2026-09-18 sensei 反馈「下大单严重卡顿、集成型CPU 在线时更明显」：
+     * ⚠ 2026-09-18 反馈「下大单严重卡顿、集成型CPU 在线时更明显」：
      * 原来的口径是「有集成型CPU 就不限」，于是一个 tick 里要掷骰结算整个任务量
      * （几十万~上千万份）→ 服务端单 tick 卡死。改成**任何情况下都有每 tick 上限**：
      * 无集成型CPU = round(网络并行数 / 20)；有集成型CPU = 本项（默认 4096）。
@@ -86,7 +86,7 @@ public final class AE2AddonConfig {
     /**
      * 千机虚拟结算**每 tick 结算次数**上限（默认 8；0 = 不限制）。
      * <p>
-     * ⚠ 2026-09-18 实测（sensei 日志）：单片 N 有上限也挡不住卡顿 ——
+     * ⚠ 2026-09-18 实测（日志）：单片 N 有上限也挡不住卡顿 ——
      * 4.4 万次结算里 2.6 万次是 N=1，一秒上百次，每次都单独往网络 insert 一次产物
      * （回收路径每次只处理一份），巨型网络里一次 insert = 全存储扫描 → 每 tick 上百次 = 卡死。
      * 所以必须同时限制「次数」。调大 = 更快但每 tick 干的活更多。
@@ -204,7 +204,7 @@ public final class AE2AddonConfig {
     /**
      * 待入网缓存每 tick 最多补送多少个物品（key）。
      * <p>
-     * ⚠ 2026-09-27（sensei：蓄水池 1T 无法在 1 次内归网）：原来每 10 tick 才推一次、
+     * ⚠ 2026-09-27（反馈：蓄水池 1T 无法在 1 次内归网）：原来每 10 tick 才推一次、
      * 且每个 key 单次最多只送 {@code Integer.MAX_VALUE}（21.5 亿）⇒ 1e12 要
      * 466 趟 ≈ 4660 tick ≈ 3.9 分钟。现在**每 tick 都推**、单次送**剩余全量**，
      * 限流只卡「每 tick 处理多少个 key」——
@@ -271,7 +271,7 @@ public final class AE2AddonConfig {
     // ── 无线千机·样板终端 ──
 
     /**
-     * 无线千机·样板终端的**能源上限**（AE，2026-09-22 v281 sensei 要求）。
+     * 无线千机·样板终端的**能源上限**（AE，2026-09-22 v281 要求）。
      * <p>
      * 基数本来是 AE2 的 config（{@code config/ae2/common.json} 里的 {@code wirelessTerminal}，
      * 默认 1600000），我们的物品在 {@code getAEMaxPower} 里取 {@code max(AE2 的值, 这个值)}。
@@ -313,7 +313,7 @@ public final class AE2AddonConfig {
 
     /**
      * 配置加载/热重载事件（ModConfigEvent.Loading / Reloading）：
-     * 把最新值同步到各使用类，<b>改配置无需重启</b>（2026-08-27 21:26 sensei 要求）。
+     * 把最新值同步到各使用类，<b>改配置无需重启</b>（2026-08-27 21:26 要求）。
      */
     public static void onConfigEvent(net.minecraftforge.fml.event.config.ModConfigEvent event) {
         if (event.getConfig() != null && event.getConfig().getSpec() == SPEC) {

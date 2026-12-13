@@ -377,7 +377,7 @@ public class Mode2ConfigPacket {
             for (var entry : p.panelItems) {
                 buf.writeNbt(entry.key.toTagGeneric());
                 // ⚠ 2026-09-19：数量改传 BigInteger（byte[]），否则真实存储量 > Long.MAX 时
-                //   面板只能显示被截断的 9.2E（sensei 实测）
+                //   面板只能显示被截断的 9.2E（实测）
                 buf.writeByteArray(entry.amount.toByteArray());
                 buf.writeBoolean(entry.isInfinite);
                 buf.writeVarLong(entry.bytes);
@@ -1015,7 +1015,7 @@ public class Mode2ConfigPacket {
      * 输出物品：优先背包；数量过大（超过背包容量）时打包成物质球交给玩家，
      * 右键物质球可展开取回。绝不产生海量掉落物。
      * <p>
-     * ⚠ 2026-09-19（sensei：取消无限只排出 9.2E）：数量参数改成 **BigInteger**。
+     * ⚠ 2026-09-19（反馈：取消无限只排出 9.2E）：数量参数改成 **BigInteger**。
      * 真实存储量可以远超 Long.MAX，用 long 会在打包/掉落时被截断成 9.2E。
      */
     private static void outputOrBall(ServerPlayer player, AEKey key,

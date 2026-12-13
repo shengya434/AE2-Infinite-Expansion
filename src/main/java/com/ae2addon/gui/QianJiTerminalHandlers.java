@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
  * 抽出来的理由只有一条：同一个终端现在有两种载体（线缆面板 / 无线终端），
  * 规则必须**只有一份**——否则迟早出现"面板拦得住、无线拦不住"这种半吊子。
  * <p>
- * 规则（sensei 2026-09-21 定调，别自己放宽）：
+ * 规则（2026-09-21 定调，别自己放宽）：
  * <ul>
  *   <li>空白样板槽：只收 AE2 的空白样板；</li>
  *   <li>编码样板槽：**只收我们自己的 {@code ae2addon:qianji_pattern}**，
@@ -86,7 +86,7 @@ public final class QianJiTerminalHandlers {
     }
 
     /**
-     * 把**空白样板槽**里的空白样板直接送回 ME 网络（2026-09-22 v282，sensei 要求）。
+     * 把**空白样板槽**里的空白样板直接送回 ME 网络（2026-09-22 v282，要求）。
      * <p>
      * 语义：空白样板槽就是"网络里空白样板"的映射 —— 往里放 = 存进网络（槽里不留东西）。
      * 槽显示的"网络存量"由界面自己画（读 {@code blankPatterns} 那个字段），不靠槽里真放东西。
@@ -156,7 +156,7 @@ public final class QianJiTerminalHandlers {
     }
 
     /**
-     * 把编码槽里的千机样板**自动推入一台有空位的千机**（sensei 2026-09-21 要求）。
+     * 把编码槽里的千机样板**自动推入一台有空位的千机**（2026-09-21 要求）。
      * <p>
      * 只在服务端有意义：{@code grid} 为 null（客户端 / 未联网 / 超出无线范围）直接返回。
      * 遍历用 AE2 的 {@code IGrid#getMachines(PatternContainer.class)}（与全网搜索同一条链路），
@@ -202,7 +202,7 @@ public final class QianJiTerminalHandlers {
      * <p>
      * 只在**玩家正开着千机终端**时发 —— 没开界面就没人看那个列表。
      * <p>
-     * ⚠ 2026-09-22 v279：这一路每一步都打日志 —— sensei 实测"JEI 编码自动推入后没跳转/没高亮"，
+     * ⚠ 2026-09-22 v279：这一路每一步都打日志 —— 实测"JEI 编码自动推入后没跳转/没高亮"，
      * 靠日志把"没发出去"和"客户端没理"区分开（别猜）。
      */
     private static void notifyFocus(@Nullable net.minecraft.world.entity.player.Player player,

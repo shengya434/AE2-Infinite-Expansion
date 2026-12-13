@@ -29,7 +29,7 @@ import org.apache.logging.log4j.Logger;
 import java.lang.reflect.Method;
 
 /**
- * 千机样板的客户端渲染（2026-09-20 sensei 需求第三版）：
+ * 千机样板的客户端渲染（2026-09-20 需求第三版）：
  * <ul>
  *   <li><b>默认</b>（不按 Shift）→ 画该样板**主产物**的图标；</li>
  *   <li><b>按住 Shift</b> → 画样板底图（原样板贴图）。</li>
@@ -41,7 +41,7 @@ import java.lang.reflect.Method;
  *
  * <h3>为什么不再自己画 baked model 的 quads（2026-09-20 实测教训，别改回去）</h3>
  * 第一版是"取底图模型 → applyTransform → 手工 translate + 逐面 renderQuadList"。
- * sensei 实测：① 贴图端点落在 (-1,1)(1,1)(1,-1)(-1,-1)，**位置/缩放全歪**（手工变换错了）；
+ * 实测：① 贴图端点落在 (-1,1)(1,1)(1,-1)(-1,-1)，**位置/缩放全歪**（手工变换错了）；
  * ② 底图模型没被任何已注册物品引用 → **不会被烘焙** → {@code ModelManager#getModel} 拿到
  * "缺失模型" → 原贴图变成黑紫方块。
  * <p>
@@ -52,7 +52,7 @@ import java.lang.reflect.Method;
  *
  * <h3>流体 / 化学品的画法（2026-09-21 第二版；第一版是"自己画四边形"）</h3>
  * 第一版把流体/化学品交给 AE2 的 {@code appeng.items.misc.WrappedGenericStack.wrap(key, amount)}。
- * **sensei 实测：显示成透明材质。** 原因已确认：那个物品的模型是 AE2 的**透明占位贴图**
+ * **实测：显示成透明材质。** 原因已确认：那个物品的模型是 AE2 的**透明占位贴图**
  * ——它只在 JEI 配方格里用，图标由 AE2 的 JEI 插件自己画（不走物品模型），
  * 所以在背包/终端槽里就是一块透明的东西。
  * <p>
@@ -105,7 +105,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
     /** 渲染出问题时只吼这一次，之后静默（渲染路径不能刷日志，更不能抛异常） */
     private static boolean loggedFailure = false;
     /**
-     * 2026-09-20 sensei 实测"完全没变化"时的取证开关（一次性日志）：
+     * 2026-09-20 实测"完全没变化"时的取证开关（一次性日志）：
      * 第一条判"渲染器到底有没有被调用"，第二条判"默认形态有没有真的走产物图标"。
      */
     private static boolean loggedFirstRender = false;
@@ -144,7 +144,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
      *   <li>顶点颜色里的 alpha 不再参与混合（水那种 {@code #3f76e4} 半透明 tint 会"实心"显示）。</li>
      * </ul>
      * 想要真正半透明且同样不剔除的，是 {@code RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS)}
-     * （第 64 行：{@code TRANSLUCENT_TRANSPARENCY} + {@code NO_CULL}）—— 本版按 sensei 的要求用 cutoutNoCull，
+     * （第 64 行：{@code TRANSLUCENT_TRANSPARENCY} + {@code NO_CULL}）—— 本版按的要求用 cutoutNoCull，
      * 若实机觉得流体"太实/边缘发脆"，换那一个即可（顶点元素顺序完全相同，改一行）。
      */
     private static final RenderType QUAD_RENDER_TYPE =
@@ -214,7 +214,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
             // 调用方在进入「自定义渲染器」分支**之前**已经做过一次 translate(-0.5f,-0.5f,-0.5f)
             //（字节码 109~117：三条 ldc -0.5f + invokevirtual translate，位置在 isCustomRenderer
             //  判断之前，**两个分支共用**），而下面的 renderStatic 内部会**再做一次**同样的平移
-            // → 叠加成 -1.0 → 物品朝左下方偏半个单位（sensei 实测「歪到左下方」正是这个）。
+            // → 叠加成 -1.0 → 物品朝左下方偏半个单位（实测「歪到左下方」正是这个）。
             // 所以先把调用方那一层抵掉，再交给原版渲染。
             poseStack.translate(0.5f, 0.5f, 0.5f);
             // ── 坐标系（这段同时管着自绘四边形，2026-09-21 由 1.20.1 源码确认）──────────────
@@ -288,7 +288,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
      * 物品产物（旧版遗留的入口，现在只被"物品"这一条路用到；流体/化学品不再走它）。
      * <p>
      * 2026-09-21 起**只负责"是物品的产物"**：流体 / 化学品改走 {@link #drawFluid} / {@link #drawChemical} 自绘，
-     * 不再使用 AE2 的 {@code WrappedGenericStack}（它的模型是透明占位贴图，sensei 实测显示成透明块）。
+     * 不再使用 AE2 的 {@code WrappedGenericStack}（它的模型是透明占位贴图，实测显示成透明块）。
      */
     private static ItemStack productOf(ItemStack pattern) {
         GenericStack first = primaryOf(pattern);
@@ -316,7 +316,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
     // ─────────────────────────── 流体 ───────────────────────────
 
     /**
-     * 流体产物。**两级**（2026-09-21 sensei 定的修法）：
+     * 流体产物。**两级**（2026-09-21 定的修法）：
      * <ol>
      *   <li><b>优先用真实桶物品</b>（{@link #bucketOfFluid}）：有桶 → 走和"物品产物"**完全相同**的
      *       {@code ItemRenderer#renderStatic} 那条路（连那次 {@code translate(0.5,0.5,0.5)} 都一样）。
@@ -537,7 +537,7 @@ public class QianJiPatternItemRenderer extends BlockEntityWithoutLevelRenderer {
                 // 漏了它同样会 "Not filled all elements of the vertex"。
                 .overlayCoords(overlay)
                 .uv2(light)
-                // 2026-09-20 sensei 实测「还是透明」时日志给出的真因：
+                // 2026-09-20 实测「还是透明」时日志给出的真因：
                 // 原来漏了 **normal** → 顶点不完整 → 抛异常被吞 → 什么都画不出来。
                 // 法线补在 uv2 之后（与 NEW_ENTITY / BLOCK 的元素顺序一致），朝 +Z。
                 .normal(0f, 0f, 1f)
