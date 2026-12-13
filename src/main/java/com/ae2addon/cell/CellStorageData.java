@@ -18,7 +18,7 @@ import net.minecraft.nbt.NBTTagString;
  * P2/P4: everything that belongs to ONE cell, keyed in {@link com.ae2addon.data.CellWorldData} by the
  * cell's UUID.
  *
- * <p><b>Layout (sensei's 2026-10-03 decision: "storage separate, settings shared")</b>:
+ * <p><b>Layout (the 2026-10-03 decision: "storage separate, settings shared")</b>:
  * <ul>
  * <li><b>per channel</b> ({@link Stocks}): the counts -- mode 1 store, mode 2 store and the committed
  *     amounts. These are the only things that differ from one storage channel to the next.</li>
@@ -60,7 +60,7 @@ public class CellStorageData {
     // These used to live in each ChannelCellCore instance (read once from the cell item NBT). That broke as soon
     // as one cell spoke several channels: the drive keeps one inventory per CHANNEL alive, so switching to mode 3
     // only reached the instance rebuilt afterwards -- the other channels kept running mode 1 and the terminal
-    // showed "only one storage type is infinite" (sensei, 2026-10-03).
+    // showed "only one storage type is infinite" (2026-10-03).
     //
     // Now they live here, in the per-cell record every channel view shares; the cell item NBT keeps a copy for
     // the tooltip only (the client cannot read the world save).
@@ -132,7 +132,7 @@ public class CellStorageData {
     /**
      * Batch "infinite" rules. 1.20 matches item *tags* here, but 1.12.2 predates vanilla item tags
      * (they arrived in 1.13), so the equivalent is an OreDictionary name -- "ingotIron", "logWood", ...
-     * and, by sensei's 2026-10-03 decision, ore rules are item-only while mod rules apply to every channel.
+     * and, by the 2026-10-03 decision, ore rules are item-only while mod rules apply to every channel.
      */
     public final Set<String> oreRules = new LinkedHashSet<>();
     public final Set<String> modRules = new LinkedHashSet<>();
@@ -250,7 +250,7 @@ public class CellStorageData {
                 // The sub-compound's NAME is the channel: keys in there carry no marker, so the reader has to
                 // be told which adapter parses them. Reading them as items (the old behaviour) silently dropped
                 // every non-item key on load -- "after re-entering the save, everything except items is gone,
-                // while the cell tooltip still shows the numbers" (sensei, 2026-10-04). The tooltip survived
+                // while the cell tooltip still shows the numbers" (2026-10-04). The tooltip survived
                 // because it reads the cell item's own NBT copy.
                 readCountMap(one.getTagList(K_S1, 10), target.s1, channelId);
                 readCountMap(one.getTagList(K_S2, 10), target.s2, channelId);

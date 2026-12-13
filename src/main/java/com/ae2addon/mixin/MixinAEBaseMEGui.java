@@ -14,10 +14,10 @@ import appeng.client.gui.AEBaseMEGui;
  * Makes the ME terminal's item TOOLTIP say {@code Inf} for an infinite amount.
  *
  * <p>{@code Inf} and not the infinity symbol: the client font cannot draw U+221E, so the symbol came out as
- * nothing (sensei's measurement, 2026-10-10). ASCII draws everywhere -- same reasoning as
+ * nothing (the measurement, 2026-10-10). ASCII draws everywhere -- same reasoning as
  * {@link MixinReadableNumberConverter}.
  *
- * <p><b>Why a second display hook</b> (sensei, 2026-10-05: "终端内『存储物品』的 tooltip 似乎没改"):
+ * <p><b>Why a second display hook</b> (2026-10-05: "终端内『存储物品』的 tooltip 似乎没改"):
  * {@code MixinReadableNumberConverter} covers the counts AE2 draws through its
  * {@code ReadableNumberConverter} (the {@code 9.2E} style text in the terminal rows), but the tooltip that
  * appears when you hover a row is built in {@code AEBaseMEGui#renderToolTip} and formats the amount with a plain

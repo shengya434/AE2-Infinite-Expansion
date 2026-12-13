@@ -11,11 +11,11 @@ import com.ae2addon.cell.ChannelCellCore;
 import appeng.fluids.client.gui.GuiFluidTerminal;
 
 /**
- * Makes AE2's own <b>fluid terminal</b> tooltip say {@code Inf} for an infinite amount (sensei, 2026-10-05:
+ * Makes AE2's own <b>fluid terminal</b> tooltip say {@code Inf} for an infinite amount (2026-10-05:
  * "最起码把 ae2 原版自己的流体终端也包括进去吧").
  *
  * <p>{@code Inf} and not the infinity symbol: the client font cannot draw U+221E, so the symbol came out as
- * nothing (sensei's measurement, 2026-10-10). ASCII draws everywhere -- same reasoning as
+ * nothing (the measurement, 2026-10-10). ASCII draws everywhere -- same reasoning as
  * {@link MixinReadableNumberConverter}.
  *
  * <p>What was already covered: the fluid terminal's row COUNTS go through

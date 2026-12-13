@@ -22,7 +22,7 @@ import appeng.me.storage.MEInventoryHandler;
 /**
  * Stops the drive from posting the physical amount it moved for rows that are <b>infinite</b>.
  *
- * <p><b>Why</b> (sensei, 2026-10-05): with the announcement fixed, 「存入无限」 turned infinite immediately, but
+ * <p><b>Why</b> (2026-10-05): with the announcement fixed, 「存入无限」 turned infinite immediately, but
  * "存入时数值溢出，取出时数值减少" -- the terminal's number moved. Cause: {@code DriveWatcher.injectItems} /
  * {@code extractItems} end with
  * <pre>
@@ -48,7 +48,7 @@ import appeng.me.storage.MEInventoryHandler;
  *
  * <p>{@code remap = false}: the target is a mod class, so there is nothing to remap. {@code injectors.require = 1}
  * in {@code ae2addon.mixins.json} makes a future signature change fail loudly instead of silently doing nothing
- * (sensei's rule: never fail silently).
+ * (the rule: never fail silently).
  */
 @Mixin(value = DriveWatcher.class, remap = false)
 public abstract class MixinDriveWatcher {

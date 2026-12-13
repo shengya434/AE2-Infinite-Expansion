@@ -49,7 +49,7 @@ public final class RegistryHandler {
      * <p>Deferred to a tick on purpose: the drive asks the cell for its channel views from inside the grid's
      * cell-array rebuild, at a moment when the grid has no monitors yet -- posting there would be lost. Here
      * the grid is complete, which is what makes third-party terminals (Thaumic Energistics, ...) show rows
-     * that appeared without an insert (sensei BUG3, 2026-10-04).
+     * that appeared without an insert (BUG3, 2026-10-04).
      */
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {

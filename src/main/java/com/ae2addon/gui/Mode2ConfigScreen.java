@@ -95,7 +95,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
     private long currentThreshold = UnlimitedCellInventory.DEFAULT_THRESHOLD;
     private boolean rejectTab;
     /**
-     * The third tab (2026-10-10, sensei's request): search the whole REGISTRY of the current channel and mark
+     * The third tab (2026-10-10, the request): search the whole REGISTRY of the current channel and mark
      * what the search finds infinite in one go. Mutually exclusive with {@link #rejectTab}; both false = the
      * storage tab. Its list does NOT come from {@link #all} (that is the cell's own rows) but from
      * {@link #searchResults}, which the server fills in.
@@ -227,7 +227,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
             if (button.id == 14 || button.id == 15) {
                 // 保存数量 / 锁定 属于**数量编辑框**，所以跟着 `quantityEditing` 走，而不是跟着页签走 ✗。
                 // 以前它们和 12/13/16 一起被 `!batchTab` 打开 ⇒ **一进配置界面就显示** ✓
-                // （sensei 2026-10-10 实测发现的初始 UI bug）；编辑期间由 updateEditingButtons() 同步 ✓。
+                // （2026-10-10 实测发现的初始 UI bug）；编辑期间由 updateEditingButtons() 同步 ✓。
                 button.visible = !batchTab && !quantityEditing.isEmpty();
             } else if (button.id >= 12 && button.id <= 16) {
                 button.visible = !batchTab;
@@ -288,7 +288,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
      *
      * <p>Minecraft 自己的 isCtrlKeyDown() **只读左 Ctrl** ✗ ⇒ 按右 Ctrl 的玩家得到的是普通左键，
      * "元件内数量"编辑框永远不弹 ✓，而右键那条（单物品阈值）照样好用 ⇒ 现象就是"改的其实是阈值"
-     * （sensei 2026-10-10 实测）。
+     * （2026-10-10 实测）。
      */
     private static boolean ctrlDownAny() {
         return org.lwjgl.input.Keyboard.isKeyDown(org.lwjgl.input.Keyboard.KEY_LCONTROL)
@@ -297,7 +297,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
     /**
      * 让"单物品阈值"与"元件内数量"两套编辑按钮只在各自编辑框活着时出现。
      *
-     * <p><b>为什么改成按 id 找</b>（sensei 2026-10-10：「那两个按钮在我设置数量的时候会消失，之后只要我不退出配置页面就不会再出现」）：
+     * <p><b>为什么改成按 id 找</b>（2026-10-10 反馈：「那两个按钮在我设置数量的时候会消失，之后只要我不退出配置页面就不会再出现」）：
      * 原来用**下标** uttonList.get(8)/get(9) ✗，而列表开头还有 1/2/3 号"选模式"按钮 ⇒ 下标 8/9 实际落在
      * **13 号与 14 号（保存数量）** ✗ ⇒ ① **锁定(15) 没人管** ✗；② 一进数量编辑，14 号随
      * quantityEditing 变空被藏掉，而且再也不会自己回来 ✓ —— 完全是他看到的现象 ✓。
@@ -372,7 +372,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
             packet.text = searchInput.getText();
             packet.flag = add;
             // The channel the search ran on. Empty or "all" mean "whatever the panel shows"; on "all" the server
-            // searches EVERY channel the cell speaks and each row names its own channel (sensei, 2026-10-10: it
+            // searches EVERY channel the cell speaks and each row names its own channel (2026-10-10: it
             // used to scan the item channel only, which is why a fluid could not be marked infinite as a fluid).
             packet.channelId = panelChannel;
             CellNetwork.send(packet);
@@ -450,13 +450,13 @@ public final class Mode2ConfigScreen extends GuiContainer {
      * <p>Since the panel gained a 全部 view, {@code panelChannel} can be the pseudo id {@code "all"}, which
      * {@code CellChannelRegistry.byId()} cannot resolve, so the server's {@code resolveKey} returned null and
      * dropped the action: the threshold box looked dead on that view and worked on any single channel
-     * (sensei's A/B log, 2026-10-10: {@code channel=all key=null（会被丢弃）}). Every row knows its own channel.
+     * (the A/B log, 2026-10-10: {@code channel=all key=null（会被丢弃）}). Every row knows its own channel.
      */
     private String editingChannelId;
     /**
      * The key of the row whose "元件内数量" is being edited, in its own channel's NBT.
      *
-     * <p>Why the quantity path needs its own copy (sensei, 2026-10-10: 「还是不行，改完后变的单物品阈值」):
+     * <p>Why the quantity path needs its own copy (2026-10-10: 「还是不行，改完后变的单物品阈值」):
      * it sent the packet with the channel but WITHOUT the key, so on any non-item channel the server could not
      * resolve the key and dropped the action -- while the single-item-threshold path, which does carry its key,
      * kept working. That is exactly why the number looked like it had gone into the threshold instead.
@@ -486,7 +486,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
 
     /**
      * What an infinite row shows for its amount: plain {@code ∞}, or {@code ∞(n)} carrying the committed amount
-     * when the cell reports one (sensei, 2026-10-10: "无限物品的承诺额度改以 ∞（n）形式呈现").
+     * when the cell reports one (2026-10-10: "无限物品的承诺额度改以 ∞（n）形式呈现").
      *
      * <p>The {@code "(threshold)"} marker the server adds means the number is just the row's threshold and
      * nothing was ever committed, so it is NOT shown as an amount -- {@code ∞(1000)} there would claim a
@@ -566,7 +566,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
             // A chunk set belongs to ONE channel. After a channel switch the incoming rows are a fresh list,
             // not a continuation -- and the old and new lists often have the same chunk count, so without this
             // reset the previous channel's chunks stayed in `pending` and were spliced back in, which is why the
-            // panel kept showing item rows whatever the player selected (sensei, 2026-10-04).
+            // panel kept showing item rows whatever the player selected (2026-10-04).
             if (!packet.channelId.equals(pendingChannel) || expectedChunks == 0
                     || expectedChunks != packet.totalChunks) {
                 pending.clear();
@@ -667,7 +667,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
             source.clear();
             // The reject page lists what you can MARK. It used to list only the two explicit reject sets, so an
             // item that was merely STORED had nothing to click -- "in the reject page there is no match for a
-            // stored item" (sensei, 2026-10-04). Now it shows the cell's own rows plus any reject entry the cell
+            // stored item" (2026-10-04). Now it shows the cell's own rows plus any reject entry the cell
             // does not list (rejected but nothing stored). Reject is item-scoped on the wire (packet type 21
             // sends item stacks), so non-item rows are left out.
             if (!rejectList.pending()) {
@@ -753,7 +753,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
     /**
      * The category strip: 物品 / one chip per ore rule / one chip per mod rule / 黑名单.
      *
-     * <p>sensei's 2026-10-03 report ("only about 3 categories fit, fewer when the names are long, and that is
+     * <p>the 2026-10-03 report ("only about 3 categories fit, fewer when the names are long, and that is
      * not all of them") had three causes, all fixed here: the strip only started at x=70 because a duplicate
      * filter label sat to its left, one long rule name could eat the whole row (labels are capped now), and
      * chips that did not fit were simply not drawn with no hint that more existed (arrow zones + wheel now).
@@ -862,7 +862,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
         // 1.12.2 does NOT draw slot tooltips for a container screen: GuiContainer.drawScreen only fills
         // hoveredSlot (javap), and every vanilla container calls this itself at the end of its own drawScreen.
         // GuiContainer contains exactly ONE reference to renderToolTip, inside renderHoveredToolTip, so
-        // overriding drawScreen without calling it means no slot has a tooltip at all -- which is what sensei
+        // overriding drawScreen without calling it means no slot has a tooltip at all -- which is what
         // saw over the player inventory (BUG2). (My earlier probe only checked that the slot geometry matched,
         // not that this call site existed; that is why it wrongly looked fine.)
         renderHoveredToolTip(mouseX, mouseY);
@@ -886,7 +886,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
         if (!batchTab && !rejectTab && activeRule != null && !"item".equals(activeRule)) {
             hint = I18n.format("gui.ae2addon.mode2.filter_active", activeRule);
         }
-        // 75% scale (sensei, 2026-10-10: "快捷键提示字体缩小点，都显示不完啦"): the bar carries four gestures
+        // 75% scale (2026-10-10: "快捷键提示字体缩小点，都显示不完啦"): the bar carries four gestures
         // and at full size the last one was trimmed off. The trim width is divided by the scale, so the smaller
         // font really does fit more text into the same 235 screen pixels.
         drawScaledToWidth(hint, guiLeft + 10, guiTop + 61, 0.75F, 235, 0xBBBBBB);
@@ -946,7 +946,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
             String name = entry.item.isEmpty() || !com.ae2addon.cell.CellChannelRegistry.ITEM.equals(entry.channelId)
                     ? (entry.label == null || entry.label.isEmpty() ? entry.channelId : entry.label)
                     : entry.item.getDisplayName();
-            // In the 全部 view a row names its own channel too (sensei, 2026-10-10: "石头（物品）"): that list
+            // In the 全部 view a row names its own channel too (2026-10-10: "石头（物品）"): that list
             // mixes every channel, and without the suffix a fluid's name and an item's name are told apart only
             // by what the amount column happens to look like. The base name is trimmed FIRST so the suffix
             // survives; the channel word keeps its own colour inside the parentheses.
@@ -965,7 +965,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
                     + (entry.whitelisted ? " §aW" : "");
             int statusX = guiLeft + 149;
             fontRenderer.drawString(status, statusX, y, 0xFFFFFF);
-            // The per-item threshold lives in the ROW now, right after the amount (sensei, 2026-10-10:
+            // The per-item threshold lives in the ROW now, right after the amount (2026-10-10:
             // "单物品阈值数量移动到表格中物品存储数量的右侧，不以 tooltip 形式呈现"). Only rows that carry an
             // override show it -- the global threshold applies everywhere else and would just be noise. Greyer
             // than the amount, brighter while that row's editor is open, and it may not run past the row's edge.
@@ -997,7 +997,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
                 tooltip.add(entry.infinite ? I18n.format("gui.ae2addon.mode2.infinite")
                         : I18n.format("gui.ae2addon.mode2.amount", entry.amount.toString()));
                 if (entry.infinite) tooltip.add(I18n.format("gui.ae2addon.p3.bytes", entry.bytes));
-                // The per-item threshold and the committed amount are drawn IN the row now (sensei, 2026-10-10),
+                // The per-item threshold and the committed amount are drawn IN the row now (2026-10-10),
                 // so they are no longer repeated here. The exact (unrounded) amount stays, because the row
                 // shows it in short form.
                 if (entry.quantityLocked) tooltip.add(I18n.format("gui.ae2addon.mode2.qty_lock_on"));
@@ -1052,7 +1052,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
 
     /**
      * What the selector cycles through: "全部" first (every channel in one list), then each channel the cell
-     * speaks (sensei asked for the All entry on 2026-10-04).
+     * speaks (asked for the All entry on 2026-10-04).
      */
     private static java.util.List<String> selectableChannels() {
         java.util.List<String> ids = new java.util.ArrayList<>();
@@ -1322,7 +1322,7 @@ public final class Mode2ConfigScreen extends GuiContainer {
         if (wheel == 0) return;
         // Same cursor maths vanilla uses, so "over the category strip" means what the player sees. Chips now
         // scroll with a plain wheel (Shift+wheel still works too) and the strip draws arrows whenever there is
-        // more to the left or right -- sensei could not tell that more categories existed.
+        // more to the left or right -- could not tell that more categories existed.
         int mouseX = Mouse.getX() * this.width / this.mc.displayWidth;
         int mouseY = this.height - Mouse.getY() * this.height / this.mc.displayHeight - 1;
         boolean overStrip = mouseY >= guiTop + CATEGORY_HIT_TOP && mouseY < guiTop + CATEGORY_HIT_BOTTOM;

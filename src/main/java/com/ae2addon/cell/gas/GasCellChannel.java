@@ -29,7 +29,7 @@ import net.minecraft.nbt.NBTTagCompound;
  * <ul>
  * <li><b>no namespace</b>: Mekanism registers gases under plain names ({@code "hydrogen"}), so a missing colon
  *     means {@code mekanism} -- otherwise a {@code mekanism} mod rule would miss every gas.</li>
- * <li><b>no ore dictionary</b>: like fluids, gases can only be reached by mod rules (sensei's decision).</li>
+ * <li><b>no ore dictionary</b>: like fluids, gases can only be reached by mod rules (the decision).</li>
  * <li><b>no NBT variants</b>: Mekanism's {@code GasStack} carries a gas and an amount, nothing else, so
  *     {@link #hasExtraData} is always false (unlike items and fluids).</li>
  * <li><b>amounts are millibuckets</b> in Mekanism's own accounting, which is why the default threshold is the

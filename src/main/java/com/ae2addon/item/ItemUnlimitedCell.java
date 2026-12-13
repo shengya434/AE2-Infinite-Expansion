@@ -74,7 +74,7 @@ public class ItemUnlimitedCell extends Item {
         // those counters -- cell contents live in the world save keyed by uuid and are not readable on the
         // client, and walking every stored key here would be thousands of NBT reads per frame.
         //
-        // One line per storage channel (sensei 2026-10-04: "can the drive slot show every channel?"). This is
+        // One line per storage channel (2026-10-04: "can the drive slot show every channel?"). This is
         // the only place where that is possible: the cell really does hold several channels at once, its NBT
         // keeps one counter set per channel, and a multi-line tooltip is the one surface AE2 gives us here
         // (the drive slot itself has a single status light, and AE2's own per-slot line names one channel).

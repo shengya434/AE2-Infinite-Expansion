@@ -14,7 +14,7 @@ import net.minecraft.nbt.NBTTagCompound;
  * channel-independent: they only ever talk about an {@link IAEStack}'s size, identity, copy and NBT. The only
  * genuinely channel-specific questions are the five below, so those are what an implementation answers.
  *
- * <p>Motivated by sensei's 2026-10-03 decision to make ONE universal cell serve every channel (item, fluid,
+ * <p>Motivated by the 2026-10-03 decision to make ONE universal cell serve every channel (item, fluid,
  * gas, essentia; CrazyAE's mana/energy/experience are deliberately left for later, and are never re-invented
  * here -- two channels for one resource would show up twice in the terminal).
  *
@@ -88,7 +88,7 @@ public interface CellChannel<T extends IAEStack<T>> {
     /**
      * The ore-dictionary rule names from {@code oreRules} that this key hits, or an empty set when none do.
      * Item channels ask OreDictionary; channels without ore names always answer empty, which is exactly
-     * sensei's decision that ore rules are item-only (every channel still gets mod rules, whitelist,
+     * the decision that ore rules are item-only (every channel still gets mod rules, whitelist,
      * blacklist, thresholds and quantity locks).
      *
      * <p>Returning the matched names (rather than a boolean) lets the caller consult each rule's own
@@ -119,7 +119,7 @@ public interface CellChannel<T extends IAEStack<T>> {
      * that fatal for a whole channel: every key goes negative at once, taking normal cells in the same network
      * down with it.
      *
-     * <p>Essentia lowers it today (sensei's decision, 2026-10-04: fix the broken channel only), because the
+     * <p>Essentia lowers it today (the decision, 2026-10-04: fix the broken channel only), because the
      * Thaumic Energistics terminal was where the overflow actually bit.
      */
     default long reportedInfinite() {

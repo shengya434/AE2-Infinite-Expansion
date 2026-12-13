@@ -24,7 +24,7 @@ import net.minecraft.nbt.NBTTagCompound;
  *
  * <p>Ore names live here on purpose: 1.12.2 has no item tags (those arrive in 1.13), so "batch rules by
  * material" is OreDictionary -- and OreDictionary only exists for items. {@link #matchesOre} is therefore
- * false for every other channel, which is exactly the semantics sensei settled on (ore rules are item-only;
+ * false for every other channel, which is exactly the semantics settled on (ore rules are item-only;
  * every channel gets mod rules, whitelist, blacklist, thresholds and quantity locks).
  */
 public final class ItemCellChannel implements CellChannel<IAEItemStack> {
@@ -138,7 +138,7 @@ public final class ItemCellChannel implements CellChannel<IAEItemStack> {
      * them. Mekanism CE's {@code ItemIngot} implements {@code IMetaItem}, so refined obsidian and osmium share
      * one item id and differ only by meta -- scanning just {@code new ItemStack(item)} made an Instant rule
      * infinite for the first meta of such a sequence and left every other meta Touch-only. That is
-     * 2026-10-03 bug 3 (sensei: "立即无限只会无限某一序列号的第一位物品").
+     * 2026-10-03 bug 3 (: "立即无限只会无限某一序列号的第一位物品").
      *
      * <p>So every item is asked for its sub-items the way the creative inventory does it
      * ({@code Item#getSubItems}). {@code CreativeTabs.displayAllRelevantItems} is deliberately not used: it

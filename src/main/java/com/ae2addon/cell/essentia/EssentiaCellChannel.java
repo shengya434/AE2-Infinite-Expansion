@@ -53,7 +53,7 @@ public final class EssentiaCellChannel implements CellChannel<IAEEssentiaStack> 
      * every channel share {@code Long.MAX_VALUE / 4}): the essentia stack type that Thaumic Energistics and AE2
      * carry around is int-sized somewhere in its own plumbing, and a value of 2.3e18 does not survive that --
      * the rows disappear from the essentia terminal exactly like the overflow of 2026-10-04 did. 21亿
-     * ({@code Integer.MAX_VALUE}) is the largest amount that survives, which is what sensei asked for back then
+     * ({@code Integer.MAX_VALUE}) is the largest amount that survives, which is what was asked for back then
      * ("fix the essentia one only") and what this override restores.
      *
      * <p>Display: the infinity symbol on the client is driven by {@link ChannelCellCore#INFINITE_SIGHT}, so
@@ -124,8 +124,8 @@ public final class EssentiaCellChannel implements CellChannel<IAEEssentiaStack> 
 
     @Override
     public long defaultThreshold() {
-        // NOTE: the cell's threshold is SHARED across channels (sensei's "storage separate, settings shared"),
-        // so this per-channel default is not wired in yet -- the shared value wins. Reported to sensei as an
+        // NOTE: the cell's threshold is SHARED across channels (the "storage separate, settings shared"),
+        // so this per-channel default is not wired in yet -- the shared value wins. Reported as an
         // open question, because 65536 essentia is far more than a jar holds.
         return DEFAULT_ESSENTIA_THRESHOLD;
     }

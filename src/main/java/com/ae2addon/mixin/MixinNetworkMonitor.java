@@ -18,7 +18,7 @@ import appeng.me.cache.NetworkMonitor;
  * <p>Why: third-party terminals (Thaumic Energistics, Mekanism Energistics, ...) fill their own key list from
  * {@code postChange} notifications only -- AE2's {@code NetworkMonitor.addListener} just stores the listener and
  * pushes nothing (javap, 2026-10-04). Rows that appear without an insert -- mode 3's "everything is infinite" --
- * therefore never reach them: sensei's BUG3, "mode 3 and the essentia terminal shows nothing". Announcing when
+ * therefore never reach them: the BUG3, "mode 3 and the essentia terminal shows nothing". Announcing when
  * the cell is bound is not enough, because the terminal registers its listener later, when the player opens it;
  * this hook closes that gap.
  *

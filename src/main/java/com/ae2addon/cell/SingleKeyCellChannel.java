@@ -23,7 +23,7 @@ import net.minecraft.nbt.NBTTagCompound;
  * <li>{@link #matchedOreRules} is empty -- there is no ore dictionary for mana or energy.</li>
  * <li>{@link #allKeys} is that one key, cached.</li>
  * <li>{@link #defaultThreshold} is the cell default; note the threshold is SHARED across channels
- *     (sensei's "storage separate, settings shared"), so this is a reference value only.</li>
+ *     (the "storage separate, settings shared"), so this is a reference value only.</li>
  * </ul>
  */
 public abstract class SingleKeyCellChannel<T extends IAEStack<T>> implements CellChannel<T> {

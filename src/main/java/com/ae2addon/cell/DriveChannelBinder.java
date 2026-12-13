@@ -25,7 +25,7 @@ import net.minecraft.item.ItemStack;
  * ClassToInstanceMap over a HashMap, i.e. Class identity hashes, i.e. a different order on every launch.
  *
  * <p>That is right for a single-channel cell and fatal for ours: we answer for six channels, so the drive
- * picked one at random and the ME network never saw the other five. That is exactly sensei's report --
+ * picked one at random and the ME network never saw the other five. That is exactly the report --
  * "the terminal shows one storage type, or nothing at all, and nothing can be inserted", with the storage
  * type changing between launches (BUG1/BUG2, 2026-10-03/04).
  *
@@ -128,7 +128,7 @@ public final class DriveChannelBinder {
                 //
                 // The ITEM channel is tracked too. It used to be skipped ("AE2's own terminal pulls the list"),
                 // but a cell that changes what it reports between rebuilds never reaches that list on its own:
-                // sensei's mode-2 "store = infinite" items stayed finite in the terminal until the cell was
+                // the mode-2 "store = infinite" items stayed finite in the terminal until the cell was
                 // pulled out and put back (2026-10-04). Announcements now carry the DIFFERENCE, so including the
                 // item channel costs nothing when nothing changed (and mode 3's thousands of rows are already in
                 // the network's list, so they contribute a difference of zero).

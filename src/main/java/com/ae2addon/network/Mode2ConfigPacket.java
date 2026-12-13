@@ -199,7 +199,7 @@ public final class Mode2ConfigPacket implements IMessage {
                     buf.writeBoolean(entry.quantityLocked);
                     buf.writeBoolean(entry.whitelisted);
                     // Per ROW, not just per packet: with the "all channels" view one chunk set carries rows of
-                    // several channels, and an action on a row has to name the row's own channel (sensei's
+                    // several channels, and an action on a row has to name the row's own channel ('s
                     // "add an All option", 2026-10-04).
                     buf.writeString(entry.channelId == null ? "" : entry.channelId);
                 }
@@ -335,7 +335,7 @@ public final class Mode2ConfigPacket implements IMessage {
         // channel of the KEY it acts on -- a row of the 全部 view names its own channel -- and must not drag
         // the panel along with it. Before 2026-10-10 this put() ran for ANY packet with a channelId, so as soon
         // as the row's channel became the one being sent (the threshold/quantity fix), editing a value in the
-        // 全部 view switched the view to that row's channel (sensei: "如果在全部通道内进行数值修改时不会自动
+        // 全部 view switched the view to that row's channel (: "如果在全部通道内进行数值修改时不会自动
         // 切到对应存储类型的通道应该会更方便点").
         if (msg.type == 24 && msg.channelId != null && !msg.channelId.isEmpty()) {
             PANEL_CHANNEL.put(player.getUniqueID(), channelId);
@@ -414,7 +414,7 @@ public final class Mode2ConfigPacket implements IMessage {
                 // box silently mean 9.22e18 instead. Only the parser's digit bound applies, and a refusal is
                 // reported instead of substituted.
                 BigInteger amount = QuantityExpression.parse(msg.quantityText);
-                // 2026-10-10 (sensei): the box has two jobs and only ONE of them is bounded.
+                // 2026-10-10: the box has two jobs and only ONE of them is bounded.
                 //  - LOCKED = "从 1 至无限之间取一值" -- above the channel's infinite value it is meaningless
                 //    (and since 2026-10-05 it would draw as "∞" anyway), so it is REFUSED with a message,
                 //    never silently clamped (2026-10-03's rule).
@@ -442,7 +442,7 @@ public final class Mode2ConfigPacket implements IMessage {
         } else if (msg.type == 24) {
             // Channel switch. Nothing on the cell changes (the selection is per player), but the client needs
             // the NEW channel's rows -- which sendState below does. Leaving this type out of the chain made the
-            // panel keep showing item rows no matter what the player switched to (sensei, 2026-10-04): the
+            // panel keep showing item rows no matter what the player switched to (2026-10-04): the
             // fall-through at the bottom returned without answering at all.
         } else if (msg.type != 3 && msg.type != 23) return;
         sendState(player, inv);
@@ -489,7 +489,7 @@ public final class Mode2ConfigPacket implements IMessage {
     private static final Map<UUID, String> PANEL_CHANNEL = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * The panel's "every channel at once" view (sensei, 2026-10-04). A sentinel rather than a real channel id:
+     * The panel's "every channel at once" view (2026-10-04). A sentinel rather than a real channel id:
      * it is only ever a SELECTION, never a key's channel -- each row still carries its own channel, which is
      * what actions name.
      */
@@ -536,7 +536,7 @@ public final class Mode2ConfigPacket implements IMessage {
      * The rows one panel view lists: the selected channel's, or -- for {@link #ALL_CHANNELS} -- every channel
      * the cell speaks, one group per channel.
      *
-     * <p>Public so the in-game self-test can pin the assembly without a player: sensei asked for an "All" entry
+     * <p>Public so the in-game self-test can pin the assembly without a player: the requirement was for an "All" entry
      * in the channel selector (2026-10-04), and the thing that can silently go wrong is a row naming the wrong
      * channel (an action would then hit the cell's item view instead of the row's own channel).
      */
@@ -569,7 +569,7 @@ public final class Mode2ConfigPacket implements IMessage {
     /**
      * The channels a registry search runs on.
      *
-     * <p><b>Why this is a list</b> (sensei, 2026-10-10): in the "all" view the batch page searched the ITEM
+     * <p><b>Why this is a list</b> (2026-10-10): in the "all" view the batch page searched the ITEM
      * channel only, so nothing but items ever came back -- a fluid could not be marked infinite as a fluid (the
      * thing that turned up instead was AE2's item-side placeholder for it), and every row claimed to be the item
      * channel, because that is the id the rows were built with. "All" is a view over every channel the cell

@@ -68,7 +68,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
     /**
      * Amount reported for an "infinite" item (1.20 exposes this as config infiniteItemAmount).
      *
-     * <p><b>Why {@code Long.MAX_VALUE / 4} and not {@code Long.MAX_VALUE}</b> (sensei, 2026-10-05, matching how
+     * <p><b>Why {@code Long.MAX_VALUE / 4} and not {@code Long.MAX_VALUE}</b> (2026-10-05, matching how
      * the 1.20.1/1.21.1 fork does it): AE2's network inventory is a list that SUMS whatever the cells report, and
      * our value is a real number in that sum. At {@code Long.MAX_VALUE} the very first thing another cell adds to
      * the same key -- a physical movement the drive posts, a second unlimited cell, anything -- wrapped the row
@@ -141,7 +141,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
     //
     // They used to be cached here (read once from the cell item NBT). The drive keeps one inventory per CHANNEL
     // alive, so a mode switch only reached the instance rebuilt afterwards: the other channels kept running the
-    // old mode and the terminal showed "only one storage type is infinite" (sensei, 2026-10-03). They now live in
+    // old mode and the terminal showed "only one storage type is infinite" (2026-10-03). They now live in
     // CellStorageData -- one record per cell, shared by every channel view -- and these three below are only the
     // values read from the cell item NBT at construction, used to seed that record for pre-existing saves.
     // ------------------------------------------------------------------
@@ -189,7 +189,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
 
 
     /**
-     * This channel's count maps. "Storage separate, settings shared" (sensei 2026-10-03): the three counts
+     * This channel's count maps. "Storage separate, settings shared" (2026-10-03): the three counts
      * live per channel, everything else on {@link CellStorageData} is one shared set of settings.
      */
     private CellStorageData.Stocks stocks() {
@@ -295,7 +295,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
         if (CellWorldData.get() == null) {
             // No authoritative data (client side, or no world yet): this instance holds a DETACHED, empty
             // CellStorageData, so writing it would stamp "0 bytes / 0 types" onto the cell item and the tooltip
-            // would lie until the server happens to write again -- that was sensei's BUG2 of 2026-10-03 ("the
+            // would lie until the server happens to write again -- that was the BUG2 of 2026-10-03 ("the
             // cell in the drive shows 0 bytes/types; opening the config panel restores them"). The cell item's
             // NBT copy belongs to the server, which always has the world data.
             return;
@@ -303,7 +303,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
         // Mutate the EXISTING root instead of replacing it. The cell serves several channels at once, and each
         // of those channel views persists independently (the drive keeps one inventory per channel): replacing
         // the whole compound meant the last writer wiped the others' entries, so the tooltip's numbers belonged
-        // to whichever channel happened to write last -- sensei saw that as "the drive slot shows one random
+        // to whichever channel happened to write last -- this was reported as "the drive slot shows one random
         // storage type / 0 bytes, and opening the panel restores it" (2026-10-03/04).
         NBTTagCompound stackTag = Platform.openNbtData(cellStack);
         NBTTagCompound root = stackTag.hasKey(NBT_ROOT, 10) ? stackTag.getCompoundTag(NBT_ROOT)
@@ -384,7 +384,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
     /**
      * This channel's keys out of one of the SHARED per-key collections.
      *
-     * <p>sensei's layout (2026-10-03): only the three counts are per channel, so these collections hold
+     * <p>the layout (2026-10-03): only the three counts are per channel, so these collections hold
      * keys of every channel at once. A key knows its own channel, so every reader filters -- otherwise the
      * item view would list fluid keys and vice versa.
      */
@@ -434,7 +434,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
      * The summary of ONE channel of the cell, read from the cell item's NBT.
      *
      * <p>Why per channel: the cell serves several channels at once, so "how full is it" has one answer per
-     * channel, and the tooltip lists all of them (sensei 2026-10-04: "can the drive slot show every channel?").
+     * channel, and the tooltip lists all of them (2026-10-04: "can the drive slot show every channel?").
      * Channels are stored under {@code _ch/<channelId>}; cells written before that layout have only the flat
      * tags, which were always the item channel's numbers -- so those are read as the item channel and every
      * other channel reads zero until its view persists once (self-healing, no migration pass).
@@ -491,7 +491,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
     /**
      * Tells the network what changed, without waiting for something else to rebuild the grid.
      *
-     * <p>sensei's MeatballCraft run (2026-10-04) showed mode-2 "store = infinite" rows staying finite until the
+     * <p>the MeatballCraft run (2026-10-04) showed mode-2 "store = infinite" rows staying finite until the
      * cell was pulled out and put back, while the diag proved our record was already right -- the missing piece
      * was this notification.
      *
@@ -584,7 +584,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
      *
      * <p>Per channel on purpose: AE2's aggregate list SUMS what the cells report, so a value that two infinite
      * cells both claim has to survive being added twice -- that is why essentia publishes
-     * {@link #SAFE_INFINITE} while the item channel keeps {@link #INFINITE} (sensei's decision, 2026-10-04).
+     * {@link #SAFE_INFINITE} while the item channel keeps {@link #INFINITE} (the decision, 2026-10-04).
      */
     public long reportedInfinite() {
         return cellChannel.reportedInfinite();
@@ -596,7 +596,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
      *
      * <p>Used by {@code MixinDriveWatcher}: the drive posts the amount it physically moved, which is meaningless
      * for a row the cell reports as infinite -- adding it wraps the row negative, taking it away shrinks the
-     * number (sensei: "存入时数值溢出，取出时数值减少", 2026-10-05). Skipping that post at the source means the row
+     * number (: "存入时数值溢出，取出时数值减少", 2026-10-05). Skipping that post at the source means the row
      * never moves in the first place.
      *
      * <p>Unwrapping is bounded and defensive: this runs inside AE2's drive path, so an unexpected shape must
@@ -732,7 +732,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
                     data.ul.add(key);
                     // Save right here, not "whenever something else saves": this branch is the whole point of
                     // 存入无限, and without the save the new infinite row is announced only on the NEXT save
-                    // (AE2 calls persist() on its own schedule). sensei's MeatballCraft run showed exactly that
+                    // (AE2 calls persist() on its own schedule). The MeatballCraft run showed exactly that
                     // gap on 2026-10-05 -- the announcement landed minutes after the store, by which time the
                     // network's row had grown and the "0 -> infinite" difference overflowed it away. Saving
                     // here makes the change immediate and persistent, like the finite path below.
@@ -834,7 +834,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
         switch (mode()) {
             case 3: {
                 // 1.20 parity: mode 3 means "every registered item is infinite", so every registered item has
-                // to be listed -- otherwise you cannot see (or pull) what you never stored. sensei asked for
+                // to be listed -- otherwise you cannot see (or pull) what you never stored. The requirement was for
                 // this on 2026-10-02, conditional on it not being laggy, so the self-test's H group measures
                 // the cost instead of guessing. The scan is cached forever (the registry is frozen once the
                 // game has loaded) and reporting uses reportInfinite (set-max, never accumulate), so what a
@@ -851,7 +851,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
                 //   * ul  -- the infinite set written by promotion and by togglePanelInfinite
                 //   * the rules themselves -- an Instant rule must show up before anything is ever stored,
                 //     and a Touch rule has to show the item it took in (touched)
-                // (Bugs found by sensei 2026-10-02: first wl was missing; then rule matches were, which made
+                // (Bugs found by 2026-10-02: first wl was missing; then rule matches were, which made
                 // "Instant" indistinguishable from "Touch" from the player's side. 2026-10-03: ca is NOT a
                 // source -- it is only the absorbed-amount record, and listing it made a rule-released item
                 // show as infinite while extraction returned nothing.)
@@ -860,7 +860,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
                 // Finite rows must not land on top of a key that is already infinite -- in this cell or in
                 // another cell of the same network. reportMap decides that per entry via findPrecise, the
                 // identity IItemList.add itself uses, because the list SUMS and INFINITE + n wraps negative
-                // (sensei's "the item vanished from the terminal", 2026-10-03).
+                // (the "the item vanished from the terminal", 2026-10-03).
                 reportMap(out, stocks().s2);
                 break;
             }
@@ -982,14 +982,14 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
 
 
     /**
-     * Switching the main mode switches to a COMPLETELY ISOLATED storage space -- sensei's original spec for
+     * Switching the main mode switches to a COMPLETELY ISOLATED storage space -- the original spec for
      * this cell, restated on 2026-10-03: mode 1's pile, mode 2's pile and mode 3 ("nothing is stored,
      * everything is handed out") are three different rooms. Nothing moves between them, so nothing is lost
      * either: switching back finds the previous room exactly as it was left.
      *
      * <p>Before 2026-10-03 this method MERGED the two piles so that a mode switch could not make the other
      * store invisible. That was my own invention and it contradicted the spec -- switching to mode 1 showed
-     * mode 2's contents, so the two modes behaved like one shared store, which is exactly what sensei
+     * mode 2's contents, so the two modes behaved like one shared store, which is exactly what
      * noticed. Removed.
      */
     public void setMode(int newMode) {
@@ -1081,7 +1081,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
      * 取消"手动标的无限"，**两种标记一起清**：白名单 {@code wl}（面板上的绿 W）与无限集 {@code ul}
      * （面板手动点出来的那种，没有标识）。
      *
-     * <p>为什么必须两个都清（sensei 2026-10-10：「批量无限页的全部取消无限，对于手动面板记无限不适用
+     * <p>为什么必须两个都清（2026-10-10 反馈：「批量无限页的全部取消无限，对于手动面板记无限不适用
      * （即无绿 W 标识的无限状态）」）：批量取消以前只调 {@link #removeWhitelistQuiet}，
      * 而面板手动标无限写的是 {@code ul} ✗ ⇒ 那批键照样无限。两者本来就是分开存的两个集合
      * （面板标记还会把存量挪进「承诺」），所以取消时得一起清 ✓。
@@ -1499,7 +1499,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
     // An Instant rule has to make items infinite BEFORE anyone stores them, which means the cell must be
     // able to name those keys up front -- that is what the 1.20 line does with its cached registry scan.
     // Without this, "Instant" is indistinguishable from "Touch" from the player's point of view: neither
-    // rule shows up anywhere until an item has been stored. (sensei hit exactly this on 2026-10-02.)
+    // rule shows up anywhere until an item has been stored. (hit exactly this on 2026-10-02.)
     // ------------------------------------------------------------------
 
     /** Cached Instant-rule matches; entries are pure rule hits, storage vetoes are applied at use time. */
@@ -1620,7 +1620,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
     /**
      * 「批量无限」页签的模糊搜索：在整个注册表上匹配，返回最多 {@code limit} 个键。
      *
-     * <p><b>为什么要有这个方法</b>（2026-10-10，sensei 的需求）：面板原来的搜索框只过滤「已经存进元件的条目」
+     * <p><b>为什么要有这个方法</b>（2026-10-10，需求）：面板原来的搜索框只过滤「已经存进元件的条目」
      * （客户端在 {@code filtered} 上过一遍 {@link PinyinIndex}），所以没存过的键根本搜不到。新页签要的是
      * 「在三千多个物品里找 iron_ingot」，那就只能由服务端拿 {@link #allRegistryKeys()} 自己扫一遍。
      *
@@ -1664,7 +1664,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
     /**
      * 把「批量无限」页签搜到的键一次性全部标无限（或取消），返回真正改动的条数。
      *
-     * <p><b>为什么不能直接循环调 {@link #addWhitelist}</b>（2026-10-10，sensei 的需求）：那两个方法每改一个键就
+     * <p><b>为什么不能直接循环调 {@link #addWhitelist}</b>（2026-10-10，需求）：那两个方法每改一个键就
      * 调一次 {@link #saveChanges()}，一批几百条 = 几百次世界存档写入 + 几百次网格播报。这里改用不落盘的内部
      * 变体把整批改完，最后只落盘一次。
      *
@@ -1727,7 +1727,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
      * write into mode 1's isolated room.
      *
      * <p><b>A LOCKED amount is capped at this channel's own infinite value</b> ({@link #reportedInfinite()})
-     * and an over-cap lock is <b>refused</b> (returns false), never silently clamped -- sensei's decision,
+     * and an over-cap lock is <b>refused</b> (returns false), never silently clamped -- the decision,
      * 2026-10-10. His definition of the lock is exactly that: "从 1 至无限之间取一值，设为锁定量", i.e. the
      * pinned amount lives between 1 and the infinite value, so a lock above it is meaningless. Until this
      * change the box accepted {@code 2^128} there, and since the infinite value became {@code Long.MAX/4}
@@ -1831,7 +1831,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
             // another channel must be skipped BEFORE the cast. Without this guard the item channel tried to
             // normalise a ManaStack into an IAEItemStack and the whole state packet died with
             // ClassCastException nyonio.ae2.ManaStack -> IAEItemStack -- which is exactly what happened once
-            // the mana channel's rows became clickable (sensei, 2026-10-10: "保存数量和锁定按钮弹不出来，
+            // the mana channel's rows became clickable (2026-10-10: "保存数量和锁定按钮弹不出来，
             // 输入数量后确认也没有效果" -- the exception killed sendState, so the client never saw the update).
             if (!isMine(entry.getKey())) {
                 continue;
@@ -1944,7 +1944,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
     // ------------------------------------------------------------------
     // untyped delegates for the config panel
     //
-    // The panel serves EVERY channel the cell speaks (sensei 2026-10-03), so it holds keys as IAEStack<?> and
+    // The panel serves EVERY channel the cell speaks (2026-10-03), so it holds keys as IAEStack<?> and
     // reaches them through the channel's own core. The casts are safe by construction: a key that came out of
     // this channel's data is of this channel's type.
     // ------------------------------------------------------------------
@@ -2114,7 +2114,7 @@ public class ChannelCellCore<T extends IAEStack<T>> implements ICellInventory<T>
         // This MUST agree with what getAvailableItems() reports, or the cell's tooltip contradicts the
         // terminal. Before 2026-10-02 it counted only s1 + s2, so a cell holding nothing but whitelisted /
         // promoted / rule-reached items claimed "0 types" while the terminal listed them -- the same
-        // omission class as the "invisible in the terminal" bug sensei hit.
+        // omission class as the "invisible in the terminal" bug observed.
         switch (mode()) {
             case 3: {
                 // Must match what getAvailableItems reports in mode 3: everything the registry yields, plus

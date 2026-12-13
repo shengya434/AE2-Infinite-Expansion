@@ -288,7 +288,7 @@ public class CommandCellSelfTest extends CommandBase {
         check(sender, "B7", "mode3：从未存过的物品取 1000 → 成功", b7take == 1000L && b7before == 0L,
                 "1000/0", b7take + "/" + b7before);
 
-        // ---- B8: the three main modes are COMPLETELY ISOLATED stores (sensei's original spec, 2026-10-03) ----
+        // ---- B8: the three main modes are COMPLETELY ISOLATED stores (the original spec, 2026-10-03) ----
         // Before this date setMode() merged s1 into s2 (and back), so mode 1 showed mode 2's pile -- the modes
         // behaved like one shared store. The merge is gone; this assertion pins both directions of isolation.
         UnlimitedCellInventory b8 = newInventory("b8");
@@ -469,7 +469,7 @@ public class CommandCellSelfTest extends CommandBase {
         sender.sendMessage(new TextComponentString(
                 String.format("=== 自检结果：PASS %d / FAIL %d（共 %d 项）===", passed, failed, passed + failed)));
         if (failed > 0) {
-            sender.sendMessage(new TextComponentString("有 FAIL，请把上面整段复制给爱丽丝。"));
+            sender.sendMessage(new TextComponentString("有 FAIL，请把上面整段复制给开发组。"));
         }
         AE2Addon.LOG.info("[ae2addon] 自检结束: PASS {} FAIL {}", passed, failed);
     }
@@ -723,7 +723,7 @@ public class CommandCellSelfTest extends CommandBase {
 
     /**
      * E group: what the ME terminal is allowed to see. A cell that can hand an item out but does not list it
-     * is invisible in the terminal even though extraction works -- exactly the bug sensei hit on 2026-10-02
+     * is invisible in the terminal even though extraction works -- exactly the bug observed on 2026-10-02
      * with manually marked and JEI-dragged items, which the A-D groups never covered.
      */
     private void runTerminalGroup(ICommandSender sender) {
@@ -801,7 +801,7 @@ public class CommandCellSelfTest extends CommandBase {
         IItemList<IAEItemStack> e6list = AEApi.instance().storage()
                 .getStorageChannel(IItemStorageChannel.class).createList();
         e6.getAvailableItems(e6list);
-        // NOTE: mode 3 now lists every registered item (1.20 parity, asked for by sensei), so the expected
+        // NOTE: mode 3 now lists every registered item (1.20 parity, asked for ), so the expected
         // count is "whatever the registry yields" rather than 2 -- what must hold is that the reported type
         // count agrees with the listing.
         check(sender, "E6", "mode3 的 getStoredItemTypes 与终端实际列出的条目数一致",
@@ -846,7 +846,7 @@ public class CommandCellSelfTest extends CommandBase {
     /**
      * G group: rule visibility. An Instant rule means "this item is infinite without ever being stored", so
      * the cell has to be able to name it up front -- otherwise Instant and Touch look identical in game,
-     * which is exactly what sensei reported on 2026-10-02.
+     * which is exactly what reported on 2026-10-02.
      */
     private void runRuleVisibilityGroup(ICommandSender sender) {
         final long infinite = UnlimitedCellInventory.INFINITE;
@@ -896,7 +896,7 @@ public class CommandCellSelfTest extends CommandBase {
     }
 
     /**
-     * H group: what mode 3's "list every registered item" actually costs. sensei asked for the 1.20 behaviour
+     * H group: what mode 3's "list every registered item" actually costs. The requirement was for the 1.20 behaviour
      * *if it is not laggy*, so the numbers are measured here rather than guessed: how many keys the registry
      * yields, that each is reported as infinite, and how long a warm listing takes -- a warm listing is what
      * every storage-grid rebuild pays.
@@ -953,7 +953,7 @@ public class CommandCellSelfTest extends CommandBase {
     }
 
     /**
-     * I group: the three listing bugs sensei reported on 2026-10-03. They are one theme -- what the cell
+     * I group: the three listing bugs reported on 2026-10-03. They are one theme -- what the cell
      * CLAIMS to hold and what it can really hand out drifted apart:
      * <ul>
      * <li>I1/I2 multi-meta items: an Instant rule only ever covered meta 0 of a sequence, so a mod rule made
@@ -998,7 +998,7 @@ public class CommandCellSelfTest extends CommandBase {
                 i2rule && i2listed == infinite, "true/infinite",
                 "rule=" + i2rule + " listed=" + i2listed);
 
-        // I3: one item matched by BOTH an ore rule and a mod rule (sensei's bug 1), plus the whole-list
+        // I3: one item matched by BOTH an ore rule and a mod rule (the bug 1), plus the whole-list
         // invariant that no entry comes out non-positive -- that is what "the item vanished" looks like.
         Item probeItem = null;
         String probeOre = null;
@@ -1121,12 +1121,12 @@ public class CommandCellSelfTest extends CommandBase {
     /**
      * J group: the "元件内数量" box parses numbers WIDER than a long, but only stores up to the infinite value.
      *
-     * <p>The cell keeps quantities as {@code BigInteger}. On 2026-10-03 sensei typed {@code 2^128} into that
+     * <p>The cell keeps quantities as {@code BigInteger}. On 2026-10-03 typed {@code 2^128} into that
      * box and the parser silently rewrote it into 9.22e18, because the parser clamped anything wider than 63
      * bits. That clamp is gone -- the parser's bound is now a digit count, and an over-limit input is refused
      * with a message instead of being substituted.
      *
-     * <p>2026-10-10 (sensei): the box has TWO jobs and only the lock is bounded. LOCKED means "从 1 至无限之间
+     * <p>2026-10-10: the box has TWO jobs and only the lock is bounded. LOCKED means "从 1 至无限之间
      * 取一值" -- above the channel's infinite value it is meaningless, and since 2026-10-05 a locked amount
      * that big would draw as "∞" anyway, i.e. it would be indistinguishable from a real infinite claim. So an
      * over-cap LOCK is refused (J5). UNLOCKED is 拓展, deliberately unbounded -- {@code 2^128} stays legal
@@ -1215,7 +1215,7 @@ public class CommandCellSelfTest extends CommandBase {
     /**
      * K group: the save format across the P4 split.
      *
-     * <p>sensei's layout (2026-10-03) is "storage separate, settings shared": the three count maps are per
+     * <p>the layout (2026-10-03) is "storage separate, settings shared": the three count maps are per
      * channel, everything else is one shared set of settings. Saves made before that split have those maps at
      * the TOP LEVEL and keys with no channel marker, and reading them must land in the item channel -- if it
      * did not, every existing world would look empty. No in-game round trip can produce that layout any more,
@@ -1278,7 +1278,7 @@ public class CommandCellSelfTest extends CommandBase {
 
         // K2b: the same round trip for a NON-ITEM channel. This is the gap that let the load path parse a
         // channel's own stock entries as items and drop them: "after re-entering the save, everything except
-        // items is gone, while the cell tooltip still shows the numbers" (sensei, 2026-10-04). The tooltip
+        // items is gone, while the cell tooltip still shows the numbers" (2026-10-04). The tooltip
         // survived because it reads the cell item's own NBT copy, which never went through this reader.
         CellStorageData withFluid = new CellStorageData();
         withFluid.stocks(CellChannelRegistry.FLUID).s1.put(fluidKey(FluidRegistry.WATER), BigInteger.valueOf(3000));
@@ -1305,7 +1305,7 @@ public class CommandCellSelfTest extends CommandBase {
         // K4: the primitive the single-key announcement rests on. The announcer is told "this key changed from
         // before to after", so both readings have to agree with what the terminal actually lists -- if
         // reportFor() disagreed with getAvailableItems(), the network would be handed a wrong difference and the
-        // row would drift away from the cell (sensei's "store = infinite does not show up immediately" and the
+        // row would drift away from the cell (the "store = infinite does not show up immediately" and the
         // "terminal shows 100-something too many" of 2026-10-04).
         long reportedInfinite = ItemCellChannel.INSTANCE.reportedInfinite();
         UnlimitedCellInventory k4 = newInventory("k4");
@@ -1515,7 +1515,7 @@ public class CommandCellSelfTest extends CommandBase {
         return stack(item, count);
     }
     /**
-     * Q group: the SERVER half of the channel switch in the config panel (sensei 2026-10-03).
+     * Q group: the SERVER half of the channel switch in the config panel (2026-10-03).
      *
      * <p>The panel serves whichever channel the player selected, so it reaches the cell through
      * {@link CellInventories} and talks in untyped keys ({@code IAEStack<?>}). The GUI itself cannot be
@@ -1581,7 +1581,7 @@ public class CommandCellSelfTest extends CommandBase {
     }
     /**
      * R group: per-channel completeness of the mode 3 listing, which is what "the terminal only shows one kind
-     * of storage type" (sensei 2026-10-03) has to be diagnosed against.
+     * of storage type" (2026-10-03) has to be diagnosed against.
      *
      * <p>Mode 3 means "everything this channel can hold is infinite", and each channel's cell inventory answers
      * for its OWN registry. So this walks every REGISTERED channel and checks, without naming their stack types:
@@ -1677,7 +1677,7 @@ public class CommandCellSelfTest extends CommandBase {
      * S group: the settings are SHARED, so a change made through one channel's view is visible through every
      * other one immediately.
      *
-     * <p>This is the pin for sensei's bug of 2026-10-03 ("in mode 3 the terminal only shows one storage type as
+     * <p>This is the pin for the bug of 2026-10-03 ("in mode 3 the terminal only shows one storage type as
      * infinite"). The drive keeps one cell inventory per CHANNEL alive across grid rebuilds, so while the
      * settings were per-instance fields, a mode switch only reached the instances rebuilt afterwards.
      */
@@ -1723,7 +1723,7 @@ public class CommandCellSelfTest extends CommandBase {
      *
      * <p>Every earlier group built a cell inventory directly. A drive goes through the cell registry instead
      * ({@code AEApi...registries().cell().getCellInventory(stack, provider, channel)} -> handler -> getCellInv()),
-     * which is where sensei's BUG1/BUG2 of 2026-10-03 showed up ("the terminal shows one storage type or nothing
+     * which is where the BUG1/BUG2 of 2026-10-03 showed up ("the terminal shows one storage type or nothing
      * and nothing can be inserted"). This walks that exact path for every registered channel.
      */
     private void runDrivePathGroup(ICommandSender sender) {
@@ -1809,7 +1809,7 @@ public class CommandCellSelfTest extends CommandBase {
      * <p>javap on {@code TileDrive.updateState()} (and on CrazyAE's improved drive) shows the drive walking
      * {@code storageChannels()} and jumping to the next slot as soon as one channel answers non-null. Since our
      * cell answers for six channels, the drive picked one at random per launch and the ME network never saw the
-     * others -- sensei's BUG1/BUG2. {@link com.ae2addon.cell.DriveChannelBinder} appends the skipped channels;
+     * others -- the BUG1/BUG2. {@link com.ae2addon.cell.DriveChannelBinder} appends the skipped channels;
      * the mixin calls it, and this group drives the same code with a fake slot source, so the patch logic is
      * pinned in-game without needing a world.
      *
@@ -1884,7 +1884,7 @@ public class CommandCellSelfTest extends CommandBase {
     }
 
     /**
-     * W group: the panel's "全部" view -- one list holding every channel's rows (sensei 2026-10-04).
+     * W group: the panel's "全部" view -- one list holding every channel's rows (2026-10-04).
      *
      * <p>What can silently break here is a row naming the wrong channel: the panel sends an action as
      * (channelId, key's own NBT), so a row that claims to be the item channel while carrying a fluid key would
@@ -1951,9 +1951,9 @@ public class CommandCellSelfTest extends CommandBase {
      * <p>AE2's {@code NetworkMonitor} SUMS what cells report into one list, so the published value is a real
      * number in that sum. {@code Long.MAX_VALUE} wrapped negative the second time a key was aggregated -- and
      * since mode 3 covers every key of a channel (all 37 aspects, for instance), the whole channel went negative
-     * and the terminal lost even a normal cell's contents standing in the same network (sensei's three-way
+     * and the terminal lost even a normal cell's contents standing in the same network (the three-way
      * experiment of 2026-10-04). Since 2026-10-05 every channel publishes {@code Long.MAX_VALUE / 4} instead
-     * (sensei's call, matching the 1.20.1 fork: a sum-safe value plus a client-side infinity symbol for the
+     * (the call, matching the 1.20.1 fork: a sum-safe value plus a client-side infinity symbol for the
      * display), which keeps several claimants inside the {@code long} range. These assertions pin the arithmetic
      * and read the constants instead of literals.
      */
@@ -2069,7 +2069,7 @@ public class CommandCellSelfTest extends CommandBase {
             };
 
     /**
-     * V group: the per-channel tooltip summary (sensei 2026-10-04: "can the drive slot show every channel?").
+     * V group: the per-channel tooltip summary (2026-10-04: "can the drive slot show every channel?").
      *
      * <p>A universal cell holds several channels at once, so "how full is it" has one answer per channel. The
      * summary used to be a single pair of NBT tags that every channel view wrote into the same place, and the

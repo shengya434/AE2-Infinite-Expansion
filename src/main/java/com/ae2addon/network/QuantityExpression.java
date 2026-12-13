@@ -21,11 +21,11 @@ public final class QuantityExpression {
      * makes enormous results cheap to write down ("MAX^99999" is 11 characters with about 1.9M digits).
      * 1000 digits is about 2^3321: far beyond anything a player means, and at most ~1 KB of NBT per entry.
      *
-     * <p>2026-10-03: this replaced a 63-bit clamp that silently rewrote {@code 2^128} into 9.22e18 (sensei
+     * <p>2026-10-03: this replaced a 63-bit clamp that silently rewrote {@code 2^128} into 9.22e18 (
      * typed exactly that into the quantity box). The box is allowed to mean what it says; only "absurdly
      * expensive to compute or store" is refused, and then with a message rather than a substitution.
      *
-     * <p>2026-10-10 (sensei): the parser stays unbounded, and so does the UNLOCKED box (拓展 -- {@code 2^128}
+     * <p>2026-10-10: the parser stays unbounded, and so does the UNLOCKED box (拓展 -- {@code 2^128}
      * is legal). Only a LOCKED amount is bounded, at that channel's infinite value, and the limit lives in
      * {@code ChannelCellCore.setStoredQuantity}, not here: the parser has no idea which channel or which cell
      * the number is for. The 2026-10-03 rule is kept either way -- an over-limit input is refused with a chat

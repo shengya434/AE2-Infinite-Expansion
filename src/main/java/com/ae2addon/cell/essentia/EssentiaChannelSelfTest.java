@@ -49,7 +49,7 @@ public final class EssentiaChannelSelfTest {
         IItemList<IAEEssentiaStack> n1list = essentiaChannel.createList();
         n1.getAvailableItems(n1list);
         // Compare against what THIS channel publishes for an infinite row, not a hard-coded Long.MAX: essentia
-        // deliberately publishes the sum-safe Integer.MAX_VALUE (sensei, 2026-10-04) so that AE2's aggregating
+        // deliberately publishes the sum-safe Integer.MAX_VALUE (2026-10-04) so that AE2's aggregating
         // network list cannot wrap it negative -- see CellChannel#reportedInfinite.
         long infiniteHere = EssentiaCellChannel.INSTANCE.reportedInfinite();
         boolean n1all = true;

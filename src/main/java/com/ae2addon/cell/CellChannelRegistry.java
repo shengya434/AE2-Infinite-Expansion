@@ -67,7 +67,7 @@ public final class CellChannelRegistry {
      * not guaranteed to keep handing out the same {@code IStorageChannel} objects it had when we registered: it
      * is rebuilt on side changes. A stale identity match answers "I do not serve that channel" for every channel
      * at once, which makes the cell invisible to the ME network -- the terminal lists nothing and accepts
-     * nothing, and the cell in a drive shows 0 bytes/types (sensei's BUG1/BUG2, 2026-10-03).
+     * nothing, and the cell in a drive shows 0 bytes/types (the BUG1/BUG2, 2026-10-03).
      *
      * <p>That is exactly what began when this map lookup replaced the live {@code channel != itemChannel()}
      * comparison in the fluid commit {@code a8d7baf}: a live comparison can never go stale, a cached key can.

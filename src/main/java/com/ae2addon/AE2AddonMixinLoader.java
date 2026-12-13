@@ -12,7 +12,7 @@ import zone.rong.mixinbooter.MixinLoader;
  * <p><b>Why this class exists</b> (found 2026-10-05, and it had been silently true for every pack run until
  * then): the mixin config was only announced through the {@code MixinConfigs} jar manifest attribute. That works
  * under MixinBooter 11.x, whose service scans every mod jar for that attribute -- the test instance runs 11.17, so
- * the drive patch and every other mixin applied there. In sensei's MeatballCraft pack (MixinBooter 10.7) the mixin
+ * the drive patch and every other mixin applied there. In the MeatballCraft pack (MixinBooter 10.7) the mixin
  * subsystem reports {@code Service=LaunchWrapper}, the plain Mixin service, which only looks at configs registered
  * through a loader or at a coremod's own manifest entry. Our jar is not a coremod and had no loader, so
  * <b>none of our mixins ever applied in that pack</b> -- silently, because there was nothing to fail:

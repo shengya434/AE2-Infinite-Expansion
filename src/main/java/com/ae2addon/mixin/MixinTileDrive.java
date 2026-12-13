@@ -32,7 +32,7 @@ import net.minecraft.item.ItemStack;
  * injection fires on that early return too, so every grid rebuild appended another copy of our registrations to
  * the SAME lists AE2 only clears when it really rebuilds. The lists grew without bound (log evidence: the item
  * channel went 1 -> 21 -> 27 entries), the network summed the same cell that many times, and the terminal showed
- * sensei's "1 item becomes 2 / 10 / 14" phantom row. Anchoring inside the rebuild-only path fixes it at the
+ * the reported "1 item becomes 2 / 10 / 14" phantom row. Anchoring inside the rebuild-only path fixes it at the
  * source; {@code defaultRequire = 1} in the config makes a future mismatch fail loudly instead of silently
  * binding nothing.
  *

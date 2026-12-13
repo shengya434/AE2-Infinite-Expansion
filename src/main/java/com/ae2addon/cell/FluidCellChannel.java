@@ -21,7 +21,7 @@ import net.minecraftforge.fluids.FluidStack;
  *
  * <p>Differences from {@link ItemCellChannel} that the judgement layer must not care about:
  * <ul>
- * <li><b>ore rules are item-only</b> (sensei's decision, 2026-10-03) -- there is no OreDictionary for
+ * <li><b>ore rules are item-only</b> (the decision, 2026-10-03) -- there is no OreDictionary for
  *     fluids, so {@link #matchedOreRules} always answers empty and a fluid can never be reached by one.</li>
  * <li><b>counts are millibuckets</b>: 1000 mB = 1 bucket, which is why {@link #defaultThreshold} is 65536
  *     (about 64 buckets) instead of a stack-shaped number.</li>
@@ -104,7 +104,7 @@ public final class FluidCellChannel implements CellChannel<IAEFluidStack> {
 
     @Override
     public Set<String> matchedOreRules(IAEFluidStack key, Set<String> oreRules) {
-        // 1.12.2 has no ore dictionary for fluids, and sensei decided ore rules stay item-only.
+        // 1.12.2 has no ore dictionary for fluids, and it was decided that ore rules stay item-only.
         return Collections.emptySet();
     }
 

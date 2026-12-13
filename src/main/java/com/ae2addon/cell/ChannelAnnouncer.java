@@ -24,7 +24,7 @@ import net.minecraft.item.ItemStack;
  * Tells the network which keys one of our cells reports, so that terminals which only react to change
  * notifications learn about rows that appeared "by themselves".
  *
- * <p><b>Why this is needed</b> (sensei BUG3, 2026-10-04: "in mode 3 nothing shows up in the essentia
+ * <p><b>Why this is needed</b> (BUG3, 2026-10-04: "in mode 3 nothing shows up in the essentia
  * terminal"): AE2's own terminals PULL the monitor's list when they open ({@code ContainerMEMonitorable} asks
  * {@code IMEMonitor.getStorageList()}), but third-party terminals -- Thaumic Energistics, Mekanism
  * Energistics and friends -- only accumulate what they are told changed:
@@ -38,7 +38,7 @@ import net.minecraft.item.ItemStack;
  * drive wraps our cell inventory in a {@code DriveWatcher}, and that class <i>itself</i> calls
  * {@code IStorageGrid.postAlterationOfStoredItems} for the items that physically move through it. So plain
  * storing and taking out is already accounted for -- and posting it a second time from here is exactly the
- * "the terminal shows 100-something too many" phantom sensei hit in the MeatballCraft pack (2026-10-04).
+ * "the terminal shows 100-something too many" phantom observed in the MeatballCraft pack (2026-10-04).
  * What nothing posts is the part AE2 cannot see: a change in what our cell <i>reports</i> that no item movement
  * caused -- storing into mode 2's "store = infinite" turns the key into an infinite row, a panel toggle or a
  * rule does the same, and in mode 3 rows simply exist. That is what this class posts now, and only that.
@@ -85,7 +85,7 @@ public final class ChannelAnnouncer {
      * <li>an infinite row cannot be added either: the cell's own rule is set-max, never accumulate
      *     ({@code reportInfinite}), and the network's aggregate list sums whatever it is handed. Posting "0 to
      *     Long.MAX_VALUE" onto a row that already holds anything wraps NEGATIVE and the row disappears -- that
-     *     is why 「存入无限」 took minutes to show up in sensei's MeatballCraft pack (2026-10-05: the announce
+     *     is why 「存入无限」 took minutes to show up in the MeatballCraft pack (2026-10-05: the announce
      *     went out with 变化=9223372036854775807). So the announcer asks the network what the row reads now and
      *     posts exactly the missing difference, which lands on the intended value and cannot overflow.</li>
      * </ul>
@@ -183,7 +183,7 @@ public final class ChannelAnnouncer {
      * <p>Without this the binder only ever ADDED ({@code bindMissing}): a pulled-out cell stayed in
      * {@code BOUND} forever, and although {@link #fullPass} already knows how to retract ("announced last
      * time, not listed now" -> post the negative), no pass was ever triggered for the removal -- so the row
-     * our cell contributed stayed in the network. That is the ghost-row family sensei hit on the mana channel
+     * our cell contributed stayed in the network. That is the ghost-row family observed on the mana channel
      * on 2026-10-10 (there it turned out to be botania_applie's own bug, but the same shape would hit our
      * fluid / gas / essentia channels with a cell pulled out of the drive).
      *
@@ -256,7 +256,7 @@ public final class ChannelAnnouncer {
      * A cell of ours changed in a way that can move many keys at once (mode switch, threshold, rules, format).
      *
      * <p>Without any announcement the network keeps its old picture until something unrelated rebuilds the
-     * grid: sensei's MeatballCraft run showed mode-2 "store = infinite" not showing up until the cell was taken
+     * grid: the MeatballCraft run showed mode-2 "store = infinite" not showing up until the cell was taken
      * out and put back (2026-10-04). This is the fallback for the changes that cannot name their keys; item
      * movement uses {@link #onReportChanged} instead, which is O(1).
      */
@@ -271,7 +271,7 @@ public final class ChannelAnnouncer {
      * Same as {@link #onCellChanged(ISaveProvider, IStorageChannel)}, but it also carries the cell stack so the
      * binding can be learned even if the drive patch never ran.
      *
-     * <p>That last part matters: in sensei's MeatballCraft pack (378 mods) the notification produced nothing,
+     * <p>That last part matters: in the MeatballCraft pack (378 mods) the notification produced nothing,
      * and the reason is that this path used to REQUIRE a binding recorded by the drive patch. If that patch is
      * absent or displaced there, {@code BOUND} stays empty and no announcement is ever made -- silently. Since
      * the cell record does change in that pack (the diag proves it), routing the same information through
@@ -674,7 +674,7 @@ public final class ChannelAnnouncer {
      * pass exists because a terminal just started listening (those terminals learn keys only from a
      * notification and read the amount from the monitor themselves).
      *
-     * <p>This pass keeps the shape sensei validated on 2026-10-04 (commit 9845835), including asking the
+     * <p>This pass keeps the shape validated on 2026-10-04 (commit 9845835), including asking the
      * network what it holds ({@code mine - theirs}). It is deliberately NOT rewritten to a "difference against
      * our own last announcement" here: after a grid rebuild the network re-reads the cells, so our own record
      * would be stale and the full amount would be added twice -- the "mana reads 2x" bug of that same day.
@@ -710,7 +710,7 @@ public final class ChannelAnnouncer {
             } else if (notifyOnly && (!pullsItself(channel) || was.containsKey(entry.getKey()))) {
                 // A pure notification, so the terminal learns the key without the network counting stock twice.
                 // On the ITEM channel only keys we already announced are re-sent: mode 3 lists tens of thousands
-                // of rows there (35,740 in sensei's MeatballCraft pack, whose diag run cost 28 s of server time),
+                // of rows there (35,740 in the MeatballCraft pack, whose diag run cost 28 s of server time),
                 // and AE2's own terminal pulls that channel anyway -- this pass exists for the few rows our cell
                 // is the only source of.
                 out.add(sized(entry.getKey(), 0L));

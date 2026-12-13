@@ -9,7 +9,7 @@ import net.minecraft.item.ItemStack;
  *
  * <p>Both faces read the SAME {@link CellStorageData} for a given cell UUID (that is what makes one cell
  * universal), but only their own {@link CellStorageData.Stocks} bucket: the modes, thresholds and rules are
- * shared, the counts are not (sensei's "storage separate, settings shared", 2026-10-03).
+ * shared, the counts are not (the "storage separate, settings shared", 2026-10-03).
  */
 public class FluidCellInventory extends ChannelCellCore<IAEFluidStack> {
 

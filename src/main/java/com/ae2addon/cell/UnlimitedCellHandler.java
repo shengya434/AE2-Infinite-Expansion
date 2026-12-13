@@ -50,7 +50,7 @@ public class UnlimitedCellHandler implements ICellHandler {
         } catch (RuntimeException | LinkageError failed) {
             // AE2's drive iterates EVERY registered channel for each slot and gives up on that slot as soon as a
             // handler throws, so one throwing channel hides all the ones after it -- exactly the "the terminal
-            // only shows one storage type" symptom (sensei BUG1, 2026-10-03). Never let that happen silently.
+            // only shows one storage type" symptom (BUG1, 2026-10-03). Never let that happen silently.
             AE2Addon.LOG.error("[ae2addon] 构造通道视图时抛异常 channel=" + (channel == null ? "null"
                     : channel.getClass().getName()) + " provider=" + (saveProvider != null), failed);
             return null;

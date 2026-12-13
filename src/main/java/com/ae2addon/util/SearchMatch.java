@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.oredict.OreDictionary;
 
 /**
- * The config panel's one and only fuzzy-search predicate (2026-10-11, sensei: "模糊搜索的范围好像小了点，
+ * The config panel's one and only fuzzy-search predicate (2026-10-11, : "模糊搜索的范围好像小了点，
  * 最好能搜矿词或 modid").
  *
  * <p><b>Why a shared class instead of a second copy of the rules.</b> The search runs in two places:

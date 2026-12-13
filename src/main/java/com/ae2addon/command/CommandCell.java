@@ -201,7 +201,7 @@ public class CommandCell extends CommandBase {
 
     /**
      * Prints what the cell REALLY holds, from both sides of the fence, because "the cell looks empty" can mean
-     * three different things (sensei BUG1/BUG2, 2026-10-03):
+     * three different things (BUG1/BUG2, 2026-10-03):
      * <ul>
      * <li>the cell item NBT (what the tooltip and the drive slot show -- summary bytes/types, mode, uuid),</li>
      * <li>the world-saved record keyed by that uuid (the authoritative counts, per channel),</li>
