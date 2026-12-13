@@ -37,10 +37,30 @@ python sim.py --solutions solutions/mine.py --verbose
 alice_memo            PASS         PASS       PASS       PASS        PASS     PASS        PASS      7/7    6057     6.06
 baseline_java_like    PASS         PASS       PASS       PASS        PASS     FAIL        PASS      6/7    60103    60.10
 baseline_naive        PASS         PASS       PASS       PASS        PASS     FAIL        PASS      6/7    66115    66.11
+（外部解，未入库）     PASS         PASS       PASS       PASS        PASS     PASS        PASS      7/7    6056     6.06
 ```
+
+> 最后一行是仓库外的解，**不在 `solutions/` 里**，克隆仓库跑不出来，仅作记录：
+> 它比 `alice_memo` 少 1 次查询（6056 vs 6057），差距主要在 `deep_chain` 的重复展开
+> （`alice_memo` 同一根再下单仍从头算，它靠记忆化把首单后的 9 次压到 0 查询）。
+> 思路三条：① 子树结果按「配方代 + 期望数量」记忆化，`generation` 变了才失效；
+> ② 惰性求值，只有真正被取用的中间产物才继续向下展开，`safe_limit` 截断更早发生；
+> ③ 相邻根合并，同一配方被不同路径请求时复用已算部分，而不是各算一遍。
 
 两个基线都只挂在 `deep_chain`，原因一句话：**第一次展开 6000 节点要 6ms，还能接受；
 同一根再下 9 单还从头算，累计 60ms 就爆了 40ms 的整例预算。**
+
+## 已知边界：共享 DAG 测不出来
+
+`tools/estimate-harness/` 里有一条 `shared_dag`（9 层、每层 3 个兄弟节点共用同一批 4 个子节点）：
+旧实现 68891 次查询，新实现 37 次。Java 侧的病是**同一子树被不同槽位重复展开**。
+
+这条用例搬进本模拟器会失效——`solutions/` 里的解都在一次 `estimate` 内部按 key 去重，
+实测 alice_memo / baseline_naive / lazy_pick 全是 **37 次查询、全 PASS**，
+谁也没被区分出来。本模拟器的成本模型只在「**跨订单**重复」上有区分度（`deep_chain` 就是干这个的）。
+
+所以不往 `sim.py` 里加这条用例：加了只会给出和 Java 相反的信号。
+要测共享子树，得换一套能记「单次估算内重复展开」的计费口径，或者直接看 harness 的 `shared_dag`。
 
 ## 计分口径
 
