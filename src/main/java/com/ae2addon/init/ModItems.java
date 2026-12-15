@@ -1,5 +1,7 @@
 package com.ae2addon.init;
 
+import com.ae2addon.block.multiblock.city.CityPart;
+
 import com.ae2addon.AE2Addon;
 import com.ae2addon.item.CatalystItem;
 import com.ae2addon.item.EternalHeartItem;
@@ -24,6 +26,12 @@ public class ModItems {
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AE2Addon.MODID);
+
+    static {
+        for (CityPart part : CityPart.values()) {
+            ITEMS.register(part.id(), () -> new BlockItem(ModBlocks.CITY.get(part).get(), new Item.Properties()));
+        }
+    }
 
     // ── 已有物品 ──
 
@@ -290,6 +298,9 @@ public class ModItems {
                         acceptTabItem(output, INFINITE_ITEM_CELL.get());
                         acceptTabItem(output, INFINITE_FLUID_CELL.get());
                         acceptTabItem(output, INFINITE_CHEMICAL_CELL.get());
+                        for (CityPart part : CityPart.values()) {
+                            acceptTabItem(output, ModBlocks.CITY.get(part).get());
+                        }
                     })
                     .build()
     );

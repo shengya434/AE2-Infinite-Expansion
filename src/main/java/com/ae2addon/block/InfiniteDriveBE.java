@@ -58,7 +58,12 @@ public class InfiniteDriveBE extends DriveBlockEntity implements Formable, MenuP
     private Direction facing = Direction.NORTH;
 
     public InfiniteDriveBE(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.INFINITE_DRIVE.get(), pos, state);
+        this(ModBlockEntities.INFINITE_DRIVE.get(), pos, state);
+    }
+
+    protected InfiniteDriveBE(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                              BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     /** 540 格：父类构造函数里就用这个值建库存与 watcher 数组（虚调用，必须在这里覆写） */
@@ -186,14 +191,14 @@ public class InfiniteDriveBE extends DriveBlockEntity implements Formable, MenuP
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
-        if (!formed) return null;
+        if (!isFormed()) return null;
         return new InfiniteDriveMenu(containerId, playerInv, worldPosition);
     }
 
     /** 右键打开 540 格元件面板（覆盖父类：避免打开 AE2 原版 10 格 DriveMenu） */
     @Override
     public void openMenu(Player player) {
-        if (player instanceof ServerPlayer serverPlayer && formed) {
+        if (player instanceof ServerPlayer serverPlayer && isFormed()) {
             NetworkHooks.openScreen(serverPlayer, this, buf -> {
                 buf.writeBlockPos(worldPosition);
                 buf.writeBoolean(false);

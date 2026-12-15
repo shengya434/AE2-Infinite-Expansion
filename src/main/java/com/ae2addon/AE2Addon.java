@@ -1,5 +1,7 @@
 package com.ae2addon;
 
+import com.ae2addon.block.multiblock.qianji.BuildSnapshot;
+
 import com.ae2addon.init.ModBlockEntities;
 import com.ae2addon.init.ModBlocks;
 import com.ae2addon.init.ModItems;
@@ -343,6 +345,10 @@ public class AE2Addon {
                 com.ae2addon.network.RequestCellScreenPacket::handle
         );
 
+        NETWORK.registerMessage(25, BuildSnapshot.class, BuildSnapshot::encode, BuildSnapshot::decode,
+                BuildSnapshot::handle, java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
+
+        MinecraftForge.EVENT_BUS.register(com.ae2addon.block.multiblock.qianji.CityEvents.class);
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(com.ae2addon.command.AE2InfoCommand.class);
         MinecraftForge.EVENT_BUS.register(com.ae2addon.command.QianJiPatternCommand.class);

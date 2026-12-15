@@ -1,5 +1,7 @@
 package com.ae2addon.init;
 
+import com.ae2addon.block.multiblock.qianji.BuildMenu;
+
 import com.ae2addon.AE2Addon;
 import com.ae2addon.gui.InfiniteInterfaceMenu;
 import com.ae2addon.gui.IntegratedCPUMenu;
@@ -62,4 +64,6 @@ public class ModMenuTypes {
             MENUS.register("qianji_terminal",
                     () -> IForgeMenuType.create(com.ae2addon.gui.QianJiTerminalMenu::fromNetwork));
 
+    public static final RegistryObject<MenuType<BuildMenu>> QIANJI_BUILD =
+            MENUS.register("qianji_build", () -> IForgeMenuType.create(BuildMenu::new));
 }

@@ -26,6 +26,7 @@ public final class CityHarness {
     }
 
     public static void main(String[] args) {
+        WorldCases.docs = Path.of(args[0]);
         try {
             new CityHarness(new Fixtures(Path.of(args[0]), Path.of(args[1]))).run();
         } catch (Exception | AssertionError ex) {
@@ -415,6 +416,12 @@ public final class CityHarness {
         test("B ties-DRIVE-ASSEMBLER", "INVALID/1/439+INVALID/1/438", this::tie);
         test("C translated/aliases", "144", this::translated);
         test("D mixed/sorted", "INVALID/3/0", this::mixed);
+        test("18 module-world", "36/4", () -> WorldCases.coordinates(data));
+        test("19 single-owner", "1", () -> WorldCases.single(data));
+        test("20 shared-controller", "2/0/1", () -> WorldCases.overlap(data));
+        test("21 resources/aliases", "20", WorldCases::resources);
+        test("22 full-template-conflicts", "899", () -> WorldCases.conflicts(data));
+        test("23 charge/rollback/reload/refund", "9579/149/0", () -> WorldCases.ledger(data));
         System.out.println("PASS " + passed + "/" + total);
         if (passed != total) System.exit(1);
     }

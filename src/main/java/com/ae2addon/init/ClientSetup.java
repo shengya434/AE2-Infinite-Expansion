@@ -37,6 +37,7 @@ public class ClientSetup {
             MenuScreens.register(ModMenuTypes.ASSEMBLER.get(), AssemblerScreen::new);
             MenuScreens.register(ModMenuTypes.QIAN_JI.get(), QianJiScreen::new);
             MenuScreens.register(ModMenuTypes.INFINITE_DRIVE.get(), InfiniteDriveScreen::new);
+            MenuScreens.register(ModMenuTypes.QIANJI_BUILD.get(), com.ae2addon.block.multiblock.qianji.BuildScreen::new);
             // 千机·样板终端（线缆面板 part，2026-09-21 v249）
             MenuScreens.register(ModMenuTypes.QIAN_JI_TERMINAL.get(), QianJiTerminalScreen::new);
 

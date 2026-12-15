@@ -1,5 +1,10 @@
 package com.ae2addon.init;
 
+import com.ae2addon.block.multiblock.city.CityPart;
+import com.ae2addon.block.multiblock.qianji.CityBlock;
+import java.util.EnumMap;
+import java.util.Map;
+
 import com.ae2addon.AE2Addon;
 import com.ae2addon.block.InfiniteCraftingStorageBlock;
 import com.ae2addon.block.InfiniteCoProcessingBlock;
@@ -89,4 +94,14 @@ public class ModBlocks {
             "blank_storage_unit",
             () -> new com.ae2addon.block.CraftingUnitStorageBlock(false)
     );
+
+    public static final Map<CityPart, RegistryObject<Block>> CITY = registerCity();
+
+    private static Map<CityPart, RegistryObject<Block>> registerCity() {
+        var blocks = new EnumMap<CityPart, RegistryObject<Block>>(CityPart.class);
+        for (CityPart part : CityPart.values()) {
+            blocks.put(part, BLOCKS.register(part.id(), () -> CityBlock.create(part)));
+        }
+        return Map.copyOf(blocks);
+    }
 }
