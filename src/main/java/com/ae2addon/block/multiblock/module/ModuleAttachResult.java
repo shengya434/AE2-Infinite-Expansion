@@ -25,7 +25,7 @@ public enum ModuleAttachResult {
     /** 该模块位已被别的模块占住 */
     REJECTED_SLOT_OCCUPIED(false, "模块位已被占用"),
 
-    /** 超过 IMultiblockFrame#maxModules()（默认 32） */
+    /** 超过 IMultiblockFrame#maxModules()（通用 32，千机 36） */
     REJECTED_LIMIT(false, "模块数超过上限"),
 
     /** 该模块已经属于另一个母机（2026-12-14 拍板 §4-Q1：两台千机相邻也各管各的，不合并） */

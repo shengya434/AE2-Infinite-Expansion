@@ -16,7 +16,8 @@ import java.util.Set;
  * 拍板口径（2026-12-14，phase-1-kickoff §4）：
  * <ul>
  *   <li>一个母机只能有一个主控制器；两个千机相邻 → 都成型、各管各的，**不合并**；</li>
- *   <li>框架尺寸上限 {@link #MAX_EDGE}³（每轴）且模块数上限 {@link #MAX_MODULES}，超限拒绝成型；</li>
+ *   <li>框架尺寸上限与模块数上限按结构类型定（{@link FrameKind}）：通用/经典为 {@link #MAX_EDGE}³ 与
+ *       {@link #MAX_MODULES}，千机固定城为 {@link FrameKind#QIANJI} 的 67³ 与 36；超限拒绝成型；</li>
  *   <li>模块必须面贴框架方块（禁止浮空在框架内部）；</li>
  *   <li>同类型多模块并联，能力累加；</li>
  *   <li>旧巨图永久保留为 {@link ModuleKind#CLASSIC_STRUCTURE} 内建预设；</li>
@@ -26,11 +27,21 @@ import java.util.Set;
  */
 public interface IMultiblockFrame {
 
-    /** 框架每轴最大边长。2026-12-14 定：64（不是固定尺寸，但要有上限，否则扫描成 tick 杀手） */
+    /** 通用 / 经典结构每轴最大边长。2026-12-14 定：64（不是固定尺寸，但要有上限，否则扫描成 tick 杀手） */
     int MAX_EDGE = 64;
 
-    /** 单台母机的模块数上限。超限 {@link ModuleAttachResult#REJECTED_LIMIT} */
+    /** 通用 / 经典结构单台母机的模块数上限。超限 {@link ModuleAttachResult#REJECTED_LIMIT} */
     int MAX_MODULES = 32;
+
+    /** 本框架的结构类型；实现按实际结构覆写（千机返回 {@link FrameKind#QIANJI}） */
+    default FrameKind frameKind() {
+        return FrameKind.GENERIC;
+    }
+
+    /** 本框架每轴最大边长，取结构类型的边界 */
+    default int maxEdge() {
+        return frameKind().maxEdge();
+    }
 
     /** 主控制器的世界坐标 */
     BlockPos framePos();
@@ -53,9 +64,9 @@ public interface IMultiblockFrame {
     /** 这种模块是否允许装进本框架 */
     Set<ModuleKind> allowedModuleKinds();
 
-    /** 模块数上限（默认 {@link #MAX_MODULES}，实现可更严） */
+    /** 模块数上限（按结构类型取默认值，实现可更严或按类型覆写） */
     default int maxModules() {
-        return MAX_MODULES;
+        return frameKind().maxModules();
     }
 
     /** 当前母机（未成型 / 无模块时可以为空对象，但不返回 null？见实现约定） */
@@ -107,9 +118,17 @@ public interface IMultiblockFrame {
                     && p.getZ() >= min.getZ() && p.getZ() <= max.getZ();
         }
 
-        /** 是否在 {@link #MAX_EDGE} 限制内（每轴都要满足） */
+        /** 是否在通用上限 {@link #MAX_EDGE} 内（每轴都要满足） */
         public boolean withinEdgeLimit() {
-            return sizeX() <= MAX_EDGE && sizeY() <= MAX_EDGE && sizeZ() <= MAX_EDGE;
+            return withinEdgeLimit(MAX_EDGE);
+        }
+
+        /** 是否在指定每轴上限内（按框架结构类型传 {@link IMultiblockFrame#maxEdge()}） */
+        public boolean withinEdgeLimit(int maxEdge) {
+            if (maxEdge <= 0) {
+                throw new IllegalArgumentException("maxEdge 必须为正: " + maxEdge);
+            }
+            return sizeX() <= maxEdge && sizeY() <= maxEdge && sizeZ() <= maxEdge;
         }
     }
 
