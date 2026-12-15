@@ -14,6 +14,7 @@ import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.service.CraftingService;
 import com.ae2addon.AE2Addon;
 import com.ae2addon.block.IntegratedCPUBE;
+import com.ae2addon.block.multiblock.qianji.CpuControllerBE;
 import com.ae2addon.crafting.CraftingCompat;
 import com.ae2addon.crafting.ScaledPattern;
 import net.minecraft.server.level.ServerLevel;
@@ -96,6 +97,10 @@ public abstract class CraftingCpuLogicMixin {
             if (grid == null) return 0;
             for (var cpu : grid.getMachines(com.ae2addon.block.IntegratedCPUBE.class)) {
                 if (cpu != null && !cpu.isRemoved() && cpu.isFormed()) return 0;   // 在线 → 不限
+            }
+            for (var cpu : com.ae2addon.block.IntegratedCPURegistry.all()) {
+                if (cpu instanceof CpuControllerBE
+                        && cpu.isFormed() && cpu.getMainNode().getGrid() == grid) return 0;
             }
             return com.ae2addon.block.QianJiBE.networkParallelSum(grid);
         } catch (Throwable ignored) {
@@ -1012,9 +1017,15 @@ public abstract class CraftingCpuLogicMixin {
         ae2addon$flushPendingSettle();
     }
 
-    @Inject(method = "tickCraftingLogic", at = @At("HEAD"), require = 0)
+    @Inject(method = "tickCraftingLogic", at = @At("HEAD"), cancellable = true, require = 0)
     private void ae2addon$beginDispatchBudget(IEnergyService energyService,
             CraftingService craftingService, CallbackInfo callback) {
+        var city = CpuControllerBE.controllerOf(cluster);
+        if (city != null && (city.halted() || cluster.getGrid() == null
+                || cluster.getGrid().getCraftingService() != craftingService)) {
+            callback.cancel();
+            return;
+        }
         boolean integrated = ae2addon$isIntegratedCpu(cluster);
         if (!ae2addon$diagLoaded) {
             ae2addon$diagLoaded = true;
@@ -2099,8 +2110,14 @@ public abstract class CraftingCpuLogicMixin {
             return false;
         }
         var owner = com.ae2addon.block.IntegratedCPURegistry.ownerOf(cluster);
-        var module = com.ae2addon.block.AssemblerRegistry.moduleFor(owner);
-        boolean declared = module != null && module.declares(patternDetails);
+        var module = com.ae2addon.block.AssemblerRegistry.moduleFor(owner, patternDetails);
+        boolean declared = module != null;
+        if (declared && (owner instanceof CpuControllerBE
+                || module instanceof com.ae2addon.block.multiblock.qianji.AssemblerControllerBE)) {
+            // 多个接入点可同时提供同一样板。下一轮 extract 必须重新核对声明和库存，
+            // 不能把已结算或已退回的输入数组当成下一批材料。
+            ae2addon$lastExtractTick = Long.MIN_VALUE;
+        }
         if (CraftingCompat.debugLogs) {
             // 诊断（2026-09-04 锻造/切石不虚拟排查）：环节日志节流
             // 2026-09-19：跨实例 + 5 秒一条（64 条 lane 会放大 64 倍）
@@ -2120,7 +2137,7 @@ public abstract class CraftingCpuLogicMixin {
                         "[ae2addon][settle] 判定: pattern={} 产物={} owner={} module={} declared={} 簇@{} 模块槽0={}",
                         patternDetails.getClass().getSimpleName(), out,
                         owner == null ? "null" : "cpu",
-                        module == null ? "null" : module.getBlockPos().toShortString(),
+                        module == null ? "null" : module.panelEntity().getBlockPos().toShortString(),
                         declared, System.identityHashCode(cluster),
                         module == null ? "-" : module.getSlot(0).getHoverName().getString());
             }

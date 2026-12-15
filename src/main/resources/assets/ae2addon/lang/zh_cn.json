@@ -419,5 +419,12 @@
   "block.ae2addon.qianji_assembler_controller": "装配控制器",
   "block.ae2addon.qianji_parallel_unit": "并行单元",
   "block.ae2addon.qianji_supercompute_core": "超算处理核心",
-  "block.ae2addon.qianji_cpu_controller": "CPU 控制器"
+  "block.ae2addon.qianji_cpu_controller": "CPU 控制器",
+  "gui.ae2addon.city.model.drive": "驱动器",
+  "gui.ae2addon.city.model.assembler": "装配",
+  "gui.ae2addon.city.model.cpu": "CPU",
+  "gui.ae2addon.city.detached": "未接入千机，请检查槽位与结构",
+  "gui.ae2addon.city.orders": "本机订单",
+  "gui.ae2addon.city.order": "%s %s/%s",
+  "gui.ae2addon.city.offline": "接入点未连 ME 网络或未供电"
 }

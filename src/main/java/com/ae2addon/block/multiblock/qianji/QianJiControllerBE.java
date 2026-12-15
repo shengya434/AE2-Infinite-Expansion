@@ -31,6 +31,7 @@ public final class QianJiControllerBE extends BlockEntity implements IMultiblock
     private boolean dirty = true;
     private boolean scanning;
     private boolean storageDirty;
+    private boolean patternsDirty;
     private long nextScan;
     int menuRevision;
 
@@ -43,7 +44,8 @@ public final class QianJiControllerBE extends BlockEntity implements IMultiblock
     @Override public BlockPos framePos() { return worldPosition; }
     @Override public Direction facing() { return getBlockState().getValue(CityBlock.FACING); }
     @Override public boolean isFrameFormed() { return status == CityStatus.FORMED && !isRemoved(); }
-    @Override public Set<ModuleKind> allowedModuleKinds() { return Set.of(ModuleKind.INFINITE_DRIVE); }
+    @Override public Set<ModuleKind> allowedModuleKinds() { return Set.of(
+            ModuleKind.INFINITE_DRIVE, ModuleKind.ASSEMBLER_CORE, ModuleKind.INTEGRATED_CPU); }
     @Override public ModuleCluster cluster() { return cluster; }
 
     CityStatus status() { return status; }
@@ -134,35 +136,35 @@ public final class QianJiControllerBE extends BlockEntity implements IMultiblock
             for (int id = 1; id <= maxModules(); id++) {
                 BlockPos p = positions.get(id - 1).controllerPos();
                 var previous = cluster.moduleAt(p);
-                var drive = slots.get(id) == SlotStatus.ATTACHED_DRIVE && loaded(server(), p)
-                        && level.getBlockEntity(p) instanceof DriveControllerBE be ? be : null;
-                if (previous != null && previous != drive) detachModule(previous, DetachReason.MODULE_UNFORMED);
-                if (drive == null) continue;
-                if (!drive.validateAsModule(server()).attached()) {
-                    detachModule(drive, DetachReason.MODULE_BROKEN);
-                    continue;
-                }
-                var matches = claims(p, true);
+                var kind = SlotKinds.attached(slots.get(id));
+                var module = kind != null && loaded(server(), p)
+                        && level.getBlockEntity(p) instanceof IMultiblockModule be
+                        && supported(be) && CityModule.kind(be) == kind ? be : null;
+                if (previous != null && previous != module) detachModule(previous, DetachReason.MODULE_UNFORMED);
+                if (module == null) continue;
+                // 本轮 checkSlot 已校验全部 441 格，候选复用同一份结果。
+                var matches = claims(p, kind, true);
                 if (!ModuleClaims.owns(matches, identity())) {
-                    if (drive.cluster() != null) drive.cluster().remove(drive, DetachReason.CONFLICT);
+                    if (module.cluster() != null) module.cluster().remove(module, DetachReason.CONFLICT);
                     issues.put(id, "归属冲突，未接入");
-                } else if (drive.cluster() != cluster) {
-                    if (drive.cluster() != null) drive.cluster().remove(drive, DetachReason.FRAME_CHANGED);
-                    cluster.add(drive);
+                } else if (module.cluster() != cluster) {
+                    if (module.cluster() != null) module.cluster().remove(module, DetachReason.FRAME_CHANGED);
+                    cluster.add(module);
                 }
             }
         } finally {
             scanning = false;
             if (changed || storageDirty) refreshStorage();
+            if (changed || patternsDirty) refreshPatterns();
         }
     }
 
     private ModuleClaims.Frame identity() { return new ModuleClaims.Frame(pos(worldPosition), front()); }
 
-    private List<ModuleClaims.Candidate> claims(BlockPos p, boolean reuseScan) {
+    private List<ModuleClaims.Candidate> claims(BlockPos p, CityTemplate.Kind kind, boolean reuseScan) {
         var self = identity();
         var cityValidator = validator();
-        return ModuleClaims.candidates(TEMPLATE, pos(p), CityTemplate.Kind.DRIVE, frame -> {
+        return ModuleClaims.candidates(TEMPLATE, pos(p), kind, frame -> {
             if (reuseScan && self.equals(frame)) return true;
             // 已确认的本城实体中只有一个主控，不重复查询这些格。
             if (reuseScan && TEMPLATE.solids().containsKey(cityValidator.toLocal(frame.pos(), self.facing()))) return false;
@@ -180,21 +182,34 @@ public final class QianJiControllerBE extends BlockEntity implements IMultiblock
         });
     }
 
+    private boolean supported(IMultiblockModule module) {
+        return (module instanceof DriveControllerBE || module instanceof CityModule)
+                && allowedModuleKinds().contains(module.moduleKind())
+                && module instanceof BlockEntity be && !be.isRemoved() && be.getLevel() == level;
+    }
+
     @Override public ModuleAttachResult attachModule(IMultiblockModule module) {
         if (!isFrameFormed()) return REJECTED_FRAME_NOT_FORMED;
         if (module == null) return REJECTED_REMOVED;
-        if (!(module instanceof DriveControllerBE drive) || module.moduleKind() != ModuleKind.INFINITE_DRIVE)
-            return REJECTED_WRONG_KIND;
-        if (!drive.validateAsModule(server()).attached()) return REJECTED_REMOVED;
-        if (drive.cluster() != null && drive.cluster() != cluster) return REJECTED_OTHER_CLUSTER;
-        if (cluster.contains(drive.modulePos())) return REJECTED_SLOT_OCCUPIED;
-        if (moduleSlots().stream().noneMatch(s -> s.controllerPos().equals(drive.modulePos()))) {
+        if (!supported(module)) return REJECTED_WRONG_KIND;
+        var valid = module.validateAsModule(server());
+        if (!valid.attached()) {
+            if (valid == REJECTED_OTHER_CLUSTER && module.cluster() != null)
+                module.cluster().remove(module, DetachReason.CONFLICT);
+            return valid;
+        }
+        if (moduleSlots().stream().noneMatch(s -> s.controllerPos().equals(module.modulePos()))) {
             return REJECTED_NOT_TOUCHING;
         }
-        var matches = claims(drive.modulePos(), false);
-        if (matches.size() > 1) return REJECTED_OTHER_CLUSTER;
+        var matches = claims(module.modulePos(), CityModule.kind(module), false);
+        if (matches.size() > 1) {
+            if (module.cluster() != null) module.cluster().remove(module, DetachReason.CONFLICT);
+            return REJECTED_OTHER_CLUSTER;
+        }
         if (!ModuleClaims.owns(matches, identity())) return REJECTED_FOOTPRINT;
-        return cluster.add(drive);
+        if (module.cluster() != null && module.cluster() != cluster) return REJECTED_OTHER_CLUSTER;
+        if (cluster.contains(module.modulePos())) return REJECTED_SLOT_OCCUPIED;
+        return cluster.add(module);
     }
 
     @Override public void detachModule(IMultiblockModule module, DetachReason reason) {
@@ -205,6 +220,13 @@ public final class QianJiControllerBE extends BlockEntity implements IMultiblock
         var p = worldPosition.above();
         return loaded(server(), p) && level.getBlockEntity(p) instanceof QianJiAccessPointBE point
                 && point.frame() == this ? point : null;
+    }
+
+    void refreshPatterns() {
+        patternsDirty = scanning;
+        if (scanning || isRemoved()) return;
+        var point = access();
+        if (point != null) point.updatePatterns();
     }
 
     void refreshStorage() {

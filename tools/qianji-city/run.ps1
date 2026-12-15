@@ -12,6 +12,11 @@ New-Item -ItemType Directory -Path $out | Out-Null
 try {
     $sources = @(Get-ChildItem -LiteralPath $src, $PSScriptRoot -Filter '*.java' -Recurse -File |
         ForEach-Object FullName)
+    # Cases 24-28 compile the actual module counter with test-only platform stubs.
+    foreach ($type in 'ModuleCluster','IMultiblockModule','ModuleKind','ModuleCapability',
+                       'ModuleAttachResult','ModuleFootprint','DetachReason') {
+        $sources += "$src/../module/$type.java"
+    }
     & "$jdk/bin/javac.exe" -encoding UTF-8 --release 17 -d $out @sources
     if ($LASTEXITCODE) { throw "javac failed ($LASTEXITCODE)" }
 

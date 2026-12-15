@@ -89,6 +89,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
         ae2addon$restoreButton = addRenderableWidget(
                 new RestoreButton(ae2addon$btnX() + RESTORE_BTN_OFFSET, ae2addon$btnY(),
                         RESTORE_BTN_WIDTH, BTN_HEIGHT, this::getMenu));
+        if (getMenu().cityPanel()) return;
         // Three rows above the halt controls. Keep these offsets in syncButtonPos as well.
         ae2addon$buildButton = addRenderableWidget(
                 new BuildButton(ae2addon$btnX() - BUILD_BTN_LEAD, ae2addon$btnY() - BTN_HEIGHT * 2 - 4,
@@ -527,7 +528,7 @@ public class IntegratedCPUScreen extends CraftingCPUScreen<IntegratedCPUMenu> {
         graphics.fill(orderPanelX - 3, orderPanelY - 3,
                 orderPanelX + ORDER_PANEL_WIDTH, orderPanelY + 2, 0xFF666666);
         graphics.drawString(font,
-                Component.translatable("gui.ae2addon.order.title"),
+                Component.translatable(menu.cityPanel() ? "gui.ae2addon.city.orders" : "gui.ae2addon.order.title"),
                 orderPanelX, orderPanelY, 0xFFFFAA, false);
 
         int maxScroll = Math.max(0, orders.size() - VISIBLE_ORDERS);

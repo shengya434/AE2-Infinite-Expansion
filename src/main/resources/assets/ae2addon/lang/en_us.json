@@ -419,5 +419,12 @@
   "block.ae2addon.qianji_assembler_controller": "Assembly Controller",
   "block.ae2addon.qianji_parallel_unit": "Parallel Processing Unit",
   "block.ae2addon.qianji_supercompute_core": "Supercomputing Core",
-  "block.ae2addon.qianji_cpu_controller": "CPU Controller"
+  "block.ae2addon.qianji_cpu_controller": "CPU Controller",
+  "gui.ae2addon.city.model.drive": "Drive",
+  "gui.ae2addon.city.model.assembler": "Asm.",
+  "gui.ae2addon.city.model.cpu": "CPU",
+  "gui.ae2addon.city.detached": "Check the city structure and module slot.",
+  "gui.ae2addon.city.orders": "Local jobs",
+  "gui.ae2addon.city.order": "%s %s/%s",
+  "gui.ae2addon.city.offline": "The access point needs an ME connection and power."
 }

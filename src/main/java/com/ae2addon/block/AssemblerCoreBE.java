@@ -40,7 +40,7 @@ import java.util.Set;
  * - 单独放置（无集成 CPU 簇）→ 模块不激活，仅样板槽管理界面可用
  */
 public class AssemblerCoreBE extends CraftingBlockEntity
-        implements ICraftingProvider, appeng.helpers.patternprovider.PatternContainer {
+        implements ICraftingProvider, com.ae2addon.block.multiblock.qianji.AssemblerPanel {
 
     /** 样板槽规格（定稿）：5×9 每页 × 200 页。 */
     public static final int SLOT_COLS = 5;
@@ -202,7 +202,7 @@ public class AssemblerCoreBE extends CraftingBlockEntity
                 var myGrid = getMainNode() == null ? null : getMainNode().getGrid();
                 if (myGrid != null) {
                     for (IntegratedCPUBE cpu : IntegratedCPURegistry.all()) {
-                        if (cpu.isRemoved()) {
+                        if (cpu.isRemoved() || cpu instanceof com.ae2addon.block.multiblock.qianji.CpuControllerBE) {
                             continue;
                         }
                         var cpuGrid = cpu.getMainNode() == null ? null
@@ -307,24 +307,24 @@ public class AssemblerCoreBE extends CraftingBlockEntity
     /** 槽位是否只接受合成族样板（合成/切石机/锻造台，2026-09-04 指正：
      *  矩阵不只放合成样板）；处理样板/普通物品/空气一律拒绝。 */
     public static boolean isCraftingPatternItem(ItemStack stack, Level level) {
-        if (stack == null || stack.isEmpty() || level == null) {
-            return false;
-        }
+        return decodeCraftingPattern(stack, level) != null;
+    }
+
+    public static appeng.api.crafting.IPatternDetails decodeCraftingPattern(ItemStack stack, Level level) {
+        if (stack == null || stack.isEmpty() || level == null) return null;
         try {
             var details = PatternDetailsHelper.decodePattern(stack, level);
-            if (details == null) {
-                return false;
-            }
+            if (details == null) return null;
             String name = details.getClass().getName();
             if (name.endsWith("AEProcessingPattern")) {
-                return false; // 处理样板 → 走 feeder/机器，不进装配处理器
+                return null; // 处理样板 → 走 feeder/机器，不进装配处理器
             }
             return name.endsWith("AECraftingPattern")
                     || name.endsWith("AEStonecuttingPattern")
                     || name.endsWith("AESmithingTablePattern")
-                    || name.contains("CraftingPattern");
+                    || name.contains("CraftingPattern") ? details : null;
         } catch (RuntimeException e) {
-            return false;
+            return null;
         }
     }
 

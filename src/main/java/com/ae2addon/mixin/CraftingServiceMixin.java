@@ -16,6 +16,8 @@ import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.service.CraftingService;
 import com.ae2addon.api.IntegratedCraftingServiceBridge;
 import com.ae2addon.block.IntegratedCPURegistry;
+import com.ae2addon.block.AssemblerRegistry;
+import com.ae2addon.block.multiblock.qianji.CpuControllerBE;
 import com.ae2addon.crafting.BatchedCraftingOrder;
 import com.ae2addon.crafting.BatchedCraftingQueue;
 import com.ae2addon.crafting.CraftingCompat;
@@ -110,6 +112,10 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             if (blockEntity.isRemoved() || !blockEntity.isFormed()) {
                 continue;
             }
+            if (blockEntity instanceof CpuControllerBE city) {
+                city.syncGrid();
+                if (city.getMainNode().getGrid() != grid) continue;
+            }
             blockEntity.refreshLanes();
         }
     }
@@ -134,6 +140,11 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             ICraftingRequester requestingMachine, ICraftingCPU target,
             boolean prioritizePower, IActionSource source,
             CallbackInfoReturnable<ICraftingSubmitResult> callback) {
+        if (target instanceof CraftingCPUCluster lane && CpuControllerBE.controllerOf(lane) != null
+                && (lane.getGrid() != grid || !lane.isActive() || IntegratedCPURegistry.ownerOf(lane) == null)) {
+            callback.setReturnValue(CraftingSubmitResult.CPU_OFFLINE);
+            return;
+        }
         if (job == null || BatchedCraftingQueue.dispatchInProgress) {
             if (CraftingCompat.debugLogs) {
                 com.ae2addon.AE2Addon.LOGGER.info(
@@ -166,14 +177,13 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
                 && job.finalOutput().what() != null) {
             try {
                 AEKey finalKey = job.finalOutput().what();
-                var module = com.ae2addon.block.AssemblerRegistry.moduleForGrid(this.grid);
-                if (module != null) {
+                if (AssemblerRegistry.moduleForGrid(this.grid) != null) {
                     // 是否模块白名单自指增殖样板（只替换增殖：普通合成 VM 算得对）
                     var patterns = grid.getCraftingService().getCraftingFor(finalKey);
                     boolean isModuleSelfRef = false;
                     if (patterns != null) {
                         for (var p : patterns) {
-                            if (ae2addon$isCraftingPattern(p) && module.declares(p)
+                            if (ae2addon$isCraftingPattern(p) && AssemblerRegistry.declares(grid, p)
                                     && ae2addon$isSelfReferentialPatternLocal(p)) {
                                 isModuleSelfRef = true;
                                 break;
@@ -183,7 +193,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
                     if (isModuleSelfRef) {
                         long amount = job.finalOutput().amount();
                         ICraftingPlan replacement = ae2addon$buildModuleSettlePlan(
-                                this.grid, module, finalKey, amount);
+                                this.grid, finalKey, amount);
                         // ⚠ 2026-09-26 与 tryModuleSettlePlan 同一道闸门：需求乘爆 long 时
                         // expandMaterial 会把缺口兜底成 Long.MAX_VALUE/2（≈4.61e18，恰好等于
                         // OVERFLOW_THRESHOLD），这种已损坏的替换计划绝不能提交给 CPU ——
@@ -207,7 +217,9 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
                             // 自动选 CPU）时从注册表挑本网格空闲 lane 提交。
                             CraftingCPUCluster submitTo = null;
                             if (target instanceof CraftingCPUCluster selectedCpu) {
-                                submitTo = selectedCpu;
+                                var city = CpuControllerBE.controllerOf(selectedCpu);
+                                submitTo = city != null && selectedCpu.isBusy()
+                                        ? city.createAndRegisterLane() : selectedCpu;
                             } else {
                                 submitTo = ae2addon$findIdleIntegratedCpu();
                             }
@@ -487,11 +499,10 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             if (grid == null || what == null || amount <= 0) {
                 return false;
             }
-            var module = com.ae2addon.block.AssemblerRegistry.moduleForGrid(grid);
-            if (module == null) {
+            if (AssemblerRegistry.moduleForGrid(grid) == null) {
                 return false;
             }
-            ICraftingPlan plan = ae2addon$buildModuleSettlePlan(grid, module, what, amount);
+            ICraftingPlan plan = ae2addon$buildModuleSettlePlan(grid, what, amount);
             if (plan == null) {
                 return false;
             }
@@ -536,9 +547,8 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
     @Unique
     private appeng.api.networking.crafting.ICraftingPlan ae2addon$buildModuleSettlePlan(
             appeng.api.networking.IGrid grid,
-            com.ae2addon.block.AssemblerCoreBE module,
             AEKey what, long amount) {
-        if (grid == null || module == null || what == null || amount <= 0) {
+        if (grid == null || what == null || amount <= 0) {
             return null;
         }
         // 找 what 的合成族样板且被模块声明
@@ -549,7 +559,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
         }
         appeng.api.crafting.IPatternDetails chosen = null;
         for (var p : patterns) {
-            if (ae2addon$isCraftingPattern(p) && module.declares(p)) {
+            if (ae2addon$isCraftingPattern(p) && AssemblerRegistry.declares(grid, p)) {
                 chosen = p;
                 break;
             }
@@ -654,7 +664,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             if (needTotal <= 0) {
                 continue;
             }
-            ae2addon$expandMaterial(grid, module, gs.what(), needTotal,
+            ae2addon$expandMaterial(grid, gs.what(), needTotal,
                     used, patternTimes, materialGuard, 0);
         }
         var plan = new appeng.crafting.CraftingPlan(
@@ -686,7 +696,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
      */
     @Unique
     private void ae2addon$expandMaterial(appeng.api.networking.IGrid grid,
-            com.ae2addon.block.AssemblerCoreBE module, AEKey material, long need,
+            AEKey material, long need,
             KeyCounter used,
             java.util.Map<appeng.api.crafting.IPatternDetails, Long> patternTimes,
             java.util.Set<AEKey> guard, int depth) {
@@ -733,7 +743,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
                 }
                 appeng.api.crafting.IPatternDetails sub = null;
                 for (var p : recipes) {
-                    if (ae2addon$isCraftingPattern(p) && module.declares(p)
+                    if (ae2addon$isCraftingPattern(p) && AssemblerRegistry.declares(grid, p)
                             && !ae2addon$isSelfReferentialPatternLocal(p)) {
                         sub = p;
                         break;
@@ -822,7 +832,7 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
                         continue;
                     }
                     if (subNeed > 0) {
-                        ae2addon$expandMaterial(grid, module, subGs.what(), subNeed,
+                        ae2addon$expandMaterial(grid, subGs.what(), subNeed,
                                 used, patternTimes, guard, depth + 1);
                     }
                 }
@@ -906,10 +916,11 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
             return;
         }
         var owner = IntegratedCPURegistry.ownerOf(selected);
-        if (owner == null || !owner.isFormed()) {
+        if (owner == null || !owner.isFormed() || selected.getGrid() != grid) {
             return;
         }
-        var replacement = owner.getOrCreateIdleCpu();
+        var replacement = owner instanceof CpuControllerBE
+                ? owner.createAndRegisterLane() : owner.getOrCreateIdleCpu();
         if (replacement == null || replacement == selected) {
             return;
         }
@@ -1084,6 +1095,16 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
     @Unique
     private static int ae2addon$lastRegisteredCount = -1;
 
+    // CraftingLinkNexus.isDead 通过 hasCpu 判断作业是否失去执行者。
+    // 暂停时保留关联，CPU 仍已从可选列表和 tick 集合中撤下。
+    @Inject(method = "hasCpu", at = @At("RETURN"), cancellable = true)
+    private void ae2addon$keepPausedLink(ICraftingCPU cpu, CallbackInfoReturnable<Boolean> callback) {
+        if (!callback.getReturnValue() && cpu instanceof CraftingCPUCluster lane) {
+            var city = CpuControllerBE.controllerOf(lane);
+            if (city != null && city.holdsJob(grid, lane)) callback.setReturnValue(true);
+        }
+    }
+
     // ── IntegratedCraftingServiceBridge 实现 ──
 
     @Override
@@ -1095,8 +1116,10 @@ public abstract class CraftingServiceMixin implements IntegratedCraftingServiceB
 
     @Override
     public void ae2addon$registerCpu(CraftingCPUCluster cluster) {
-        if (cluster != null && !cluster.isDestroyed()) {
-            craftingCPUClusters.add(cluster);
+        if (cluster != null && !cluster.isDestroyed() && craftingCPUClusters.add(cluster)
+                && CpuControllerBE.controllerOf(cluster) != null
+                && cluster.craftingLogic.getLastLink() instanceof appeng.crafting.CraftingLink link) {
+            ((CraftingService) (Object) this).addLink(link);
         }
     }
 }

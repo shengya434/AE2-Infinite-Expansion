@@ -2,6 +2,8 @@ package com.ae2addon.gui;
 
 import appeng.api.crafting.IPatternDetails;
 import com.ae2addon.block.AssemblerCoreBE;
+import com.ae2addon.block.multiblock.qianji.AssemblerControllerBE;
+import com.ae2addon.block.multiblock.qianji.AssemblerPanel;
 import com.ae2addon.init.ModMenuTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -24,7 +26,9 @@ import net.minecraftforge.network.NetworkHooks;
  */
 public class AssemblerMenu extends AbstractContainerMenu {
 
-    private final AssemblerCoreBE core;
+    private final AssemblerPanel core;
+    private int cityPage;
+    private long cityRevision = -1;
     /** 当前页（服务端权威，IntDataSlot 同步——2026-09-04：翻页包异步会导致
      *  客户端页码与服务端页竞态，放样板被写进旧页 → 吞样板） */
     /** 客户端侧标记（playerInventory 的 level 判断）。 */
@@ -50,16 +54,17 @@ public class AssemblerMenu extends AbstractContainerMenu {
             addDataSlot(new net.minecraft.world.inventory.DataSlot() {
                 @Override
                 public int get() {
-                    return core.getPage();
+                    return core instanceof AssemblerCoreBE legacy ? legacy.getPage() : cityPage;
                 }
 
                 @Override
                 public void set(int value) {
-                    core.setPage(value);
+                    if (core instanceof AssemblerCoreBE legacy) legacy.setPage(value);
+                    else cityPage = value;
                 }
             });
 
-    private AssemblerMenu(int id, Inventory playerInventory, AssemblerCoreBE core) {
+    private AssemblerMenu(int id, Inventory playerInventory, AssemblerPanel core) {
         super(ModMenuTypes.ASSEMBLER.get(), id);
         this.core = core;
         this.clientSide = playerInventory.player.level().isClientSide;
@@ -72,7 +77,7 @@ public class AssemblerMenu extends AbstractContainerMenu {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         // 只接受合成类样板（crafting pattern）
-                        net.minecraft.world.level.Level lvl = core.getLevel();
+                        net.minecraft.world.level.Level lvl = core.panelEntity().getLevel();
                         return AssemblerCoreBE.isCraftingPatternItem(stack, lvl);
                     }
 
@@ -99,7 +104,7 @@ public class AssemblerMenu extends AbstractContainerMenu {
             FriendlyByteBuf buffer) {
         var pos = buffer.readBlockPos();
         if (playerInventory.player.level().getBlockEntity(pos)
-                instanceof AssemblerCoreBE core) {
+                instanceof AssemblerPanel core) {
             return new AssemblerMenu(id, playerInventory, core);
         }
         throw new IllegalStateException("无法定位装配处理器核心");
@@ -109,7 +114,8 @@ public class AssemblerMenu extends AbstractContainerMenu {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        var core = (AssemblerCoreBE) player.level().getBlockEntity(pos);
+        if (!(player.level().getBlockEntity(pos) instanceof AssemblerPanel core)) return;
+        if (core instanceof AssemblerControllerBE city && !city.canUse(player)) return;
         var provider = new SimpleMenuProvider((containerId, inventory, ignored) ->
                 new AssemblerMenu(containerId, inventory, core),
                 Component.translatable("gui.ae2addon.assembler.title"));
@@ -118,17 +124,27 @@ public class AssemblerMenu extends AbstractContainerMenu {
     }
 
     public AssemblerCoreBE getCore() {
-        return core;
+        return core instanceof AssemblerCoreBE legacy ? legacy : null;
+    }
+
+    public boolean cityPanel() { return core instanceof AssemblerControllerBE; }
+
+    @Override public boolean clickMenuButton(Player player, int button) {
+        if (clientSide || !cityPanel() || player.containerMenu != this || !stillValid(player)
+                || (button != 0 && button != 1)) return false;
+        cityPage = Math.floorMod(cityPage + (button == 0 ? -1 : 1), AssemblerCoreBE.PAGES);
+        broadcastChanges();
+        return true;
     }
 
     /** 客户端请求翻页（delta = ±1，循环）。只发包，目标页由服务端计算并写入
      *  DataSlot（客户端不本地猜页 → 消除与服务端页的竞态吞样板，2026-09-04）。 */
     public void changePage(int delta) {
-        if (clientSide) {
+        if (clientSide && !cityPanel()) {
             int current = Math.max(0, pageData.get()); // 客户端 DataSlot（服务端同步值）
             int next = Math.floorMod(current + delta, AssemblerCoreBE.PAGES);
             com.ae2addon.AE2Addon.NETWORK.sendToServer(
-                    new com.ae2addon.network.AssemblerPagePacket(core.getBlockPos(), next));
+                    new com.ae2addon.network.AssemblerPagePacket(core.panelEntity().getBlockPos(), next));
         }
     }
 
@@ -140,12 +156,17 @@ public class AssemblerMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         if (!clientSide) {
+            if (core instanceof AssemblerControllerBE city && cityRevision == city.revision()
+                    && windowPage == cityPage) {
+                super.broadcastChanges();
+                return;
+            }
             // 服务端权威同步。三个防错原则（2026-09-04）：
             // ① 首帧只加载不写回（空窗口清库）② 仅同页才写回（翻页后窗口是
             // 旧页残留，写回会把旧页样板复制进新页 = 每页同步）③ 先写回后重载
-            int page = core.getPage();
+            int page = currentPage();
             int base = page * AssemblerCoreBE.PAGE_SIZE;
-            if (windowInitialized && page == windowPage) {
+            if (!cityPanel() && windowInitialized && page == windowPage) {
                 boolean dirty = false;
                 for (int i = 0; i < AssemblerCoreBE.PAGE_SIZE; i++) {
                     if (!ItemStack.matches(core.getSlot(base + i), pageContainer.getItem(i))) {
@@ -164,6 +185,7 @@ public class AssemblerMenu extends AbstractContainerMenu {
                     core.onPatternsChanged();
                 }
             }
+            if (core instanceof AssemblerControllerBE city) cityRevision = city.revision();
             windowInitialized = true;
             windowPage = page;
             for (int i = 0; i < AssemblerCoreBE.PAGE_SIZE; i++) {
@@ -179,10 +201,25 @@ public class AssemblerMenu extends AbstractContainerMenu {
         if (!clientSide && com.ae2addon.crafting.CraftingCompat.debugLogs) {
             com.ae2addon.AE2Addon.LOGGER.info(
                     "[assembler][menu] clicked slotId={} dragType={} type={} page={} carried={} 槽内={}",
-                    slotId, dragType, clickType, core.getPage(),
+                    slotId, dragType, clickType, currentPage(),
                     getCarried().getHoverName().getString(),
                     (slotId >= 0 && slotId < slots.size())
                             ? slots.get(slotId).getItem().getHoverName().getString() : "-");
+        }
+        if (!clientSide && core instanceof AssemblerControllerBE city) {
+            if (player.containerMenu != this || !city.canUse(player)) return;
+            // 模块窗口只在服务端点击期间写回，过期窗口不得覆盖另一位玩家的更新。
+            if (cityRevision == city.revision() && windowPage == cityPage) {
+                super.clicked(slotId, dragType, clickType, player);
+                int base = cityPage * AssemblerCoreBE.PAGE_SIZE;
+                for (int i = 0; i < AssemblerCoreBE.PAGE_SIZE; i++) {
+                    ItemStack stack = pageContainer.getItem(i);
+                    if (!ItemStack.matches(city.getSlot(base + i), stack)) city.setSlot(base + i, stack);
+                }
+                cityRevision = -1;
+            }
+            broadcastChanges();
+            return;
         }
         super.clicked(slotId, dragType, clickType, player);
     }
@@ -191,9 +228,9 @@ public class AssemblerMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         // 关闭前落盘：窗口内容写回 core（玩家最后改动）。仅当窗口已初始化且
         // 未翻页（窗口内容属于当前页）才写回——否则跳过，防空窗口/旧页残留清库。
-        if (!clientSide && windowInitialized
-                && core.getPage() == windowPage) {
-            int base = core.getPage() * AssemblerCoreBE.PAGE_SIZE;
+        if (!clientSide && !cityPanel() && windowInitialized
+                && currentPage() == windowPage) {
+            int base = currentPage() * AssemblerCoreBE.PAGE_SIZE;
             boolean dirty = false;
             for (int i = 0; i < AssemblerCoreBE.PAGE_SIZE; i++) {
                 if (!ItemStack.matches(core.getSlot(base + i), pageContainer.getItem(i))) {
@@ -237,10 +274,9 @@ public class AssemblerMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return core != null && !core.isRemoved()
-                && player.level().getBlockEntity(core.getBlockPos()) == core
-                && player.distanceToSqr(core.getBlockPos().getX() + 0.5,
-                        core.getBlockPos().getY() + 0.5,
-                        core.getBlockPos().getZ() + 0.5) <= 64.0;
+        if (!clientSide && core instanceof AssemblerControllerBE city) return city.canUse(player);
+        if (core == null || core.panelEntity().isRemoved()) return false;
+        var pos = core.panelEntity().getBlockPos();
+        return player.level().getBlockEntity(pos) == core && player.distanceToSqr(pos.getCenter()) <= 64.0;
     }
 }

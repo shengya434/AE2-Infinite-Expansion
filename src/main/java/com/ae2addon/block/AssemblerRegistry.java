@@ -1,83 +1,50 @@
 package com.ae2addon.block;
 
-import appeng.me.cluster.implementations.CraftingCPUCluster;
+import appeng.api.crafting.IPatternDetails;
+import appeng.api.networking.IGrid;
+import com.ae2addon.block.multiblock.qianji.AssemblerPanel;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 装配处理器模块注册表（v0.3 M3，2026-09-04 决策：不做独立合成单元，
- * 作为集成 CPU 的拓展模块——贴入集成 CPU 簇即激活该簇的虚拟结算白名单）。
- */
+/** 同网装配声明。经典核心由自身节点取网格，固定城装配模块由接入点取网格。 */
 public final class AssemblerRegistry {
 
-    private static final Set<AssemblerCoreBE> ACTIVE = ConcurrentHashMap.newKeySet();
+    private static final Set<AssemblerPanel> ACTIVE = ConcurrentHashMap.newKeySet();
 
     private AssemblerRegistry() {
     }
 
-    public static void register(AssemblerCoreBE blockEntity) {
+    public static void register(AssemblerPanel blockEntity) {
         ACTIVE.add(blockEntity);
     }
 
-    public static void unregister(AssemblerCoreBE blockEntity) {
+    public static void unregister(AssemblerPanel blockEntity) {
         ACTIVE.remove(blockEntity);
     }
 
-    /**
-     * 查找服务某集成 CPU 的装配处理器模块。按【同网格】匹配（2026-09-04 修复：
-     * 此前按 ownerCPU 精确匹配——多集成 CPU 同网络时模块只服务第一个，其余 CPU
-     * 的订单判定 module=null → 走 1× 强制 → 巨型订单卡死）。模块接入哪个网格，
-     * 就服务该网格的全部集成 CPU（白名单共享；一般每网一个模块）。
-     */
-    public static AssemblerCoreBE moduleFor(IntegratedCPUBE owner) {
-        if (owner == null) {
-            return null;
-        }
-        var ownerGrid = gridOf(owner);
-        if (ownerGrid == null) {
-            return null;
-        }
-        for (AssemblerCoreBE core : ACTIVE) {
-            if (core.isRemoved() || !core.isFormed()) {
-                continue;
-            }
-            if (core.getOwnerCPU() == null) {
-                // 惰性重试关联（网格就绪延迟兜底）
-                core.refreshOwnerNow();
-            }
-            if (gridOf(core) == ownerGrid) {
-                return core;
-            }
-        }
-        return null;
+    /** 按首产物查找实际声明者，不能让同网第一个空模块遮住其他来源。 */
+    public static AssemblerPanel moduleFor(IntegratedCPUBE owner, IPatternDetails pattern) {
+        if (owner == null || owner.isRemoved() || !owner.isFormed()) return null;
+        var node = owner.getActionableNode();
+        return node == null ? null : find(node.getGrid(), pattern);
     }
 
-    /**
-     * 按网格查找装配处理器模块（2026-09-06：模拟期即时结算判定用——
-     * 不需要集成 CPU owner，直接从网格找服务本网的模块）。
-     */
-    public static AssemblerCoreBE moduleForGrid(appeng.api.networking.IGrid grid) {
-        if (grid == null) {
-            return null;
-        }
-        for (AssemblerCoreBE core : ACTIVE) {
-            if (core.isRemoved() || !core.isFormed()) {
-                continue;
-            }
-            if (gridOf(core) == grid) {
-                return core;
-            }
-        }
-        return null;
+    public static AssemblerPanel moduleForGrid(IGrid grid) {
+        return find(grid, null);
     }
 
-    private static appeng.api.networking.IGrid gridOf(appeng.blockentity.grid.AENetworkBlockEntity be) {
-        try {
-            var node = be.getMainNode();
-            return node == null ? null : node.getGrid();
-        } catch (RuntimeException e) {
-            return null;
+    public static boolean declares(IGrid grid, IPatternDetails pattern) {
+        return pattern != null && find(grid, pattern) != null;
+    }
+
+    private static AssemblerPanel find(IGrid grid, IPatternDetails pattern) {
+        if (grid == null) return null;
+        for (var core : ACTIVE) {
+            if (core.panelEntity().isRemoved() || !core.isFormed()) continue;
+            if (core instanceof AssemblerCoreBE legacy && legacy.getOwnerCPU() == null) legacy.refreshOwnerNow();
+            if (core.getGrid() == grid && (pattern == null || core.declares(pattern))) return core;
         }
+        return null;
     }
 }

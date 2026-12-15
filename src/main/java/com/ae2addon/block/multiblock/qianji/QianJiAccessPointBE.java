@@ -1,6 +1,8 @@
 package com.ae2addon.block.multiblock.qianji;
 
 import appeng.api.config.Actionable;
+import appeng.api.crafting.IPatternDetails;
+import appeng.api.networking.crafting.ICraftingProvider;
 import appeng.api.networking.*;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.orientation.BlockOrientation;
@@ -18,9 +20,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
-public final class QianJiAccessPointBE extends AENetworkBlockEntity implements IStorageProvider {
+public final class QianJiAccessPointBE extends AENetworkBlockEntity implements IStorageProvider, ICraftingProvider {
     private boolean exposed;
     private boolean refresh;
     private IGrid lastGrid;
@@ -34,7 +38,8 @@ public final class QianJiAccessPointBE extends AENetworkBlockEntity implements I
 
     @Override
     protected IManagedGridNode createMainNode() {
-        return super.createMainNode().setIdlePowerUsage(20000.0).addService(IStorageProvider.class, this);
+        return super.createMainNode().setIdlePowerUsage(20000.0).addService(IStorageProvider.class, this)
+                .addService(ICraftingProvider.class, this);
     }
 
     QianJiControllerBE frame() {
@@ -86,8 +91,33 @@ public final class QianJiAccessPointBE extends AENetworkBlockEntity implements I
             lastGrid = grid;
             if (frame != null) frame.networkChanged();
             updateStorage();
+            updatePatterns();
+            if (frame != null) {
+                for (var module : frame.cluster().modules()) {
+                    if (module instanceof CpuControllerBE cpu) cpu.syncGrid();
+                }
+            }
         }
     }
+
+    void updatePatterns() {
+        if (getMainNode().getGrid() != null) ICraftingProvider.requestUpdate(getMainNode());
+    }
+
+    @Override public List<IPatternDetails> getAvailablePatterns() {
+        var frame = frame();
+        if (frame == null || !frame.isFrameFormed() || onlineGrid() == null) return List.of();
+        var patterns = new LinkedHashSet<IPatternDetails>();
+        for (var module : frame.cluster().modules()) {
+            if (module instanceof AssemblerControllerBE assembler && assembler.isFormed()) {
+                patterns.addAll(assembler.getAvailablePatterns());
+            }
+        }
+        return List.copyOf(patterns);
+    }
+
+    @Override public boolean pushPattern(IPatternDetails pattern, KeyCounter[] inputs) { return false; }
+    @Override public boolean isBusy() { return false; }
 
     void updateStorage() {
         revision++;

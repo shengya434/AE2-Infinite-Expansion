@@ -3,6 +3,8 @@ package com.ae2addon.init;
 import com.ae2addon.block.multiblock.city.CityPart;
 import com.ae2addon.block.multiblock.qianji.QianJiControllerBE;
 import com.ae2addon.block.multiblock.qianji.QianJiAccessPointBE;
+import com.ae2addon.block.multiblock.qianji.AssemblerControllerBE;
+import com.ae2addon.block.multiblock.qianji.CpuControllerBE;
 import com.ae2addon.block.multiblock.qianji.DriveControllerBE;
 
 import com.ae2addon.AE2Addon;
@@ -96,4 +98,12 @@ public class ModBlockEntities {
     public static final RegistryObject<BlockEntityType<DriveControllerBE>> QIANJI_DRIVE_CONTROLLER =
             BLOCK_ENTITIES.register(CityPart.DRIVE_CONTROLLER.id(), () -> BlockEntityType.Builder.of(
                     DriveControllerBE::new, ModBlocks.CITY.get(CityPart.DRIVE_CONTROLLER).get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<AssemblerControllerBE>> QIANJI_ASSEMBLER_CONTROLLER =
+            BLOCK_ENTITIES.register(CityPart.ASSEMBLER_CONTROLLER.id(), () -> BlockEntityType.Builder.of(
+                    AssemblerControllerBE::new, ModBlocks.CITY.get(CityPart.ASSEMBLER_CONTROLLER).get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<CpuControllerBE>> QIANJI_CPU_CONTROLLER =
+            BLOCK_ENTITIES.register(CityPart.CPU_CONTROLLER.id(), () -> BlockEntityType.Builder.of(
+                    CpuControllerBE::new, ModBlocks.CITY.get(CityPart.CPU_CONTROLLER).get()).build(null));
 }

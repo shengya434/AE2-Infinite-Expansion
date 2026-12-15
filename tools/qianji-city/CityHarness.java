@@ -422,6 +422,11 @@ public final class CityHarness {
         test("21 resources/aliases", "20", WorldCases::resources);
         test("22 full-template-conflicts", "899", () -> WorldCases.conflicts(data));
         test("23 charge/rollback/reload/refund", "9579/149/0", () -> WorldCases.ledger(data));
+        test("24 assembler-3", "441/76/92/4", () -> ModuleCases.site(data, ASSEMBLER));
+        test("25 cpu-3", "441/76/113/4", () -> ModuleCases.site(data, CPU));
+        test("26 mixed-cluster", "12/12/12", () -> ModuleCases.mixed(data));
+        test("27 assembler-claims", "2/0/1", () -> ModuleCases.overlap(data, ASSEMBLER));
+        test("28 cpu-claims", "2/0/1", () -> ModuleCases.overlap(data, CPU));
         System.out.println("PASS " + passed + "/" + total);
         if (passed != total) System.exit(1);
     }

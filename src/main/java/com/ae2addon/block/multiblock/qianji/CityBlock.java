@@ -31,7 +31,7 @@ public class CityBlock extends BaseEntityBlock {
         Properties properties = Properties.of().strength(3.0F, 6.0F);
         return switch (part) {
             case CONTROLLER -> new Controller(properties);
-            case ACCESS_POINT, DRIVE_CONTROLLER -> new CityBlock(part, properties);
+            case ACCESS_POINT, DRIVE_CONTROLLER, ASSEMBLER_CONTROLLER, CPU_CONTROLLER -> new CityBlock(part, properties);
             default -> new Block(properties);
         };
     }
@@ -67,6 +67,8 @@ public class CityBlock extends BaseEntityBlock {
             case CONTROLLER -> new QianJiControllerBE(pos, state);
             case ACCESS_POINT -> new QianJiAccessPointBE(pos, state);
             case DRIVE_CONTROLLER -> new DriveControllerBE(pos, state);
+            case ASSEMBLER_CONTROLLER -> new AssemblerControllerBE(pos, state);
+            case CPU_CONTROLLER -> new CpuControllerBE(pos, state);
             default -> throw new IllegalStateException(part.name());
         };
     }
@@ -79,6 +81,10 @@ public class CityBlock extends BaseEntityBlock {
                     (world, pos, block, frame) -> frame.tick());
             case ACCESS_POINT -> createTickerHelper(type, ModBlockEntities.QIANJI_ACCESS_POINT.get(),
                     (world, pos, block, point) -> point.tick());
+            case ASSEMBLER_CONTROLLER -> createTickerHelper(type, ModBlockEntities.QIANJI_ASSEMBLER_CONTROLLER.get(),
+                    (world, pos, block, assembler) -> assembler.tick());
+            case CPU_CONTROLLER -> createTickerHelper(type, ModBlockEntities.QIANJI_CPU_CONTROLLER.get(),
+                    (world, pos, block, cpu) -> cpu.tick());
             default -> null;
         };
     }
@@ -92,6 +98,22 @@ public class CityBlock extends BaseEntityBlock {
                 NetworkHooks.openScreen(server, frame, pos);
             } else if (level.getBlockEntity(pos) instanceof DriveControllerBE drive) {
                 drive.openMenu(player);
+            } else if (level.getBlockEntity(pos) instanceof CityModule module) {
+                if (!module.canUse(player)) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                            "gui.ae2addon.city.detached"), true);
+                } else if (module instanceof AssemblerControllerBE) {
+                    com.ae2addon.gui.AssemblerMenu.open(player, pos);
+                } else if (module instanceof CpuControllerBE cpu) {
+                    cpu.syncGrid();
+                    if (cpu.getActionableNode() == null) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                                "gui.ae2addon.city.offline"), true);
+                    } else {
+                        appeng.menu.MenuOpener.open(com.ae2addon.init.ModMenuTypes.INTEGRATED_CPU.get(),
+                                player, appeng.menu.locator.MenuLocators.forBlockEntity(cpu));
+                    }
+                }
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -102,6 +124,9 @@ public class CityBlock extends BaseEntityBlock {
         if (!level.isClientSide && !next.is(this)) {
             var be = level.getBlockEntity(pos);
             if (be instanceof QianJiControllerBE frame) frame.broken();
+            if (be instanceof CpuControllerBE cpu) cpu.releaseContents();
+            if (be instanceof CityModule module) module.detach(DetachReason.MODULE_BROKEN);
+            if (be instanceof AssemblerControllerBE assembler) assembler.dropPatterns();
             if (be instanceof DriveControllerBE drive) {
                 if (drive.cluster() != null) drive.cluster().remove(drive, DetachReason.MODULE_BROKEN);
                 var contents = new ArrayList<ItemStack>();

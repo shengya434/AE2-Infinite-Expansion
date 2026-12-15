@@ -6,6 +6,7 @@ import appeng.menu.locator.MenuLocator;
 import appeng.menu.locator.MenuLocators;
 import appeng.menu.me.crafting.CraftingCPUMenu;
 import com.ae2addon.block.IntegratedCPUBE;
+import com.ae2addon.block.multiblock.qianji.CpuControllerBE;
 import com.ae2addon.init.ModMenuTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -167,6 +168,26 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     private String lastOrdersKey = "";
 
     private final IntegratedCPUBE core;
+    private final appeng.api.networking.IGrid cityGrid;
+    private final java.util.Map<java.util.UUID, Integer> cityOrders = new java.util.HashMap<>();
+    private int nextOrderId;
+    private CraftingCPUCluster selectedCityLane;
+
+    public boolean cityPanel() { return core instanceof CpuControllerBE; }
+
+    @Override public boolean stillValid(Player player) {
+        if (!super.stillValid(player)) return false;
+        return !(core instanceof CpuControllerBE city) || player.level().isClientSide
+                || cityGrid != null && city.canUse(player) && city.getMainNode().getGrid() == cityGrid;
+    }
+
+    private boolean validAction() {
+        return !cityPanel() || getPlayer().containerMenu == this && stillValid(getPlayer());
+    }
+
+    @Override public void cancelCrafting() {
+        if (isClientSide() || validAction()) super.cancelCrafting();
+    }
 
     private static boolean DIAG_LOGGED;
 
@@ -174,10 +195,13 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     public IntegratedCPUMenu(int id, Inventory playerInventory, IntegratedCPUBE core) {
         super(ModMenuTypes.INTEGRATED_CPU.get(), id, playerInventory, core);
         this.core = core;
+        cityGrid = cityPanel() ? core.getMainNode().getGrid() : null;
+        if (cityPanel()) selectedCityLane = core.getCluster();
         registerClientAction(ACTION_SELECT_LANE, Integer.class, this::selectLaneServer);
         registerClientAction(ACTION_CANCEL_ORDER, Integer.class, this::cancelOrderServer);
         registerClientAction(ACTION_HALT, Integer.class, this::haltServer);
         registerClientAction(ACTION_CANCEL_ALL, Integer.class, this::cancelAllServer);
+        if (cityPanel()) return;
         registerClientAction(ACTION_BUILD, Integer.class, this::buildServer);
         registerClientAction(ACTION_RECYCLE, Integer.class, this::recycleServer);
         registerClientAction(ACTION_FORM_VARIANT, Integer.class, this::formVariantServer);
@@ -198,8 +222,10 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     }
 
     private void haltServer(int flag) {
+        if (!validAction()) return;
         boolean want = flag != 0;
-        com.ae2addon.crafting.CraftingCompat.setCpuHalted(want);
+        if (core instanceof CpuControllerBE city) city.setHalted(want);
+        else com.ae2addon.crafting.CraftingCompat.setCpuHalted(want);
         this.halted = want;
         broadcastChanges();
     }
@@ -217,6 +243,11 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
     private static final String ACTION_CANCEL_ALL = "cancel_all";
 
     private void cancelAllServer(int flag) {
+        if (!validAction()) return;
+        if (core instanceof CpuControllerBE city) {
+            if (city.halted()) city.cancelAllLanes();
+            return;
+        }
         int cancelled = 0;
         try {
             // ① 本模组自己的巨型订单队列（一次性全下取消；会 cancel 各批次的 CraftingLink）
@@ -256,7 +287,8 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
             return false;
         }
         var host = locator.locate(player, IntegratedCPUBE.class);
-        if (host == null) {
+        if (host == null || host instanceof CpuControllerBE city
+                && (!city.canUse(player) || city.getActionableNode() == null)) {
             return false;
         }
         var provider = new SimpleMenuProvider((containerId, inventory, ignored) -> {
@@ -306,6 +338,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
      * 现在同样回退成 core 自己。
      */
     private void selectLaneServer(int index) {
+        if (!validAction()) return;
         var owner = com.ae2addon.block.IntegratedCPURegistry.ownerOf(core.getCluster());
         if (owner == null) {
             owner = core;
@@ -315,6 +348,7 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
         }
         var cpus = owner.allCpus();
         if (index >= 0 && index < cpus.size()) {
+            if (cityPanel()) selectedCityLane = cpus.get(index);
             setCPU(cpus.get(index));
             selectedLaneIndex = index;
             // 选中项变化也要下发：LaneListPacket 的发送条件是"lane 文本变化"，
@@ -349,6 +383,17 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
      * 服务端处理：按**订单 id** 取消巨型订单（2026-09-15：不再按行索引，防跨网络错位）。
      */
     private void cancelOrderServer(int orderId) {
+        if (!validAction()) return;
+        if (cityPanel()) {
+            for (var lane : core.allCpus()) {
+                var link = lane.craftingLogic.getLastLink();
+                if (link != null && Integer.valueOf(orderId).equals(cityOrders.get(link.getCraftingID()))) {
+                    lane.cancelJob();
+                    break;
+                }
+            }
+            return;
+        }
         boolean hit = com.ae2addon.crafting.BatchedCraftingQueue.cancelOrderById(orderId);
         if (!hit) {
             com.ae2addon.AE2Addon.LOGGER.info(
@@ -394,7 +439,14 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
             laneCount = cpus.size();
             activeJobs = active;
             // 急停状态同步（服务端权威，客户端据此显示"急停中/恢复"）
-            halted = com.ae2addon.crafting.CraftingCompat.cpuHalted;
+            if (core instanceof CpuControllerBE city) {
+                halted = city.halted();
+                if (!cpus.contains(selectedCityLane)) {
+                    selectedCityLane = primary;
+                    setCPU(primary);
+                }
+                selectedLaneIndex = cpus.indexOf(selectedCityLane);
+            } else halted = com.ae2addon.crafting.CraftingCompat.cpuHalted;
             // 完整列表变化检测：状态类型变化（空闲/忙碌/销毁）才发，避免每 tick 刷包
             String key = String.join("\u0000", lanes);
             if (!key.equals(lastLanesKey)) {
@@ -445,8 +497,28 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
         }
 
         // 巨型订单列表同步（变化检测：订单数/进度/状态变化才发）
-        syncOrders();
+        if (cityPanel()) syncCityOrders();
+        else syncOrders();
         super.broadcastChanges();
+    }
+
+    /** 批次可能跨多台执行。只为本机当前的 AE 作业分配菜单内取消编号。 */
+    private void syncCityOrders() {
+        var ids = new java.util.ArrayList<Integer>();
+        var descs = new java.util.ArrayList<String>();
+        var active = new java.util.HashSet<java.util.UUID>();
+        for (var lane : core.allCpus()) {
+            var link = lane.craftingLogic.getLastLink();
+            var status = lane.getJobStatus();
+            if (link == null || status == null) continue;
+            var job = link.getCraftingID();
+            active.add(job);
+            ids.add(cityOrders.computeIfAbsent(job, ignored -> ++nextOrderId));
+            descs.add(Component.Serializer.toJson(Component.translatable("gui.ae2addon.city.order",
+                    status.crafting().what().getDisplayName(), status.progress(), status.totalItems())));
+        }
+        cityOrders.keySet().retainAll(active);
+        sendOrders(ids, descs);
     }
 
     /** 构建订单描述列表并发送（变化检测节流）。按当前集成 CPU 所属网格过滤（2026-08-27：
@@ -468,7 +540,11 @@ public class IntegratedCPUMenu extends CraftingCPUMenu {
             descs.add(describeOrder(order));
             ids.add(order.getOrderId());
         }
-        String key = String.join("\u0000", descs);
+        sendOrders(ids, descs);
+    }
+
+    private void sendOrders(java.util.List<Integer> ids, java.util.List<String> descs) {
+        String key = (cityPanel() ? ids.toString() : "") + String.join("\u0000", descs);
         if (!key.equals(lastOrdersKey)) {
             lastOrdersKey = key;
             if (getPlayer() instanceof net.minecraft.server.level.ServerPlayer sp) {

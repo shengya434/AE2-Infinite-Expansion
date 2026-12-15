@@ -65,6 +65,12 @@ public class AssemblerScreen extends AbstractContainerScreen<AssemblerMenu> {
         graphics.drawString(font, arrow, tx, y + 2, 0xFFFFFFFF, false);
     }
 
+    private void changePage(int delta) {
+        if (!menu.cityPanel()) menu.changePage(delta);
+        else if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(
+                menu.containerId, delta < 0 ? 0 : 1);
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
@@ -72,13 +78,13 @@ public class AssemblerScreen extends AbstractContainerScreen<AssemblerMenu> {
             // 上一页按钮区域
             if (mouseX >= cx - 60 && mouseX <= cx - 60 + PAGE_BTN_W
                     && mouseY >= topPos + 16 && mouseY <= topPos + 28) {
-                menu.changePage(-1);
+                changePage(-1);
                 return true;
             }
             // 下一页按钮区域
             if (mouseX >= cx + 60 - PAGE_BTN_W && mouseX <= cx + 60
                     && mouseY >= topPos + 16 && mouseY <= topPos + 28) {
-                menu.changePage(1);
+                changePage(1);
                 return true;
             }
         }

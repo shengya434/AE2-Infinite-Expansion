@@ -11,6 +11,7 @@ public final class BuildScreen extends AbstractContainerScreen<BuildMenu> {
     private static final int TEXT = 0xF4EFFF;
     private static final int ACCENT = 0xB7E9FF;
 
+    private Button model;
     private Button start;
     private Button cancel;
 
@@ -30,7 +31,7 @@ public final class BuildScreen extends AbstractContainerScreen<BuildMenu> {
         super.init();
         button("固定城", 9, 41, 0);
         button("‹", 53, 18, -1);
-        button("驱动器", 74, 45, -3);
+        model = button("", 74, 45, -3);
         button("›", 122, 18, -2);
         start = button("一键搭建", 151, 83, BuildMenu.START);
         cancel = button("取消", 238, 53, BuildMenu.CANCEL);
@@ -38,6 +39,8 @@ public final class BuildScreen extends AbstractContainerScreen<BuildMenu> {
 
     @Override protected void containerTick() {
         if (menu.snapshot == null) return;
+        model.setMessage(Component.translatable("gui.ae2addon.city.model."
+                + menu.snapshot.model().name().toLowerCase(java.util.Locale.ROOT)));
         start.setMessage(Component.literal(menu.snapshot.resume() ? "继续搭建" : "一键搭建"));
         for (var child : children()) {
             if (child instanceof Button button) button.active = (button == cancel) == menu.snapshot.active();
@@ -51,7 +54,8 @@ public final class BuildScreen extends AbstractContainerScreen<BuildMenu> {
             int id = switch (action) {
                 case -1 -> slot <= 1 ? 36 : slot - 1;
                 case -2 -> slot % 36 + 1;
-                case -3 -> Math.max(1, slot);
+                case -3 -> BuildMenu.MODEL + (slot == 0 ? menu.snapshot.model().ordinal()
+                        : (menu.snapshot.model().ordinal() + 1) % 3);
                 case BuildMenu.START -> (menu.snapshot.resume() ? BuildMenu.RESUME : BuildMenu.START) + slot;
                 default -> action;
             };

@@ -5,6 +5,7 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.MEStorage;
 import com.ae2addon.block.multiblock.city.*;
+import com.ae2addon.block.multiblock.city.CityTemplate.Kind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +29,8 @@ final class BuildSession {
     private final Map<CityPart, BuildLedger> ledger = new EnumMap<>(CityPart.class);
     // 与账本分离的实物记录。取消后只有此前从 EMPTY 开工并实际放过的格可以续建。
     private final Map<Integer, BitSet> installed = new HashMap<>();
+    private final Map<Integer, Kind> installedKinds = new HashMap<>();
+    private Kind model = Kind.DRIVE;
     private UUID builder;
     private int target;
     private String facing = "";
@@ -47,6 +50,7 @@ final class BuildSession {
 
     boolean canCancel(ServerPlayer player) { return player.getUUID().equals(builder); }
     boolean active() { return active; }
+    Kind model() { return model; }
     int target() { return target; }
     String message() { return message; }
     int sum(ToIntFunction<BuildLedger> field) { return ledger.values().stream().mapToInt(field).sum(); }
@@ -59,15 +63,16 @@ final class BuildSession {
     }
 
     /** 城市按 CSV 顺序，模块按 JSON 层、行、列顺序。预置与强制留空格永不进入放置列表。 */
-    private List<Target> plan(int slot) {
+    private List<Target> plan(int slot, Kind kind) {
         var city = frame.validator();
         List<Target> list = new ArrayList<>();
         if (slot == 0) {
             TEMPLATE.solids().forEach((p, name) -> list.add(new Target(mc(city.toWorld(p)), CityPart.of(name))));
         } else {
             var site = TEMPLATE.slots().get(slot);
-            DRIVE.cells().forEach((p, name) -> {
-                if (!DRIVE.presets().contains(p) && !CityTemplate.AIR.equals(name)) {
+            var grid = TEMPLATE.modules().get(kind);
+            grid.cells().forEach((p, name) -> {
+                if (!grid.presets().contains(p) && !CityTemplate.AIR.equals(name)) {
                     list.add(new Target(mc(ModuleClaims.toWorld(city, site, p)), CityPart.of(name)));
                 }
             });
@@ -80,12 +85,12 @@ final class BuildSession {
                 + " 实际 " + BuiltInRegistries.BLOCK.getKey(state.getBlock());
     }
 
-    Preview preview(ServerPlayer player, int slot) {
+    Preview preview(ServerPlayer player, int slot, Kind kind) {
         var server = frame.server();
         var stock = stock(player);
         Map<CityPart, Integer> counts = new EnumMap<>(CityPart.class);
-        String error = "";
-        for (var t : plan(slot)) {
+        String error = slot == 0 ? "" : clearanceError(slot, kind);
+        for (var t : plan(slot, kind)) {
             if (!loaded(server, t.pos)) return new Preview(List.of(), "区块未加载，待复核");
             var state = server.getBlockState(t.pos);
             if (state.is(block(t.part))) continue;
@@ -114,15 +119,15 @@ final class BuildSession {
         return server.isInWorldBounds(pos) && player.mayBuild() && server.mayInteract(player, pos);
     }
 
-    boolean resumable(int slot) {
-        return !active && slot > 0 && installed.containsKey(slot)
+    boolean resumable(int slot, Kind kind) {
+        return !active && slot > 0 && installedKinds.get(slot) == kind
                 && frame.slot(slot) == CityValidator.SlotStatus.INVALID;
     }
 
-    private boolean previousWorkOnly(int slot) {
+    private boolean previousWorkOnly(int slot, Kind kind) {
         var paid = installed.get(slot);
         var server = frame.server();
-        var list = plan(slot);
+        var list = plan(slot, kind);
         boolean found = false;
         for (int index = 0; index < list.size(); index++) {
             var t = list.get(index);
@@ -132,15 +137,18 @@ final class BuildSession {
             if (!paid.get(index) || !state.is(block(t.part))) return false;
             found = true;
         }
-        return found && clearanceError(slot).isEmpty();
+        return found && clearanceError(slot, kind).isEmpty();
     }
 
     void siteChecked(int slot, CityValidator.SlotStatus status) {
-        if ((status == CityValidator.SlotStatus.EMPTY || status == CityValidator.SlotStatus.ATTACHED_DRIVE)
-                && installed.remove(slot) != null) frame.setChanged();
+        if ((status == CityValidator.SlotStatus.EMPTY || SlotKinds.attached(status) != null)
+                && installed.remove(slot) != null) {
+            installedKinds.remove(slot);
+            frame.setChanged();
+        }
     }
 
-    String start(ServerPlayer player, int slot, boolean resume) {
+    String start(ServerPlayer player, int slot, Kind kind, boolean resume) {
         if (active || cancelling || sum(BuildLedger::pendingRefund) != 0) return "已有搭建会话";
         if (slot < 0 || slot > frame.maxModules() || !frame.canUse(player)) return "目标无效";
         if (stock(player) == null) return "接入点未连 ME 网络或未供电";
@@ -149,19 +157,20 @@ final class BuildSession {
         if (slot != 0) {
             if (!frame.isFrameFormed()) return "城市未成型";
             if (resume) {
-                if (!resumable(slot) || !previousWorkOnly(slot)) return "续建范围不符，请检查槽位";
+                if (!resumable(slot, kind) || !previousWorkOnly(slot, kind)) return "续建范围不符，请检查槽位";
             } else if (frame.slot(slot) != CityValidator.SlotStatus.EMPTY) {
                 return "槽位非空或待复核 " + frame.issue(slot);
             }
         }
-        Preview check = preview(player, slot);
+        Preview check = preview(player, slot, kind);
         if (!check.error.isEmpty()) return check.error;
         ledger.clear();
         builder = player.getUUID();
         target = slot;
+        model = kind;
         facing = frame.facing().name();
         active = true;
-        work = plan(slot);
+        work = plan(slot, kind);
         cursor = 0;
         retry = 0;
         record("搭建中");
@@ -210,17 +219,17 @@ final class BuildSession {
         }
         if (work == null) {
             // 重载或暂停后只依赖当前实物，允许本次会话已放好的部分模块。
-            Preview check = preview(player, target);
+            Preview check = preview(player, target, model);
             if (!check.error.isEmpty()) {
                 pause(check.error);
                 return;
             }
-            work = plan(target);
+            work = plan(target, model);
             cursor = 0;
             record("搭建中");
         }
         if (target != 0) {
-            String error = clearanceError(target);
+            String error = clearanceError(target, model);
             if (!error.isEmpty()) {
                 pause(error);
                 return;
@@ -235,25 +244,26 @@ final class BuildSession {
             work = null;
             frame.validateCity();
             boolean done = frame.isFrameFormed() && (target == 0
-                    || frame.slot(target) == CityValidator.SlotStatus.ATTACHED_DRIVE
+                    || SlotKinds.attached(frame.slot(target)) == model
                     && frame.cluster().contains(frame.moduleSlots().get(target - 1).controllerPos()));
             record(done ? "搭建完成" : "复核未通过 " + frame.issue(frame.isFrameFormed() ? target : 0));
             frame.refreshStorage();
         }
     }
 
-    private String clearanceError(int slot) {
+    private String clearanceError(int slot, Kind kind) {
+        var grid = TEMPLATE.modules().get(kind);
         var city = frame.validator();
         var site = TEMPLATE.slots().get(slot);
         var server = frame.server();
-        for (var entry : DRIVE.cells().entrySet()) {
+        for (var entry : grid.cells().entrySet()) {
             var local = entry.getKey();
             var p = mc(ModuleClaims.toWorld(city, site, local));
             if (!loaded(server, p)) return "区块未加载，待复核";
             var state = server.getBlockState(p);
             boolean air = CityTemplate.AIR.equals(entry.getValue());
             if (air ? !state.isAir() : !state.is(block(CityPart.of(entry.getValue())))
-                    && (DRIVE.presets().contains(local) || !state.isAir())) {
+                    && (grid.presets().contains(local) || !state.isAir())) {
                 return "模块阻挡 " + p.toShortString() + " 期望 " + entry.getValue()
                         + " 实际 " + BuiltInRegistries.BLOCK.getKey(state.getBlock());
             }
@@ -318,7 +328,10 @@ final class BuildSession {
             return false;
         }
         ledger.put(t.part, pending.commit());
-        if (target > 0) installed.computeIfAbsent(target, k -> new BitSet()).set(cursor);
+        if (target > 0) {
+            installedKinds.put(target, model);
+            installed.computeIfAbsent(target, k -> new BitSet()).set(cursor);
+        }
         frame.setChanged();
         return true;
     }
@@ -369,6 +382,8 @@ final class BuildSession {
     CompoundTag save() {
         var tag = new CompoundTag();
         installed.forEach((slot, mask) -> tag.putLongArray("installed" + slot, mask.toLongArray()));
+        installedKinds.forEach((slot, kind) -> tag.putString("model" + slot, kind.name()));
+        tag.putString("model", model.name());
         tag.putBoolean("active", active);
         tag.putBoolean("cancelling", cancelling);
         if (builder != null) tag.putUUID("builder", builder);
@@ -386,10 +401,19 @@ final class BuildSession {
         return tag;
     }
 
+    private static Kind readKind(CompoundTag tag, String key) {
+        return tag.contains(key) ? Kind.valueOf(tag.getString(key)) : Kind.DRIVE;
+    }
+
     void load(CompoundTag tag) {
+        model = readKind(tag, "model");
+        installedKinds.clear();
         installed.clear();
         for (int i = 1; i <= frame.maxModules(); i++) {
-            if (tag.contains("installed" + i)) installed.put(i, BitSet.valueOf(tag.getLongArray("installed" + i)));
+            if (tag.contains("installed" + i)) {
+                installed.put(i, BitSet.valueOf(tag.getLongArray("installed" + i)));
+                installedKinds.put(i, readKind(tag, "model" + i));
+            }
         }
         builder = tag.hasUUID("builder") ? tag.getUUID("builder") : null;
         target = tag.getInt("target");

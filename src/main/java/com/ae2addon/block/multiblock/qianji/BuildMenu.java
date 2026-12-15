@@ -2,6 +2,7 @@ package com.ae2addon.block.multiblock.qianji;
 
 import com.ae2addon.AE2Addon;
 import com.ae2addon.block.multiblock.city.*;
+import com.ae2addon.block.multiblock.city.CityTemplate.Kind;
 import com.ae2addon.init.ModMenuTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +15,8 @@ import net.minecraftforge.network.PacketDistributor;
 import static com.ae2addon.block.multiblock.qianji.CityData.*;
 
 public final class BuildMenu extends AbstractContainerMenu {
+    static final int MODEL = 37;
+    private Kind model = Kind.DRIVE;
     static final int START = 40;
     static final int CANCEL = 80;
     static final int RESUME = 81;
@@ -49,10 +52,15 @@ public final class BuildMenu extends AbstractContainerMenu {
         notice = "";
         if (button >= 0 && button <= frame.maxModules() && !frame.build.active()) {
             selected = button;
+            var attached = SlotKinds.attached(frame.slot(selected));
+            if (attached != null) model = attached;
+        } else if (button >= MODEL && button < MODEL + Kind.values().length && !frame.build.active()) {
+            model = Kind.values()[button - MODEL];
+            selected = Math.max(1, selected);
         } else if (button == START + selected && !frame.build.active()) {
-            notice = frame.build.start(server, selected, false);
+            notice = frame.build.start(server, selected, model, false);
         } else if (button == RESUME + selected && selected > 0 && !frame.build.active()) {
-            notice = frame.build.start(server, selected, true);
+            notice = frame.build.start(server, selected, model, true);
         } else if (button == CANCEL && frame.build.active()) {
             if (!frame.build.canCancel(server)) notice = "仅搭建者可取消";
             else frame.build.cancel();
@@ -70,7 +78,7 @@ public final class BuildMenu extends AbstractContainerMenu {
         var p = ModuleClaims.toWorld(v, site, ModuleClaims.CONTROL);
         var center = v.toWorld(site.toCity(new Pos(0, 1, 0)));
         String dir = p.x() > center.x() ? "东" : p.x() < center.x() ? "西" : p.z() > center.z() ? "南" : "北";
-        return "驱动器 #" + selected + " 朝" + dir + "  " + mc(p).toShortString()
+        return "#" + selected + " 朝" + dir + "  " + mc(p).toShortString()
                 + "  " + (frame.slot(selected) == null ? "待复核" : frame.slot(selected).name());
     }
 
@@ -82,8 +90,11 @@ public final class BuildMenu extends AbstractContainerMenu {
         nextSync = now + 10;
         revision = frame.menuRevision;
         var build = frame.build;
-        if (build.active()) selected = build.target();
-        var preview = build.preview(server, selected);
+        if (build.active()) {
+            selected = build.target();
+            model = build.model();
+        }
+        var preview = build.preview(server, selected, model);
         var point = frame.access();
         String access = point == null
                 ? (frame.server().getBlockState(frame.framePos().above()).isAir() ? "未放置" : "位置不对")
@@ -95,10 +106,10 @@ public final class BuildMenu extends AbstractContainerMenu {
         String note = now < expires ? notice : "";
         if (note.isEmpty() && build.active()) note = build.message();
         if (note.isEmpty()) note = preview.error();
-        if (note.isEmpty() && !build.resumable(selected) && selected != 0) note = frame.issue(selected);
+        if (note.isEmpty() && !build.resumable(selected, model) && selected != 0) note = frame.issue(selected);
         if (note.isEmpty() && selected == build.target()) note = build.message();
-        if (note.isEmpty() && build.resumable(selected)) note = "可继续上次未完工的驱动器";
-        var packet = new BuildSnapshot(containerId, selected, build.active(), build.resumable(selected),
+        if (note.isEmpty() && build.resumable(selected, model)) note = "可继续上次未完工的模块";
+        var packet = new BuildSnapshot(containerId, selected, model, build.active(), build.resumable(selected, model),
                 status, site(), progress, note, preview.materials());
         if (!packet.equals(snapshot)) {
             snapshot = packet;

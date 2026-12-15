@@ -78,7 +78,16 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     }
 
     public IntegratedCPUBE(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.INTEGRATED_CPU.get(), pos, state);
+        this(ModBlockEntities.INTEGRATED_CPU.get(), pos, state);
+    }
+
+    protected IntegratedCPUBE(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                              BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    protected boolean classicStructure() {
+        return true;
     }
 
     @Override
@@ -95,8 +104,10 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
 
     @Override
     public void setRemoved() {
-        pushRingStateToClients(false);
-        pushOutlineStateToClients(true);
+        if (classicStructure()) {
+            pushRingStateToClients(false);
+            pushOutlineStateToClients(true);
+        }
         IntegratedCPURegistry.unregister(this);
         super.setRemoved();
     }
@@ -1218,7 +1229,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
         // config cpuDisplayBytes（默认 Long.MAX_VALUE）：无限存储显示。
         // 单个核心方块相加不会溢出；若同簇混入其他贡献存储的
         // CraftingBlockEntity 会溢出为负（历史教训）。真实存储无限。
-        return formed ? com.ae2addon.config.AE2AddonConfig.cpuDisplayBytes() : 0;
+        return isFormed() ? com.ae2addon.config.AE2AddonConfig.cpuDisplayBytes() : 0;
     }
 
     /**
@@ -1233,7 +1244,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      */
     @Override
     public int getAcceleratorThreads() {
-        if (!formed || !hasCoProcessing) {
+        if (!isFormed() || !hasCoProcessing()) {
             return 0;
         }
         if (!com.ae2addon.crafting.CraftingCompat.timeSliceActive) {
@@ -1291,12 +1302,17 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 创建虚拟 CPU lane（挂在本方块的网格节点上）。
      */
-    private CraftingCPUCluster createVirtualCpu() {
+    protected final CraftingCPUCluster createVirtualCpu() {
+        var cpu = createLaneCluster();
+        virtualCpus.add(cpu);
+        return cpu;
+    }
+
+    protected final CraftingCPUCluster createLaneCluster() {
         var cpu = new CraftingCPUCluster(worldPosition, worldPosition);
         var accessor = (CraftingCPUClusterAccessor) (Object) cpu;
         accessor.ae2addon$addBlockEntity(this);
         accessor.ae2addon$finishCluster();
-        virtualCpus.add(cpu);
         return cpu;
     }
 
@@ -1319,7 +1335,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      * 结构判定通过就算成型，lane 由本方法与 {@code ensureOneIdleCpu()} 负责建。
      */
     public void refreshLanes() {
-        if (!formed) {
+        if (!isFormed()) {
             return;
         }
         ensureOneIdleCpu();
@@ -1341,7 +1357,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      * 详见那里的注释）。主簇为 null 时，"主簇忙不忙"这段逻辑整体跳过，直接维护虚拟 lane。
      */
     public void ensureOneIdleCpu() {
-        if (!formed) {
+        if (!isFormed()) {
             return;
         }
         var primary = getCluster();
@@ -1422,6 +1438,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
                 continue;
             }
             if (!cpu.isBusy()) {
+                if (!classicStructure() && !cpu.craftingLogic.getInventory().list.isEmpty()) continue;
                 if (idleKept < keepIdle) {
                     idleKept++;
                     continue;
@@ -1437,6 +1454,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
                 var link = cpu.craftingLogic.getLastLink();
                 if (link != null && link.isCanceled()) {
                     cpu.cancelJob();
+                    if (!classicStructure() && !cpu.craftingLogic.getInventory().list.isEmpty()) continue;
                     iterator.remove();
                     if (bridge != null) {
                         bridge.ae2addon$unregisterCpu(cpu);
@@ -1470,7 +1488,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
      * 获取空闲 lane；没有则创建。
      */
     public CraftingCPUCluster getOrCreateIdleCpu() {
-        if (!formed || getCluster() == null) {
+        if (!isFormed() || getCluster() == null) {
             return null;
         }
         for (var cpu : allCpus()) {
@@ -1563,6 +1581,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     @Override
     public void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
+        if (!classicStructure()) return;
         tag.putBoolean("formed", formed);
         tag.putBoolean("hasCo", hasCoProcessing);
         // 成型来源（2026-09-24）：结构判出来的 vs 创造模式变体给的，必须持久化，
@@ -1575,6 +1594,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     @Override
     public void loadTag(CompoundTag tag) {
         super.loadTag(tag);
+        if (!classicStructure()) return;
         formed = tag.getBoolean("formed");
         hasCoProcessing = tag.getBoolean("hasCo");
         boolean hasSource = tag.contains("structureFormed") || tag.contains("creativeFormed");
