@@ -112,10 +112,12 @@ ModuleCluster（母机，运行时）
    不接线、不改变现行为；`.\gradlew.bat build` 通过。
    1.5 ✅ **按结构类型设边界**（`a45dace`，2026-12-15）：`FrameKind`（通用 64/32、千机 67/36），
    `IMultiblockFrame.maxEdge()`/`maxModules()` 按种类取值。
-2. **千机固定城模板与逐空位校验（离线）**：纯 Java 核心 + `tools/qianji-city/` 夹具，
+2. ✅ **千机固定城模板与逐空位校验（离线）**（`544ce7b` 交付、`af2f47c` 审核修订，2026-12-15）：
+   纯 Java 核心 + `tools/qianji-city/` 夹具（`run.ps1` PASS 22/22），
    执行规格见 `docs/1.20.1/2.1.0-city-handoff.md`（取代旧「千机框架扫描骨架」）。
 3. **世界侧接线与驱动器接入**：方块注册（框架构件/结构基板/导能基板/结构外壳/千机链接器/模块件）、
    一键成型取料（主控 GUI + 千机接入点 + AE2 线缆）、走通「固定城 + 槽位 → 成型」；覆盖拓扑 ① ②。
+   执行规格见 `docs/1.20.1/2.1.0-world-handoff.md`；装配处理器/CPU 的模块行为留到第 4 步。
 4. **装配处理器接入**：复用模块位，验证多模块；覆盖拓扑 ③。
 5. **旧巨图包装**：把整图判定降级为「内建模块预设」，保证兼容。
 6. **第一批建筑方块 4~6 个**：注册、模型、掉落表、配方、创造标签。
@@ -134,6 +136,7 @@ ModuleCluster（母机，运行时）
 
 - `docs/1.20.1/roadmap-2.x.md` §2（语义与目标）、§5（里程碑）
 - `docs/1.20.1/2.1.0-city-handoff.md`（2.1.0 §6-2 千机固定城模板与逐空位校验执行规格）
+- `docs/1.20.1/2.1.0-world-handoff.md`（2.1.0 §6-3 千机世界侧接线与驱动器接入执行规格）
 - `docs/1.20.1/city-data/`（定稿结构数据：city.csv / slots.csv / tower.json / 三模块模板 / materials.csv）
 - `docs/art-style.md`（新方块材质必须走这套色板）
 - `docs/1.20.1/v03-virtual-crafting-multiblock-design.md`（装配处理器的虚拟合成设计，模块化的下游）
