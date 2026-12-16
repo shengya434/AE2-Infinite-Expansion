@@ -125,9 +125,12 @@ ModuleCluster（母机，运行时）
    纯逻辑预设层 + 三处旧判定入口委托；旧行为、NBT、资源不变。
    执行规格见 `docs/1.20.1/2.1.0-classic-preset-handoff.md`（两项拍板见其 §4.1）；
    `tools/classic-presets/run.ps1` PASS 14/14、`tools/qianji-city/run.ps1` PASS 33/33、`build` 通过。
-6. **第一批建筑方块 5 个结构件**（当前步）：16×16 正式贴图、模型接回、工作台初版配方（无 Java 改动）；
-   交接规格见 `docs/1.20.1/2.1.0-first-blocks-handoff.md`，执行提示词见 `D:\环境\_ae2-rewrite\2.1.0-first-blocks-prompt.md`。
-7. **文档与 GUI 继承**：新建 `docs/1.20.1/multiblock-modules.md`（接口、状态机、判定时序、失败日志格式），
+6. ✅ **第一批建筑方块 5 个结构件**（`b533016` 交付，审核通过并修订 2 条配方，2026-12-16）：
+   16×16 正式贴图、模型接回、工作台初版配方（无 Java 改动）；交接规格见 `docs/1.20.1/2.1.0-first-blocks-handoff.md`，
+   报告 `docs/1.20.1/2.1.0-block-art-report.md`；`build` 通过，`tools/qianji-city/run.ps1` PASS 33/33、
+   `tools/classic-presets/run.ps1` PASS 14/14。
+   审核修订：框架/基板配方由 2×2 改为 3×3 围圈，避开原版 `iron_trapdoor` / `stone_bricks` 同形同料冲突。
+7. **文档与 GUI 继承**（当前步）：新建 `docs/1.20.1/multiblock-modules.md`（接口、状态机、判定时序、失败日志格式），
    并落定「其余机器 GUI 以千机内各自功能、各自区域身份继承」的页面归属。
 
 ## 7 风险
