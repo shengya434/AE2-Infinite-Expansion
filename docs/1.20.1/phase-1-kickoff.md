@@ -130,8 +130,9 @@ ModuleCluster（母机，运行时）
    报告 `docs/1.20.1/2.1.0-block-art-report.md`；`build` 通过，`tools/qianji-city/run.ps1` PASS 33/33、
    `tools/classic-presets/run.ps1` PASS 14/14。
    审核修订：框架/基板配方由 2×2 改为 3×3 围圈，避开原版 `iron_trapdoor` / `stone_bricks` 同形同料冲突。
-7. **文档与 GUI 继承**（当前步）：新建 `docs/1.20.1/multiblock-modules.md`（接口、状态机、判定时序、失败日志格式），
-   并落定「其余机器 GUI 以千机内各自功能、各自区域身份继承」的页面归属。
+7. **文档与 GUI 继承**（当前步，交接 `docs/1.20.1/2.1.0-doc-gui-handoff.md`）：新建 `docs/1.20.1/multiblock-modules.md`
+   （接口、状态机、判定时序、失败日志格式），并落定「其余机器 GUI 以千机内各自功能、各自区域身份继承」的页面归属；
+   本步只写文档、不动 Java；七页正式外壳留 2.1.2。
 
 ## 7 风险
 
@@ -148,6 +149,8 @@ ModuleCluster（母机，运行时）
 - `docs/1.20.1/2.1.0-world-handoff.md`（2.1.0 §6-3 千机世界侧接线与驱动器接入执行规格）
 - `docs/1.20.1/2.1.0-assembler-cpu-handoff.md`（2.1.0 §6-4 装配处理器与集成 CPU 接入执行规格）
 - `docs/1.20.1/2.1.0-classic-preset-handoff.md`（2.1.0 §6-5 内建模块预设统一判定执行规格）
+- `docs/1.20.1/2.1.0-first-blocks-handoff.md`（2.1.0 §6-6 第一批建筑方块贴图与初版配方执行规格）
+- `docs/1.20.1/2.1.0-doc-gui-handoff.md`（2.1.0 §6-7 多联机实现文档与 GUI 区域身份继承执行规格）
 - `docs/1.20.1/city-data/`（定稿结构数据：city.csv / slots.csv / tower.json / 三模块模板 / materials.csv）
 - `docs/art-style.md`（新方块材质必须走这套色板）
 - `docs/1.20.1/v03-virtual-crafting-multiblock-design.md`（装配处理器的虚拟合成设计，模块化的下游）
