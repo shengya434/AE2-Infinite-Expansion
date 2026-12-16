@@ -130,7 +130,7 @@ ModuleCluster（母机，运行时）
    报告 `docs/1.20.1/2.1.0-block-art-report.md`；`build` 通过，`tools/qianji-city/run.ps1` PASS 33/33、
    `tools/classic-presets/run.ps1` PASS 14/14。
    审核修订：框架/基板配方由 2×2 改为 3×3 围圈，避开原版 `iron_trapdoor` / `stone_bricks` 同形同料冲突。
-7. **文档与 GUI 继承**（当前步，交接 `docs/1.20.1/2.1.0-doc-gui-handoff.md`）：新建 `docs/1.20.1/multiblock-modules.md`
+7. ✅ **文档与 GUI 继承**（2026-12-16，[执行交接](2.1.0-doc-gui-handoff.md)）：新建 [多联机模块实现规范](multiblock-modules.md)
    （接口、状态机、判定时序、失败日志格式），并落定「其余机器 GUI 以千机内各自功能、各自区域身份继承」的页面归属；
    本步只写文档、不动 Java；七页正式外壳留 2.1.2。
 
