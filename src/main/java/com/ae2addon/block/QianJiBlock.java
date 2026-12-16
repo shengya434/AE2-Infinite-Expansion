@@ -1,9 +1,9 @@
 package com.ae2addon.block;
 
-import com.ae2addon.init.ModBlockEntities;
+import com.ae2addon.block.multiblock.StructureMatcher;
+import com.ae2addon.block.multiblock.preset.ClassicFamily;
 import com.ae2addon.util.ChatLog;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -12,8 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,9 +20,6 @@ import org.jetbrains.annotations.NotNull;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 千机·阿比舒（无限级）核心方块。
@@ -55,7 +50,7 @@ public class QianJiBlock extends BaseEntityBlock {
         if (player.getItemInHand(hand).getItem() == Items.STICK && !qianji.isFormed()) {
             if (tryForm((ServerLevel) level, pos, qianji, player)) {
                 ChatLog.ok(level, pos, "千机成型成功！（朝向："
-                        + com.ae2addon.block.multiblock.StructureMatcher.describe(qianji.getFacing()) + "）");
+                        + StructureMatcher.describe(qianji.getFacing()) + "）");
                 return InteractionResult.SUCCESS;
             }
             ChatLog.err(level, pos, "千机结构不匹配，无法成型");
@@ -89,27 +84,14 @@ public class QianJiBlock extends BaseEntityBlock {
         return true;
     }
 
-    /** 结构检测：先试 4 个水平朝向；全不中再按默认朝向给出逐条诊断 */
     @Nullable
-    private com.ae2addon.block.multiblock.StructureMatcher.Match checkStructure(ServerLevel level, BlockPos pos, Player player) {
-        Block netherite = Blocks.NETHERITE_BLOCK;
-        Block dragonEgg = Blocks.DRAGON_EGG;
-        BlockPos coreOffset = new BlockPos(1, 1, 0);
-        com.ae2addon.block.multiblock.StructureMatcher.Expector expector =
-                (x, y, z) -> getExpectQianJiBlock(x, y, z, netherite, dragonEgg);
+    private StructureMatcher.Match checkStructure(ServerLevel level, BlockPos pos, Player player) {
+        var result = StructureMatcher.match(level, ClassicFamily.QIANJI, pos);
+        var template = result.template();
+        spawnCornerParticles(level, result.origin(pos), template.width(), template.height(), template.depth());
+        if (result.match() != null) return result.match();
 
-        // 四个水平朝向先扫一遍（顺带用检测到的朝向刷边界粒子）
-        var match = com.ae2addon.block.multiblock.StructureMatcher.match(
-                level, pos, Direction.SOUTH, 3, 3, 3, coreOffset, expector);
-        spawnCornerParticles(level, com.ae2addon.block.multiblock.StructureMatcher.originFor(
-                pos, match != null ? match.body() : Direction.SOUTH, coreOffset), 3, 3, 3);
-        if (match != null) return match;
-
-        // 全不中 → 按默认朝向跑一遍，把具体错位告诉玩家（部署/排查体验不变）
-        var problems = new ArrayList<com.ae2addon.block.multiblock.StructureMatcher.Problem>();
-        com.ae2addon.block.multiblock.StructureMatcher.check(
-                level, pos, Direction.SOUTH, 3, 3, 3, coreOffset, expector, problems);
-        for (var problem : problems) {
+        for (var problem : result.problems()) {
             spawnParticles(level, problem.pos());
             String expectedName = problem.expectedName();
             if ("空气".equals(expectedName)) {
@@ -119,24 +101,6 @@ public class QianJiBlock extends BaseEntityBlock {
                 ChatLog.err(level, problem.pos(), "应为 " + expectedName
                         + "，但找到了 " + blockName(problem.found()));
             }
-        }
-        return null;
-    }
-
-    /**
-     * 判断 (x,y,z) 在 3×3×3 千机结构中的期望方块。
-     * 
-     * 层1(y=0): 全下界合金块
-     * 层2(y=1): (1,1,1)=龙蛋 (x=1,z=1,y=1), (2,1,2)=核心
-     * 层3(y=2): 全下界合金块
-     */
-    @Nullable
-    private Block getExpectQianJiBlock(int x, int y, int z,
-                                       Block netherite, Block dragonEgg) {
-        if (y == 0 || y == 2) return netherite; // 上下两层全下界合金块
-        if (y == 1) {
-            if (x == 1 && z == 1) return dragonEgg; // 龙蛋在中心
-            return netherite;                        // 其他全下界合金块（不含核心自身位置）
         }
         return null;
     }

@@ -5,6 +5,8 @@ import appeng.api.util.AECableType;
 import appeng.blockentity.crafting.CraftingBlockEntity;
 import appeng.me.cluster.implementations.CraftingCPUCluster;
 import com.ae2addon.api.IntegratedCraftingServiceBridge;
+import com.ae2addon.block.multiblock.StructureMatcher;
+import com.ae2addon.block.multiblock.preset.ClassicFamily;
 import com.ae2addon.init.ModBlockEntities;
 import com.ae2addon.mixin.CraftingCPUClusterAccessor;
 import net.minecraft.core.BlockPos;
@@ -214,7 +216,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * **重新判定结构**（2026-09-24：废弃木棍，改成控制器放下后 / 周边方块变动时自动判定）。
      * <p>
-     * 判定完全交给 {@code IntegratedCpuStructure.match}（4 个水平朝向都认，一格可接受多个方块）。
+     * 判定完全交给 {@code StructureMatcher.match}（4 个水平朝向都认，一格可接受多个方块）。
      * <ul>
      *   <li>匹配上 → 置成型（同时刷新 blockstate 的 {@code formed} 属性，贴图才会切到成型版）；</li>
      *   <li>匹配不上 → 若本来已成型，**先退料再置未成型**（顺序不能反：退回靠簇的网格节点，
@@ -247,16 +249,9 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
         }
         structureCheckRunning = true;
         try {
-            var problems = new ArrayList<com.ae2addon.block.multiblock.StructureMatcher.Problem>();
-            // 2026-09-25 选 2：两份结构都试（含拓展优先）—— 命中哪份就记哪份，
-            // 后续"哪些格算结构的一部分"全部跟着它走（见 structurePattern 字段注释）。
-            var patterns = new ArrayList<com.ae2addon.block.multiblock.IntegratedCpuStructure.Pattern>();
-            patterns.add(com.ae2addon.block.multiblock.IntegratedCpuStructure.get());          // 含拓展（优先）
-            patterns.add(com.ae2addon.block.multiblock.IntegratedCpuStructure
-                    .loadVariant("/data/ae2addon/integrated_cpu_structure_noexpand.txt"));     // 无拓展
-            var matched = com.ae2addon.block.multiblock.IntegratedCpuStructure.matchAny(
-                    (net.minecraft.server.level.ServerLevel) level, worldPosition, patterns, problems);
-            boolean nowFormed = matched != null;
+            var matched = StructureMatcher.match((net.minecraft.server.level.ServerLevel) level,
+                    ClassicFamily.INTEGRATED_CPU, worldPosition);
+            boolean nowFormed = matched.match() != null;
 
             if (nowFormed) {
                 lastStructureProblems.clear();
@@ -264,7 +259,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
                 recentProblemNotices.clear();
                 var match = matched.match();
                 structureBody = match.body();     // 构建一键成型时沿用这个朝向
-                structurePattern = matched.pattern();   // 记住命中的是哪一份（后续格子判断都跟着走）
+                structurePattern = com.ae2addon.block.multiblock.IntegratedCpuStructure.from(matched.template());
                 // ⚠ 诊断（2026-09-24：「线程数一直是0」）：线程来自 AE2 簇（getAcceleratorThreads
                 //   只对**簇内成员**生效），而控制器能不能进簇取决于「相邻有没有同类型的 crafting 方块」。
                 //   这行日志把判定当场的关键状态一次打全，避免靠猜。
@@ -289,6 +284,7 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
             } else {
                 // 记下错在哪（界面/日志用；判定本身不看它）
                 lastStructureProblems.clear();
+                var problems = matched.problems();
                 for (int i = 0; i < problems.size() && i < 5; i++) {
                     var p = problems.get(i);
                     lastStructureProblems.add(p.pos().toShortString() + " 应为 " + p.expectedName()
@@ -359,8 +355,8 @@ public class IntegratedCPUBE extends CraftingBlockEntity implements Formable {
     /**
      * 判定命中的**结构定义**（2026-09-25 选 2：无拓展单元结构也要能成型）。
      * <p>
-     * 集成 CPU 有两份结构：含拓展单元（31×53×41）与无拓展单元（27×44×42）。
-     * 判定时两份都试（{@code IntegratedCpuStructure.matchAny}），命中哪份就记在这里 ——
+     * 集成 CPU 的含拓展和无拓展模板同为 23×47×33，部分格子的期望方块不同。
+     * 判定时两份都试（{@code StructureMatcher.match}），命中哪份就记在这里 ——
      * 之后所有"这格算不算结构的一部分"的判断（{@link #containsStructurePos} /
      * {@link #isAssemblerPos} / {@link #scanCoProcessing} / 一键回收的覆盖格）**都必须跟着它走**，
      * 否则按无拓展搭的建筑会被拿含拓展那份去比对，拆错格子。

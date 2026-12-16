@@ -1,170 +1,95 @@
 package com.ae2addon.block.multiblock;
 
+import com.ae2addon.block.multiblock.city.Facing;
+import com.ae2addon.block.multiblock.city.Pos;
+import com.ae2addon.block.multiblock.preset.ClassicFamily;
+import com.ae2addon.block.multiblock.preset.PresetMatcher;
+import com.ae2addon.block.multiblock.preset.PresetTemplate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.StringJoiner;
 
-/**
- * 多方块**方向检测**通用工具（2026-09-15：先把多方块方向检测完善）。
- * <p>
- * 结构用**局部坐标**描述（原点 = 结构最小角，(0,0,0)，xyz 递增），检测时依次尝试
- * **4 个水平朝向** —— 玩家从任何一边搭都能成型（旧实现只认硬编码的那一种朝向）。
- * <p>
- * 局部 → 世界 的映射（{@code body} = 局部 +z 轴在世界的方向，即结构体从核心“伸出去”的方向）：
- * <pre>
- *   局部 +y（向上）  →  UP
- *   局部 +z（进深）  →  body
- *   局部 +x（横排）  →  body.getCounterClockWise()
- * </pre>
- * 某块在世界里的位置 = {@code corePos + right*(x - coreOffset.x) + UP*(y - coreOffset.y) + body*(z - coreOffset.z)}。
- * <p>
- * 「机器正面」（{@code front}）自动推出：核心落在进深轴的**前半**（{@code coreOffset.z*2 < depth}）时，
- * 正面就是局部 -z（{@code body.getOpposite()}），否则是局部 +z（{@code body}）——
- * 这样两个结构各自的“正面”定义一致（都是**核心外露的那一面**），不用每个结构自己记约定。
- */
+/** 经典结构的世界查询、匹配结果与旧提示格式适配。 */
 public final class StructureMatcher {
-
-    /**
-     * 结构定义：回答「局部坐标 (x,y,z) 期望什么」。
-     * <p>
-     * 2026-09-24 扩展：允许一格里**接受多个方块**（集成 CPU 的扩展单元可互换：
-     * {@code assembler_core ↔ smooth_sky_stone_block}、{@code 256k_crafting_storage ↔ crafting_unit}），
-     * 所以判定不再用「期望方块相等」而是两组查询 —— {@link #isAirRequired} + {@link #accepts}。
-     * 旧实现只覆写 {@link #expected} 也能继续工作（默认实现都转调它）。
-     */
-    public interface Expector {
-        /**
-         * 结构定义：返回局部坐标处**期望**的方块；{@code null} = 该处必须是空气。
-         * <p>
-         * ⚠ 保持**抽象**（不用 default）：这样 {@code Expector} 仍是**函数式接口** ——
-         * 千机 / 无限驱动器那边用 lambda 写的 {@code (x,y,z) -> 单一方块} 才能继续编译。
-         * 集成 CPU 那种「一格接受多个方块」的实现走匿名类覆写下面三个 default 方法。
-         */
-        @Nullable
-        Block expected(int x, int y, int z);
-
-        /** 该格是否**必须是空气**（默认：{@link #expected} 返回 null 即视为空气） */
-        default boolean isAirRequired(int x, int y, int z) {
-            return expected(x, y, z) == null;
-        }
-
-        /** 该格给定的方块状态是否可接受（默认：方块相等；子类可覆写为「多个任一命中」） */
-        default boolean accepts(int x, int y, int z, BlockState state) {
-            Block want = expected(x, y, z);
-            return want != null && state.getBlock() == want;
-        }
-
-        /** 期望内容的人话描述（错误提示用） */
-        default String describe(int x, int y, int z) {
-            Block want = expected(x, y, z);
-            return want == null ? "空气" : want.getName().getString();
-        }
-    }
-
-    /** 匹配失败的一条问题（诊断/提示用） */
-    public record Problem(BlockPos pos, @Nullable String expectedName, BlockState found) {}
-
-    /**
-     * 匹配结果。
-     *
-     * @param body      检测到的「局部 +z 轴」世界方向（结构从核心伸出去的方向）
-     * @param front     检测到的**机器正面**（核心外露面朝向，即成型时玩家站的那一侧）
-     * @param toConsume 需要消耗的结构方块
-     */
-    public record Match(Direction body, Direction front, List<BlockPos> toConsume) {}
-
     private StructureMatcher() {}
 
-    /**
-     * 依次尝试 4 个水平朝向，返回**第一个**完全匹配的结果；都不匹配返回 null。
-     *
-     * @param defaultBody 旧硬编码布局对应的「局部 +z 轴」朝向（旋转从这里开始试）
-     */
-    @Nullable
-    public static Match match(ServerLevel level, BlockPos corePos, Direction defaultBody,
-                              int width, int height, int depth, BlockPos coreOffset,
-                              Expector expector) {
-        return match(level, corePos, defaultBody, width, height, depth, coreOffset, expector, null);
-    }
-
-    /**
-     * 依次尝试 4 个水平朝向，返回**第一个**完全匹配的结果；都不匹配返回 null。
-     *
-     * @param defaultBody 旧硬编码布局对应的「局部 +z 轴」朝向（旋转从这里开始试）
-     * @param problems    非 null 时把最后一个朝向的不匹配位置写进去（人话提示用）
-     */
-    @Nullable
-    public static Match match(ServerLevel level, BlockPos corePos, Direction defaultBody,
-                              int width, int height, int depth, BlockPos coreOffset,
-                              Expector expector, @Nullable List<Problem> problems) {
-        for (int turn = 0; turn < 4; turn++) {
-            Direction body = rotateAroundY(defaultBody, turn);
-            List<Problem> local = problems != null ? new ArrayList<>() : null;
-            var toConsume = check(level, corePos, body, width, height, depth, coreOffset, expector, local);
-            if (toConsume != null) {
-                return new Match(body, frontFor(body, depth, coreOffset.getZ()), toConsume);
-            }
-            if (local != null) {
-                problems.clear();
-                problems.addAll(local);
-            }
+    public record Problem(BlockPos pos, String expectedName, BlockState found) {}
+    public record Match(Direction body, Direction front, List<BlockPos> toConsume) {}
+    public record Result(PresetTemplate template, @Nullable Match match, List<Problem> problems) {
+        public BlockPos origin(BlockPos core) {
+            return originFor(core, match == null ? Direction.SOUTH : match.body(), blockPos(template.coreOffset()));
         }
-        return null;
     }
 
-    /** 机器正面：核心在进深轴前半 → 正面是局部 -z，否则是局部 +z */
-    public static Direction frontFor(Direction body, int depth, int coreLocalZ) {
-        return coreLocalZ * 2 < depth ? body.getOpposite() : body;
+    public static Result match(ServerLevel level, ClassicFamily family, BlockPos core) {
+        var result = PresetMatcher.match(family, new Pos(core.getX(), core.getY(), core.getZ()),
+                (x, y, z) -> blockId(level.getBlockState(new BlockPos(x, y, z))));
+        var hit = result.match();
+        if (hit != null) {
+            var positions = hit.toConsume().stream().map(StructureMatcher::blockPos).toList();
+            return new Result(hit.template(), new Match(direction(hit.body()), direction(hit.front()), positions), List.of());
+        }
+
+        // 旧巨图报最后一次尝试的四向坐标，另两机始终按南向定位粒子与提示。
+        boolean cpu = family == ClassicFamily.INTEGRATED_CPU;
+        var errors = cpu ? result.problems() : result.southProblems();
+        var problems = errors.stream().map(error -> {
+            BlockPos world = blockPos(error.world());
+            String expected = cpu ? describeAllOrientations(result.template(), error) : displayName(error.expected().get(0));
+            return new Problem(world, expected, level.getBlockState(world));
+        }).toList();
+        return new Result(result.template(), null, problems);
     }
 
-    /**
-     * 单个朝向的检测。
-     *
-     * @param problems 非 null 时把不匹配的位置写进去（只为给出人话提示，不参与判定）
-     * @return 匹配则返回要消耗的方块位置；不匹配返回 null
-     */
-    @Nullable
-    public static List<BlockPos> check(ServerLevel level, BlockPos corePos, Direction body,
-                                       int width, int height, int depth, BlockPos coreOffset,
-                                       Expector expector, @Nullable List<Problem> problems) {
-        BlockPos origin = originFor(corePos, body, coreOffset);
-        Direction right = body.getCounterClockWise();
-        List<BlockPos> toConsume = new ArrayList<>();
+    private static String blockId(BlockState state) {
+        if (state.isAir()) return PresetTemplate.AIR;
+        var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String id = key == null ? "" : key.toString();
+        // 默认注册表可能对未注册方块返回空气键，不能据此放行留空格。
+        return PresetTemplate.AIR.equals(id) ? "" : id;
+    }
 
-        for (int y = 0; y < height; y++) {
-            for (int z = 0; z < depth; z++) {
-                for (int x = 0; x < width; x++) {
-                    BlockPos checkPos = origin.offset(
-                            right.getStepX() * x + body.getStepX() * z,
-                            y,
-                            right.getStepZ() * x + body.getStepZ() * z);
-                    if (checkPos.equals(corePos)) continue;   // 核心自身不检查、不消耗
+    static BlockPos blockPos(Pos pos) {
+        return new BlockPos(pos.x(), pos.y(), pos.z());
+    }
 
-                    BlockState state = level.getBlockState(checkPos);
-                    if (expector.isAirRequired(x, y, z)) {
-                        if (state.isAir()) continue;
-                        if (problems != null) {
-                            problems.add(new Problem(checkPos, "空气", state));
-                        }
-                        return null;
-                    }
-                    if (!expector.accepts(x, y, z, state)) {
-                        if (problems != null) {
-                            problems.add(new Problem(checkPos, expector.describe(x, y, z), state));
-                        }
-                        return null;
-                    }
-                    toConsume.add(checkPos);
+    private static Direction direction(Facing facing) {
+        return Direction.valueOf(facing.name());
+    }
+
+    private static String displayName(String id) {
+        if (PresetTemplate.AIR.equals(id)) return "空气";
+        var block = IntegratedCpuStructure.byName(id);
+        return block == null ? id : block.getName().getString();
+    }
+
+    private static String describeAllOrientations(PresetTemplate template, PresetMatcher.Problem error) {
+        var descriptions = new StringJoiner(" | ");
+        error.orientations().forEach((body, local) -> {
+            Pos p = local.pos();
+            String expected;
+            if (!local.inBounds()) expected = "越界";
+            else if (local.symbol() == '~') expected = "忽略格";
+            else if (local.symbol() == '.') expected = "空气";
+            else {
+                var names = new StringJoiner(" / ");
+                for (String id : template.declared().get(local.symbol())) {
+                    String name = displayName(id);
+                    for (String alt : PresetTemplate.replacementsOf(id)) name += "（或 " + displayName(alt) + "）";
+                    names.add(name);
                 }
+                expected = names.toString();
             }
-        }
-        return toConsume;
+            descriptions.add("朝" + describe(direction(body)) + "→局部("
+                    + p.x() + "," + p.y() + "," + p.z() + ")=" + expected);
+        });
+        return descriptions.toString();
     }
 
     /** 该朝向下结构最小角的世界坐标 */

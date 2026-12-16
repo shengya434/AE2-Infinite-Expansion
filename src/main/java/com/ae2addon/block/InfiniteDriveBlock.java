@@ -1,10 +1,10 @@
 package com.ae2addon.block;
 
-import com.ae2addon.init.ModBlockEntities;
+import com.ae2addon.block.multiblock.StructureMatcher;
+import com.ae2addon.block.multiblock.preset.ClassicFamily;
 import com.ae2addon.item.UniversalStorageCell;
 import com.ae2addon.util.ChatLog;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -14,8 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,8 +33,6 @@ import java.util.List;
  */
 public class InfiniteDriveBlock extends BaseEntityBlock {
 
-    private static Block cachedMeDrive = null;
-
     public InfiniteDriveBlock() {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_GRAY)
@@ -55,7 +51,7 @@ public class InfiniteDriveBlock extends BaseEntityBlock {
         if (player.getItemInHand(hand).getItem() == Items.STICK && !driveBE.isFormed()) {
             if (tryForm((ServerLevel) level, pos, driveBE, player)) {
                 ChatLog.ok(level, pos, "驱动器成型成功，已接入 AE 网络（朝向："
-                        + com.ae2addon.block.multiblock.StructureMatcher.describe(driveBE.getFacing()) + "）");
+                        + StructureMatcher.describe(driveBE.getFacing()) + "）");
                 return InteractionResult.SUCCESS;
             }
             ChatLog.err(level, pos, "驱动器结构不匹配，无法成型");
@@ -84,34 +80,14 @@ public class InfiniteDriveBlock extends BaseEntityBlock {
         return true;
     }
 
-    /**
-     * 结构检测（5×5×5，**四个水平朝向都认** —— 2026-09-15：完善方向检测）。
-     * <p>
-     * 旧硬编码布局 = 朝向 NORTH（核心在局部 (2,0,4)）；现在绕 Y 四个朝向依次试，取第一个全中的。
-     */
     @Nullable
-    private com.ae2addon.block.multiblock.StructureMatcher.Match checkStructure(ServerLevel level, BlockPos pos, Player player) {
-        Block gray = Blocks.GRAY_CONCRETE;
-        Block lightGray = Blocks.LIGHT_GRAY_CONCRETE;
-        Block meDrive = getMeDriveBlock();
-        if (meDrive == null) return null;
+    private StructureMatcher.Match checkStructure(ServerLevel level, BlockPos pos, Player player) {
+        var result = StructureMatcher.match(level, ClassicFamily.INFINITE_DRIVE, pos);
+        var template = result.template();
+        spawnCornerParticles(level, result.origin(pos), template.width(), template.height(), template.depth());
+        if (result.match() != null) return result.match();
 
-        BlockPos coreOffset = new BlockPos(2, 0, 4);
-        com.ae2addon.block.multiblock.StructureMatcher.Expector expector =
-                (x, y, z) -> getExpectBlock(x, y, z, gray, lightGray, meDrive);
-
-        var match = com.ae2addon.block.multiblock.StructureMatcher.match(
-                level, pos, Direction.SOUTH, 5, 5, 5, coreOffset, expector);
-        // 在结构八个角刷粒子帮助定位（朝向按检测结果；全不中时用默认朝向）
-        spawnCornerParticles(level, com.ae2addon.block.multiblock.StructureMatcher.originFor(
-                pos, match != null ? match.body() : Direction.SOUTH, coreOffset));
-        if (match != null) return match;
-
-        // 全不中 → 按默认朝向给出逐条诊断（部署/排查体验不变）
-        var problems = new ArrayList<com.ae2addon.block.multiblock.StructureMatcher.Problem>();
-        com.ae2addon.block.multiblock.StructureMatcher.check(
-                level, pos, Direction.SOUTH, 5, 5, 5, coreOffset, expector, problems);
-        for (var problem : problems) {
+        for (var problem : result.problems()) {
             spawnParticles(level, problem.pos(), 0.0, 1.0, 1.0); // 青色：错误
             String expectedName = problem.expectedName();
             if ("空气".equals(expectedName)) {
@@ -148,11 +124,11 @@ public class InfiniteDriveBlock extends BaseEntityBlock {
                 x, y, z, 5, 0.3, 0.3, 0.3, 0.02);
     }
 
-    private static void spawnCornerParticles(ServerLevel level, BlockPos origin) {
+    private static void spawnCornerParticles(ServerLevel level, BlockPos origin, int w, int h, int d) {
         // 在结构 8 个角刷龙息粒子标记边界
-        int[] xs = {0, 4};
-        int[] ys = {0, 4};
-        int[] zs = {0, 4};
+        int[] xs = {0, w - 1};
+        int[] ys = {0, h - 1};
+        int[] zs = {0, d - 1};
         for (int ix : xs) {
             for (int iy : ys) {
                 for (int iz : zs) {
@@ -163,65 +139,6 @@ public class InfiniteDriveBlock extends BaseEntityBlock {
                 }
             }
         }
-    }
-
-    /**
-     * 需求结构布局 (5×5×5)：
-     * <pre>
-     * 层1(y=0): 全部灰色混凝土，z=4,x=2为机器核心
-     *   eeeee,eeeee,eeeee,eeeee,eehee
-     * 层2(y=1):
-     *   eeeee, e _ m _ e, e _ m _ e, e _ m _ e, e _ m _ e
-     * 层3(y=2): ME驱动器层
-     *   eeeee, emmme, emnme, emmme, emmme
-     * 层4(y=3): 同层2
-     * 层5(y=4): 全部灰色混凝土
-     * </pre>
-     * e=灰色混凝土, m=淡灰色混凝土, n=ME驱动器, _=空气
-     * 核心自身位置在循环中已跳过
-     */
-    @Nullable
-    private Block getExpectBlock(int x, int y, int z,
-                                 Block gray, Block lightGray, Block meDrive) {
-        // 层1 & 5: 全部灰色混凝土
-        if (y == 0 || y == 4) {
-            return gray;
-        }
-
-        // 层2 & 4
-        if (y == 1 || y == 3) {
-            if (z == 0) return gray; // z=0 全排灰色
-            // z=1..4: 灰色在 x=0/4, 淡灰在 x=2, 其余为空气
-            if (x == 0 || x == 4) return gray;
-            if (x == 2) return lightGray;
-            return null; // x=1, x=3: 空气
-        }
-
-        // 层3: ME驱动器层
-        if (y == 2) {
-            if (z == 0) return gray; // z=0 全排灰色
-            if (z == 1 || z == 3 || z == 4) {
-                // emmme: 灰色在 x=0/4, 其余淡灰
-                if (x == 0 || x == 4) return gray;
-                return lightGray;
-            }
-            if (z == 2) {
-                // emnme: x=0/4灰色, x=2 ME驱动器, 其余淡灰
-                if (x == 0 || x == 4) return gray;
-                if (x == 2) return meDrive;
-                return lightGray; // x=1, x=3
-            }
-        }
-
-        return null;
-    }
-
-    private static Block getMeDriveBlock() {
-        if (cachedMeDrive == null) {
-            cachedMeDrive = net.minecraftforge.registries.ForgeRegistries.BLOCKS
-                    .getValue(new net.minecraft.resources.ResourceLocation("ae2:drive"));
-        }
-        return cachedMeDrive;
     }
 
     /**
